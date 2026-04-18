@@ -305,7 +305,7 @@ local PluginData_len = #temp
 local PluginData = buffer.create(PluginData_len)
 buffer.writestring(PluginData,0,temp)
 
-local IntegratedDatatypes = {
+local __IntegratedDatatypes_Init = {
 	["U8"] = {
 		function(data:number?,default:string):buffer
 			data = data or tonumber(default) or 0
@@ -427,10 +427,20 @@ end
 local CustomDatatypes:{[string]:(any)->buffer}
 local ByteConsumption_LabelText = {}::{[string]:string}
 local BinaryLayout_LabelText = {}::{[string]:string}
-for i,v in IntegratedDatatypes do
+local IntegratedDatatypes = {}::typeof(CustomDatatypes)
+
+for i,v in __IntegratedDatatypes_Init do
+	IntegratedDatatypes[i]=(v[1]::any)::(any)->buffer
 	ByteConsumption_LabelText[i]=(v[2]::any)::string
-	BinaryLayout_LabelText[i]=(v[2]::any)::string
+	BinaryLayout_LabelText[i]=(v[3]::any)::string
 end
+local CustomDatatypes_Lower_All:{[string]:string} = {}
+local CustomDatatypes__len = 0
+for i in __IntegratedDatatypes_Init do
+	CustomDatatypes__len+=1
+	CustomDatatypes_Lower_All[string.lower(i)]=i
+end
+
 
 local try,res = pcall(require,temp)
 if not try or type(res)~="table" then
@@ -440,6 +450,7 @@ else
 	local Callback = {}::typeof(CustomDatatypes)
 	for i,v in res do
 		if type(i)~="string" then warn("[PrePack]: Callback key is not a string") continue end
+		if CustomDatatypes_Lower_All[string.lower(i)] then warn("[PrePack]: Key already exists:",i) continue end
 		if type(v)~="table" then warn("[PrePack]: Callback value is not a table") continue end
 		local func = v[1]
 		if type(func)~="function" then func = null_buffer_func warn("[PrePack]: Callback table[1] is not a function, skipping.") end
@@ -451,14 +462,8 @@ else
 end
 Destroy(temp)
 
-local CustomDatatypes_Lower_All:{[string]:string} = {}
 
-local CustomDatatypes__len = 0
 
-for i in IntegratedDatatypes do
-	CustomDatatypes__len+=1
-	CustomDatatypes_Lower_All[string.lower(i)]=i
-end
 for i in CustomDatatypes do
 	CustomDatatypes__len+=1
 	CustomDatatypes_Lower_All[string.lower(i)]=i
@@ -622,9 +627,9 @@ local Settings = Instance.new("Frame") do
 	SetProperty(Settings,"BackgroundColor3",Color3_Green)
 	SetProperty(Settings,"BorderSizePixel",0)
 	--SetProperty(Callbacks,"Name","Callbacks")
-	SetProperty(Settings,"Position",UDim2.new(0.25,0,0.7,110))
+	SetProperty(Settings,"Position",UDim2.new(0.25,0,0.7,115))
 	SetProperty(Settings,"Selectable",true)
-	SetProperty(Settings,"Size",UDim2.new(0.4,0,0.3,-115))
+	SetProperty(Settings,"Size",UDim2.new(0.4,0,0.3,-120))
 	SetProperty(Settings,"ZIndex",-5)
 
 end
@@ -737,7 +742,7 @@ table.insert(Array_Tab,temp)
 local GetRelativeMousePosition = GetProperty(Widget,"GetRelativeMousePosition")::(DockWidgetPluginGui)->Vector2
 
 
-local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground:number,Arrow_UpperPos:UDim2,Pos:UDim2,Size:UDim2,Parent:Instance,PtrSize:()->number):()
+local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground:number,Arrow_UpperPos:UDim2,Pos:UDim2,Size:UDim2,Parent:Instance,PtrSize:()->number,Arrow_BottomPos:UDim2):()
 	local ArrowSize = UDim2.fromOffset(14,14)
 	local List_Background = Instance.new("ImageButton") do
 		SetProperty(List_Background,"AnchorPoint",Vector2.xAxis)
@@ -795,7 +800,7 @@ local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground
 		SetProperty(BottomArrow,"AutoButtonColor",false)
 		SetProperty(BottomArrow,"Image","rbxassetid://76128775374929")
 		SetProperty(BottomArrow,"Size",ArrowSize)
-		SetProperty(BottomArrow,"Position",UDim2_one)
+		SetProperty(BottomArrow,"Position",Arrow_BottomPos)
 		SetProperty(BottomArrow,"ZIndex",ZIndexBackground)
 		SetProperty(BottomArrow,"Parent",Parent)
 	end
@@ -1523,6 +1528,84 @@ local Warning_Pos = UDim2.fromScale(0.081,0.199)
 local Warning_Size = UDim2.fromScale(0.128,0.344)
 
 
+local CreateWarningWindow = function(Window:Frame,Text:string,Icon:string):TextButton
+	local Warning_Text = Instance.new("TextLabel") do
+		SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
+		SetProperty(Warning_Text,"BackgroundTransparency",1)
+		SetProperty(Warning_Text,"FontFace",Font_)
+		SetProperty(Warning_Text,"Position",AreYouSure_Pos)
+		SetProperty(Warning_Text,"Size",AreYouSure_Size)
+		SetProperty(Warning_Text,"Text",Text)
+		SetProperty(Warning_Text,"TextColor3",Color3_Black)
+		SetProperty(Warning_Text,"TextScaled",true)
+		SetProperty(Warning_Text,"ZIndex",10)
+		SetProperty(Warning_Text,"Parent",Window)
+	end
+	local Warning = Instance.new("ImageLabel") do
+		SetProperty(Warning,"AnchorPoint",Vector2_Half)
+		SetProperty(Warning,"BackgroundTransparency",1)
+		SetProperty(Warning,"Image",Icon)
+		SetProperty(Warning,"Position",Warning_Pos)
+		SetProperty(Warning,"Size",Warning_Size)
+		SetProperty(Warning,"ZIndex",10)
+	end
+	--[Children] {
+	local UISizeConstraint = Instance.new("UISizeConstraint") do
+		SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
+		SetProperty(UISizeConstraint,"Parent",Warning)
+	end
+	local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
+	--}
+	SetProperty(Warning,"Parent",Window)
+
+	local Ok = Instance.new("TextButton") do
+		SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Ok,"BackgroundColor3",Color3_White)
+		SetProperty(Ok,"BorderSizePixel",0)
+		SetProperty(Ok,"FontFace",Font_)
+		SetProperty(Ok,"Position",Ok_Pos)
+		SetProperty(Ok,"Size",Ok_Size)
+		SetProperty(Ok,"Text","Ok")
+		SetProperty(Ok,"TextColor3",Color3_Black)
+		SetProperty(Ok,"TextScaled",true)
+		SetProperty(Ok,"ZIndex",10)
+	end
+	--[Children] {
+	local UIGradient = Instance.new("UIGradient") do
+		SetProperty(UIGradient,"Color",Window_Gradient)
+		SetProperty(UIGradient,"Rotation",-90)
+		SetProperty(UIGradient,"Parent",Ok)
+	end
+	local UIStroke = Instance.new("UIStroke") do
+		SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
+		SetProperty(UIStroke,"Transparency",0.9)
+		SetProperty(UIStroke,"ZIndex",9)
+		SetProperty(UIStroke,"Parent",Ok)
+	end
+	local UIStroke_1 = Instance.new("UIStroke") do
+		SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
+		SetProperty(UIStroke_1,"Transparency",0.75)
+		SetProperty(UIStroke_1,"ZIndex",9)
+		SetProperty(UIStroke_1,"Parent",Ok)
+	end
+	local UIStroke_2 = Instance.new("UIStroke") do
+		SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(UIStroke_2,"Transparency",0.5)
+		SetProperty(UIStroke_2,"ZIndex",9)
+		SetProperty(UIStroke_2,"Parent",Ok)
+	end
+	local UIStroke_3 = Instance.new("UIStroke") do
+		SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
+		SetProperty(UIStroke_3,"Transparency",0.95)
+		SetProperty(UIStroke_3,"ZIndex",9)
+		SetProperty(UIStroke_3,"Parent",Ok)
+	end
+	SetProperty(Ok,"Parent",Window)
+	return Ok
+end
 
 
 local Actions_SavedCode = Instance.new("TextLabel") do
@@ -1642,87 +1725,12 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	if not _Selected_Color_Key then
 		local Window,Bar = CreateWindow("Deletion Request",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text","No target is selected!")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://101266206703626")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 		--}
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
 		task.delay(5,Destroy,Bar)
-		SetProperty(Ok,"Parent",Window)
 		return 
 	end
 
@@ -1731,81 +1739,9 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	local Window,Bar = CreateWindow("Deletion Request",null_function)
 	SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 	local SetProperty = SetProperty
+	
+	local Ok = CreateWarningWindow(Window,"Are you sure want to permanently delete \""..(_Selected_Color_Key::string).."\"?","rbxassetid://101266206703626")
 
-	local AreYouSure = Instance.new("TextLabel") do
-		SetProperty(AreYouSure,"AnchorPoint",Vector2_Half_Zero)
-		SetProperty(AreYouSure,"BackgroundTransparency",1)
-		SetProperty(AreYouSure,"FontFace",Font_)
-		SetProperty(AreYouSure,"Position",AreYouSure_Pos)
-		SetProperty(AreYouSure,"Size",AreYouSure_Size)
-		SetProperty(AreYouSure,"Text","Are you sure want to permanently delete \""..(_Selected_Color_Key::string).."\"?")
-		SetProperty(AreYouSure,"TextColor3",Color3_Black)
-		SetProperty(AreYouSure,"TextScaled",true)
-		SetProperty(AreYouSure,"ZIndex",10)
-		SetProperty(AreYouSure,"Parent",Window)
-	end
-	local Warning = Instance.new("ImageLabel") do
-		SetProperty(Warning,"AnchorPoint",Vector2_Half)
-		SetProperty(Warning,"BackgroundTransparency",1)
-		SetProperty(Warning,"Image","rbxassetid://101266206703626")
-		SetProperty(Warning,"Position",Warning_Pos)
-		SetProperty(Warning,"Size",Warning_Size)
-		SetProperty(Warning,"ZIndex",10)
-	end
-	--[Children] {
-	local UISizeConstraint = Instance.new("UISizeConstraint") do
-		SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-		SetProperty(UISizeConstraint,"Parent",Warning)
-	end
-	local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-	--}
-	SetProperty(Warning,"Parent",Window)
-
-	local Ok = Instance.new("TextButton") do
-		SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-		SetProperty(Ok,"BackgroundColor3",Color3_White)
-		SetProperty(Ok,"BorderSizePixel",0)
-		SetProperty(Ok,"FontFace",Font_)
-		SetProperty(Ok,"Position",Ok_Pos)
-		SetProperty(Ok,"Size",Ok_Size)
-		SetProperty(Ok,"Text","Ok")
-		SetProperty(Ok,"TextColor3",Color3_Black)
-		SetProperty(Ok,"TextScaled",true)
-		SetProperty(Ok,"ZIndex",10)
-	end
-	--[Children] {
-	local UIGradient = Instance.new("UIGradient") do
-		SetProperty(UIGradient,"Color",Window_Gradient)
-		SetProperty(UIGradient,"Rotation",-90)
-		SetProperty(UIGradient,"Parent",Ok)
-	end
-	local UIStroke = Instance.new("UIStroke") do
-		SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-		SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-		SetProperty(UIStroke,"Transparency",0.9)
-		SetProperty(UIStroke,"ZIndex",9)
-		SetProperty(UIStroke,"Parent",Ok)
-	end
-	local UIStroke_1 = Instance.new("UIStroke") do
-		SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-		SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-		SetProperty(UIStroke_1,"Transparency",0.75)
-		SetProperty(UIStroke_1,"ZIndex",9)
-		SetProperty(UIStroke_1,"Parent",Ok)
-	end
-	local UIStroke_2 = Instance.new("UIStroke") do
-		SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-		SetProperty(UIStroke_2,"Transparency",0.5)
-		SetProperty(UIStroke_2,"ZIndex",9)
-		SetProperty(UIStroke_2,"Parent",Ok)
-	end
-	local UIStroke_3 = Instance.new("UIStroke") do
-		SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-		SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-		SetProperty(UIStroke_3,"Transparency",0.95)
-		SetProperty(UIStroke_3,"ZIndex",9)
-		SetProperty(UIStroke_3,"Parent",Ok)
-	end
 	--}
 	Once(GetProperty(Ok,"MouseButton1Click"),function():()
 		Destroy(Bar)
@@ -1826,7 +1762,6 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 			Destroy(script)
 		end
 	end)
-	SetProperty(Ok,"Parent",Window)
 
 end)
 
@@ -1848,87 +1783,13 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 		local Window,Bar = CreateWindow("Script Save",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local SetProperty = SetProperty
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text","No target is selected!")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://101266206703626")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
 		--}
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
 		task.delay(5,Destroy,Bar)
-		SetProperty(Ok,"Parent",Window)
 		return 
 	end
 	local live = CodeSave_liveEdits[_Selected_Color_Key]
@@ -1936,87 +1797,11 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	if not live then
 		local Window,Bar = CreateWindow("Script Save",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text","No live changes detected!")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://101266206703626")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
-		--}
+		local Ok = CreateWarningWindow(Window,"No live changes detected!","rbxassetid://101266206703626")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
 		task.delay(5,Destroy,Bar)
-		SetProperty(Ok,"Parent",Window)
 		return
 	end
 
@@ -2038,87 +1823,11 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	do--Window
 		local Window,Bar = CreateWindow("Script Save",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text","Success!")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://118179134997415")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
-		--}
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://118179134997415")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
 		task.delay(5,Destroy,Bar)
-		SetProperty(Ok,"Parent",Window)
 	end
 end)
 --ScriptOpen
@@ -2137,87 +1846,11 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	if not _Selected_Color_Key then
 		local Window,Bar = CreateWindow("Script Open",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text","No target is selected!")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://101266206703626")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
-		--}
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
 		task.delay(5,Destroy,Bar)
-		SetProperty(Ok,"Parent",Window)
 		return 
 	end
 	local live = CodeSave_liveEdits[_Selected_Color_Key]
@@ -2227,7 +1860,7 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 		return
 	end
 	local script = Instance.new("ModuleScript")
-	--SetProperty(script,"Name","Script:".._Selected_Color_Key.."_"..UserName)
+	SetProperty(script,"Name","Script:".._Selected_Color_Key.."_"..UserName)
 	SetProperty(script,"Archivable",false)
 	SetProperty(script,"Parent",game)
 	CodeSave_liveEdits[_Selected_Color_Key]=script
@@ -2267,7 +1900,7 @@ end
 
 GenerateQT_Style_Scrollbar(List,1,UDim2.new(1,0,0,115),UDim2.new(1,0,0,129),UDim2.new(0,14,1,-143),SavedCode,function():number
 	return Stack_CodeSave*30
-end)
+end,UDim2_one)
 
 
 
@@ -2436,75 +2069,8 @@ Connect(GetProperty(temp,"MouseButton1Click"),function():()
 			warn("[PrePack]: This name already exists!")
 			local _Window,_Bar = CreateWindow("Duplicate Name Error",null_function)
 			SetProperty(_Bar,"ZIndex",ZIndex_Focus+1)
-			local WarningText = Instance.new("TextLabel") do
-				SetProperty(WarningText,"AnchorPoint",Vector2_Half_Zero)
-				SetProperty(WarningText,"BackgroundTransparency",1)
-				SetProperty(WarningText,"FontFace",Font_)
-				SetProperty(WarningText,"Position",AreYouSure_Pos)
-				SetProperty(WarningText,"Size",AreYouSure_Size)
-				SetProperty(WarningText,"Text","The current key: \""..text.."\" already exists!")
-				SetProperty(WarningText,"TextColor3",Color3_Black)
-				SetProperty(WarningText,"TextScaled",true)
-				SetProperty(WarningText,"ZIndex",10)
-				SetProperty(WarningText,"Parent",_Window)
-			end
-			local Warning = Instance.new("ImageLabel") do
-				SetProperty(Warning,"AnchorPoint",Vector2_Half)
-				SetProperty(Warning,"BackgroundTransparency",1)
-				SetProperty(Warning,"Image","rbxassetid://101266206703626")
-				SetProperty(Warning,"Position",Warning_Pos)
-				SetProperty(Warning,"Size",Warning_Size)
-				SetProperty(Warning,"ZIndex",10)
-				SetProperty(Warning,"Parent",_Window)
-			end
-			local _Ok = Instance.new("TextButton") do
-				SetProperty(_Ok,"AnchorPoint",Vector2_Half_One)
-				SetProperty(_Ok,"BackgroundColor3",Color3_White)
-				SetProperty(_Ok,"BorderSizePixel",0)
-				SetProperty(_Ok,"FontFace",Font_)
-				SetProperty(_Ok,"Position",Ok_Pos)
-				SetProperty(_Ok,"Size",Ok_Size)
-				SetProperty(_Ok,"Text","Ok")
-				SetProperty(_Ok,"TextColor3",Color3_Black)
-				SetProperty(_Ok,"TextScaled",true)
-				SetProperty(_Ok,"ZIndex",10)
-				SetProperty(_Ok,"Parent",_Window)
-			end
-			--[Children] {
-			do--Visual instances
-				local temp3 = Instance.new("UIGradient") do
-					SetProperty(temp3,"Color",Window_Gradient)
-					SetProperty(temp3,"Rotation",-90)
-					SetProperty(temp3,"Parent",_Ok)
-				end
-				temp3 = Instance.new("UIStroke") do
-					SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-					SetProperty(temp3,"BorderOffset",UDim_new_0_2)
-					SetProperty(temp3,"Transparency",0.9)
-					SetProperty(temp3,"ZIndex",9)
-					SetProperty(temp3,"Parent",_Ok)
-				end
-				temp3 = Instance.new("UIStroke") do
-					SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-					SetProperty(temp3,"BorderOffset",UDim_new_0_1)
-					SetProperty(temp3,"Transparency",0.75)
-					SetProperty(temp3,"ZIndex",9)
-					SetProperty(temp3,"Parent",_Ok)
-				end
-				temp3 = Instance.new("UIStroke") do
-					SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-					SetProperty(temp3,"Transparency",0.5)
-					SetProperty(temp3,"ZIndex",9)
-					SetProperty(temp3,"Parent",_Ok)
-				end
-				temp3 = Instance.new("UIStroke") do
-					SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-					SetProperty(temp3,"BorderOffset",UDim_new_0_3)
-					SetProperty(temp3,"Transparency",0.95)
-					SetProperty(temp3,"ZIndex",9)
-					SetProperty(temp3,"Parent",_Ok)
-				end
-			end
+			local _Ok = CreateWarningWindow(Window,"The current key: \""..text.."\" already exists!","rbxassetid://101266206703626")
+
 
 			Once(GetProperty(_Ok,"MouseButton1Click"),function():()
 				Destroy(_Bar)
@@ -2663,7 +2229,7 @@ local List_2 = Instance.new("ScrollingFrame") do
 	SetProperty(List_2,"BackgroundTransparency",1)
 	SetProperty(List_2,"CanvasSize",UDim2_zero)
 	--SetProperty(List_2,"Name","List")
-	SetProperty(List_2,"Position",UDim2.fromOffset(0,110))
+	SetProperty(List_2,"Position",UDim2.fromOffset(0,115))
 	SetProperty(List_2,"ScrollBarImageColor3",Color3.new(0,0,0))
 	SetProperty(List_2,"Size",UDim2.fromScale(1,0.7))
 	SetProperty(List_2,"ScrollBarImageTransparency",1)
@@ -2691,7 +2257,7 @@ temp = Instance.new("TextLabel") do
 	SetProperty(temp,"FontFace",Font_)
 	--SetProperty(BinaryLayout_1,"Name","BinaryLayout")
 	SetProperty(temp,"Position",UDim2.fromOffset(0,10))
-	SetProperty(temp,"Size",UDim2.new(1,-50,0,50))
+	SetProperty(temp,"Size",UDim2.new(1,-100,0,50))
 	SetProperty(temp,"Text","Layout Editor")
 	SetProperty(temp,"TextColor3",BrightText)
 	table.insert(Array_BrightText,temp)
@@ -2721,6 +2287,8 @@ end
 Connect(GetProperty(temp3,"MouseButton1Click"),function():()
 	print("Add new Field")
 end)
+
+
 --[Children] {
 temp = Instance.new("UICorner") do
 	SetProperty(temp,"CornerRadius",UDim_new_1_0)
@@ -2732,6 +2300,37 @@ temp = Instance.new("UIStroke") do
 	SetProperty(temp,"Parent",temp3)
 end
 --}
+temp3 = Instance.new("TextButton") do
+	SetProperty(temp3,"AnchorPoint",Vector2.one)
+	SetProperty(temp3,"BackgroundColor3",TabColor)
+	table.insert(Array_Tab,temp3)
+	SetProperty(temp3,"BorderSizePixel",0)
+	SetProperty(temp3,"FontFace",Font_)
+	--SetProperty(CreateField,"Name","CreateField")
+	SetProperty(temp3,"Position",UDim2.new(1,-50,0,55))
+	SetProperty(temp3,"Size",UDim2.fromOffset(50,50))
+	SetProperty(temp3,"Text","-")
+	SetProperty(temp3,"TextColor3",Color3_White)
+	SetProperty(temp3,"TextSize",50)
+	SetProperty(temp3,"ZIndex",-5)
+	SetProperty(temp3,"Parent",LayoutEditor)
+end
+
+Connect(GetProperty(temp3,"MouseButton1Click"),function():()
+	print("Remove field")
+end)
+--[Children] {
+temp = Instance.new("UICorner") do
+	SetProperty(temp,"CornerRadius",UDim_new_1_0)
+	SetProperty(temp,"Parent",temp3)
+end
+temp = Instance.new("UIStroke") do
+	SetProperty(temp,"Color",Color3_White)
+	SetProperty(temp,"Thickness",2)
+	SetProperty(temp,"Parent",temp3)
+end
+--}
+
 --Separator
 temp2 = Instance.new("Frame") do
 	SetProperty(temp2,"BackgroundColor3",TabColor)
@@ -2740,7 +2339,7 @@ temp2 = Instance.new("Frame") do
 	table.insert(Array_ScrollingFrame,temp2)
 	--SetProperty(Separator,"Name","Separator")
 	SetProperty(temp2,"Position",UDim2.fromOffset(0,60))
-	SetProperty(temp2,"Size",UDim2.new(1,0,0,50))
+	SetProperty(temp2,"Size",UDim2.new(1,0,0,55))
 	SetProperty(temp2,"ZIndex",-5)
 	SetProperty(temp2,"Parent",LayoutEditor)
 end
@@ -2888,9 +2487,9 @@ local Compile = Instance.new("Frame") do
 	SetProperty(Compile,"BackgroundColor3",Color3_Blue)
 	SetProperty(Compile,"BorderSizePixel",0)
 	--SetProperty(Compile,"Name","Compile")
-	SetProperty(Compile,"Position",UDim2.new(0.75,0,0.7,110))
+	SetProperty(Compile,"Position",UDim2.new(0.75,0,0.7,115))
 	SetProperty(Compile,"Selectable",true)
-	SetProperty(Compile,"Size",UDim2.new(0.4,0,0.3,-115))
+	SetProperty(Compile,"Size",UDim2.new(0.4,0,0.3,-120))
 	SetProperty(Compile,"ZIndex",-5)
 	SetProperty(Compile,"Parent",LayoutEditor)
 end
@@ -2979,23 +2578,49 @@ local Stack_BinaryLayout = 0
 local Selected_Color_Window_BinaryLayout:ImageButton?
 local Selected_Color_Key_BinaryLayout:string?
 local BinaryLayout_ForSearch = {}::{[string]:ImageButton}--Lower case
-local LiveBinaryFields = {}::{[number]:Frame}
+local LiveBinaryFields = {}::{[number]:ImageButton}
 local ByteConsumptionFields = {}::{[number]:TextLabel}
 local IndexChangedSignal = {}::{[number]:(number)->()}
+
+local SelectedBinaryField_Index:number?=nil
+local SelectedBinaryField_Window:ImageButton?=nil
 
 local IntegratedCallback_OrderChange = function(Layout:Layout):()
 	print("Order changed")
 end
 local Custom_Callback_OrderChange:typeof(IntegratedCallback_OrderChange)?=nil
-
+local Stack_LayoutFields = 0
 
 local CreateLayoutField = function(Index:number,Key:string,DataType:string,DefaultValue:string,Layout:Layout):()
 	local Font_ = Font_
 	local SetProperty = SetProperty
 	local GetProperty = GetProperty
 	
-	local LayoutField = Instance.new("Frame") do
+	local RecompileStruct = function():()
+		local Key = Key
+		local DataType = DataType
+		local DefaultValue = DefaultValue
+
+		local Key_len = #Key
+		local DataType_len = #DataType
+		local Offset = Key_len + 2
+		local Offset_2 = Offset + DataType_len
+
+		local buff = buffer.create(Offset_2 + #DefaultValue)
+
+		buffer.writeu8(buff, 0, Key_len)
+		buffer.writestring(buff, 1, Key)
+		buffer.writeu8(buff, Key_len + 1, DataType_len)
+		buffer.writestring(buff, Offset, DataType)
+		buffer.writestring(buff, Offset_2, DefaultValue)
+
+		Layout[Index]=buff
+	end
+	
+	local LayoutField = Instance.new("ImageButton") do
 		SetProperty(LayoutField,"BackgroundColor3",TabColor)
+		SetProperty(LayoutField,"AutoButtonColor",false)
+		SetProperty(LayoutField,"LayoutOrder",Index)
 		SetProperty(LayoutField,"BorderColor3",StrokeColor)
 		SetProperty(LayoutField,"Size",UDim2.new(1,-14,0,50))
 		SetProperty(LayoutField,"ZIndex",-4)
@@ -3003,6 +2628,16 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		table.insert(Array_ScrollingFrame,LayoutField)
 	end
 	LiveBinaryFields[Index]=LayoutField
+	Connect(GetProperty(LayoutField,"MouseButton1Click"),function():()
+		local _SelectedBinaryField_Window = SelectedBinaryField_Window
+		if _SelectedBinaryField_Window then
+			SetProperty(_SelectedBinaryField_Window,"BackgroundColor3",TabColor)
+		end
+		SetProperty(LayoutField,"BackgroundColor3",SelectionColor)
+		SelectedBinaryField_Window=LayoutField
+		SelectedBinaryField_Index=Index
+	end)
+	
 	--[Children] {
 	local temp = Instance.new("UIListLayout") do
 		SetProperty(temp,"FillDirection",Enum.FillDirection.Horizontal)
@@ -3043,9 +2678,43 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		SetProperty(temp,"ZIndex",-2)
 		SetProperty(temp,"Parent",temp1)
 	end
+	local func = function(new_index:number):()
+		Index=new_index
+	end
+	IndexChangedSignal[Index]=func
+	
 	Connect(GetProperty(temp,"MouseButton1Click"),function():()
 		--Up
+		local Layout = Layout
+		local Index=Index
+		local Up = Index-1
+		local Peek = LiveBinaryFields[Up]
+		if not Peek then return end
+		local _SelectedBinaryField_Index = SelectedBinaryField_Index
+		if _SelectedBinaryField_Index==Index then
+			SelectedBinaryField_Index=Up
+		end
 		
+		SetProperty(LayoutField,"LayoutOrder",Up)
+		SetProperty(Peek,"LayoutOrder",Index)
+		LiveBinaryFields[Up]=LayoutField
+		LiveBinaryFields[Index]=Peek
+		
+		Peek = ByteConsumptionFields[Up]
+		ByteConsumptionFields[Index]=Peek
+		ByteConsumptionFields[Up]=ByteConsumption
+		
+		Peek = Layout[Up]
+		Layout[Up]=Layout[Index]
+		Layout[Index]=Peek
+		
+		--calling
+		Peek = IndexChangedSignal[Up]
+		IndexChangedSignal[Up]=func
+		IndexChangedSignal[Index]=Peek
+		Peek(Index)
+		func(Up)
+		;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
 	end)
 	temp = Instance.new("TextButton") do
 		SetProperty(temp,"BackgroundTransparency",1)
@@ -3061,7 +2730,35 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	end
 	Connect(GetProperty(temp,"MouseButton1Click"),function():()
 		--Down
+		local Layout = Layout
+		local Index=Index
+		local Down = Index+1
+		local Peek = LiveBinaryFields[Down]
+		if not Peek then return end
+		local _SelectedBinaryField_Index = SelectedBinaryField_Index
+		if _SelectedBinaryField_Index==Index then
+			SelectedBinaryField_Index=Down
+		end
+		SetProperty(LayoutField,"LayoutOrder",Down)
+		SetProperty(Peek,"LayoutOrder",Index)
+		LiveBinaryFields[Down]=LayoutField
+		LiveBinaryFields[Index]=Peek
 
+		Peek = ByteConsumptionFields[Down]
+		ByteConsumptionFields[Index]=Peek
+		ByteConsumptionFields[Down]=ByteConsumption
+
+		Peek = Layout[Down]
+		Layout[Down]=Layout[Index]
+		Layout[Index]=Peek
+
+		--calling
+		Peek = IndexChangedSignal[Down]
+		IndexChangedSignal[Down]=func
+		IndexChangedSignal[Index]=Peek
+		Peek(Index)
+		func(Down)
+		;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
 	end)
 	--}
 	temp1 = Instance.new("Frame") do
@@ -3093,113 +2790,39 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		SetProperty(FieldName,"Parent",temp1)
 	end
 	--}
-	temp1 = Instance.new("Frame") do
-		SetProperty(temp1,"BackgroundTransparency",1)
+	Connect(GetProperty(FieldName,"FocusLost"),function():()
+		Key = string.sub(GetProperty(FieldName,"Text"),0,255)
+		RecompileStruct()
+	end)
+	
+	local temp2 = Instance.new("Frame") do
+		SetProperty(temp2,"BackgroundTransparency",1)
 		--SetProperty(FieldDatatype,"Name","FieldDatatype")
-		SetProperty(temp1,"Size",UDim2.fromScale(0.4,1))
-		SetProperty(temp1,"ZIndex",-3)
-		SetProperty(temp1,"Parent",LayoutField)
+		SetProperty(temp2,"Size",UDim2.fromScale(0.4,1))
+		SetProperty(temp2,"ZIndex",-3)
+		SetProperty(temp2,"Parent",LayoutField)
 	end
 	--[Children] {
 	temp = Instance.new("TextButton") do
 		SetProperty(temp,"AnchorPoint",Vector2_One_Half)
 		SetProperty(temp,"BackgroundColor3",Color3_Blue)
-		SetProperty(temp,"BorderColor3",Color3.new(0,0,0))
 		SetProperty(temp,"BorderSizePixel",0)
 		SetProperty(temp,"FontFace",Font_)
 		SetProperty(temp,"Position",UDim2.new(1,-8,0.5,0))
 		SetProperty(temp,"Size",UDim2.fromScale(0.1,0.8))
 		SetProperty(temp,"Text","?")
-		SetProperty(temp,"TextColor3",Color3.new(1,1,1))
+		SetProperty(temp,"TextColor3",Color3_White)
 		SetProperty(temp,"TextScaled",true)
-		SetProperty(temp,"TextWrapped",true)
 		SetProperty(temp,"ZIndex",-2)
-		SetProperty(temp,"Parent",temp1)
+		SetProperty(temp,"Parent",temp2)
 	end
-	Connect(GetPropertyChangedSignal(temp,"MouseButton1Click"),function():()
+	Connect(GetProperty(temp,"MouseButton1Click"),function():()
 		local Window,Bar = CreateWindow("Binary Layout Information",null_function)
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-
-		local Warning_Text = Instance.new("TextLabel") do
-			SetProperty(Warning_Text,"AnchorPoint",Vector2_Half_Zero)
-			SetProperty(Warning_Text,"BackgroundTransparency",1)
-			SetProperty(Warning_Text,"FontFace",Font_)
-			SetProperty(Warning_Text,"Position",AreYouSure_Pos)
-			SetProperty(Warning_Text,"Size",AreYouSure_Size)
-			SetProperty(Warning_Text,"Text",BinaryLayout_LabelText[Key] or "?")
-			SetProperty(Warning_Text,"TextColor3",Color3_Black)
-			SetProperty(Warning_Text,"TextScaled",true)
-			SetProperty(Warning_Text,"ZIndex",10)
-			SetProperty(Warning_Text,"Parent",Window)
-		end
-		local Warning = Instance.new("ImageLabel") do
-			SetProperty(Warning,"AnchorPoint",Vector2_Half)
-			SetProperty(Warning,"BackgroundTransparency",1)
-			SetProperty(Warning,"Image","rbxassetid://103299698303653")
-			SetProperty(Warning,"Position",Warning_Pos)
-			SetProperty(Warning,"Size",Warning_Size)
-			SetProperty(Warning,"ZIndex",10)
-		end
-		--[Children] {
-		local UISizeConstraint = Instance.new("UISizeConstraint") do
-			SetProperty(UISizeConstraint,"MaxSize",Vector2.new(50,50))
-			SetProperty(UISizeConstraint,"Parent",Warning)
-		end
-		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
-		--}
-		SetProperty(Warning,"Parent",Window)
-
-		local Ok = Instance.new("TextButton") do
-			SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
-			SetProperty(Ok,"BackgroundColor3",Color3_White)
-			SetProperty(Ok,"BorderSizePixel",0)
-			SetProperty(Ok,"FontFace",Font_)
-			SetProperty(Ok,"Position",Ok_Pos)
-			SetProperty(Ok,"Size",Ok_Size)
-			SetProperty(Ok,"Text","Ok")
-			SetProperty(Ok,"TextColor3",Color3_Black)
-			SetProperty(Ok,"TextScaled",true)
-			SetProperty(Ok,"ZIndex",10)
-		end
-		--[Children] {
-		local UIGradient = Instance.new("UIGradient") do
-			SetProperty(UIGradient,"Color",Window_Gradient)
-			SetProperty(UIGradient,"Rotation",-90)
-			SetProperty(UIGradient,"Parent",Ok)
-		end
-		local UIStroke = Instance.new("UIStroke") do
-			SetProperty(UIStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke,"BorderOffset",UDim_new_0_2)
-			SetProperty(UIStroke,"Transparency",0.9)
-			SetProperty(UIStroke,"ZIndex",9)
-			SetProperty(UIStroke,"Parent",Ok)
-		end
-		local UIStroke_1 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_1,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_1,"BorderOffset",UDim_new_0_1)
-			SetProperty(UIStroke_1,"Transparency",0.75)
-			SetProperty(UIStroke_1,"ZIndex",9)
-			SetProperty(UIStroke_1,"Parent",Ok)
-		end
-		local UIStroke_2 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_2,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_2,"Transparency",0.5)
-			SetProperty(UIStroke_2,"ZIndex",9)
-			SetProperty(UIStroke_2,"Parent",Ok)
-		end
-		local UIStroke_3 = Instance.new("UIStroke") do
-			SetProperty(UIStroke_3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
-			SetProperty(UIStroke_3,"BorderOffset",UDim_new_0_3)
-			SetProperty(UIStroke_3,"Transparency",0.95)
-			SetProperty(UIStroke_3,"ZIndex",9)
-			SetProperty(UIStroke_3,"Parent",Ok)
-		end
-		--}
+		local Ok = CreateWarningWindow(Window,BinaryLayout_LabelText[DataType] or "?","rbxassetid://103299698303653")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
 			Destroy(Bar)
 		end)
-		SetProperty(Ok,"Parent",Window)
-		
 	end)
 	--[Children] {
 	temp1 = Instance.new("UICorner") do
@@ -3227,64 +2850,182 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		SetProperty(DatatypeInput,"TextScaled",true)
 		SetProperty(DatatypeInput,"TextXAlignment",Enum.TextXAlignment.Left)
 		SetProperty(DatatypeInput,"ZIndex",-1)
-		SetProperty(DatatypeInput,"Parent",temp1)
+		SetProperty(DatatypeInput,"Parent",temp2)
 	end
-	local Datatype = Instance.new("TextLabel") do
-		SetProperty(Datatype,"BackgroundColor3",InputFieldBackground)
-		SetProperty(Datatype,"BorderColor3",InputFieldBorder)
-		table.insert(Array_InputField,Datatype)
-		table--add for border and make remover
-		SetProperty(Datatype,"FontFace",Font_)
+	local Datatype_Label = Instance.new("TextLabel") do
+		SetProperty(Datatype_Label,"BackgroundColor3",InputFieldBackground)
+		SetProperty(Datatype_Label,"BorderColor3",InputFieldBorder)
+		table.insert(Array_InputField,Datatype_Label)
+		table.insert(Array_FieldBorder,Datatype_Label)
+		table.insert(Array_BrightText,Datatype_Label)
+		SetProperty(Datatype_Label,"FontFace",Font_)
 		--SetProperty(Datatype,"Name","Datatype")
-		SetProperty(Datatype,"Position",UDim2.fromOffset(8,8))
-		SetProperty(Datatype,"Selectable",true)
-		SetProperty(Datatype,"Size",UDim2.new(0.9,-24,1,-16))
-		SetProperty(Datatype,"Text","U8 Int")
-		SetProperty(Datatype,"TextColor3",Color3.new(1,1,1))
-		SetProperty(Datatype,"TextScaled",true)
-		SetProperty(Datatype,"TextWrapped",true)
-		SetProperty(Datatype,"TextXAlignment",Enum.TextXAlignment.Left)
-		SetProperty(Datatype,"ZIndex",-2)
-		SetProperty(Datatype,"Parent",temp1)
+		SetProperty(Datatype_Label,"Position",UDim2.fromOffset(8,8))
+		SetProperty(Datatype_Label,"Selectable",true)
+		SetProperty(Datatype_Label,"Size",UDim2.new(0.9,-24,1,-16))
+		SetProperty(Datatype_Label,"Text",DataType)
+		SetProperty(Datatype_Label,"TextColor3",BrightText)
+		SetProperty(Datatype_Label,"TextScaled",true)
+		SetProperty(Datatype_Label,"TextXAlignment",Enum.TextXAlignment.Left)
+		SetProperty(Datatype_Label,"ZIndex",-2)
+		SetProperty(Datatype_Label,"Parent",temp2)
 	end
+	local List_Options = {}::{[string]:TextButton}
+	local _Options:ScrollingFrame
+	
+	Connect(GetProperty(DatatypeInput,"FocusLost"),function(enter:boolean):()
+		RecompileStruct()
+		if enter then
+			Destroy(_Options)
+			table.clear(List_Options)
+			SetProperty(DatatypeInput,"Text","")
+			return
+		end
+		task.delay(0.25,Destroy,_Options)
+		table.clear(List_Options)
+		SetProperty(DatatypeInput,"Text","")
+	end)
+	
+	Connect(GetProperty(DatatypeInput,"Focused"),function():()
+		local SetProperty = SetProperty
+		local GetProperty = GetProperty
+		local GetVector2 = GetVector2
+		local InputObject_Get = InputObject_Get
+		local size = UDim2.new(1,0,0,25)
+		local ButtonColor = ButtonColor
+		local BrightText = BrightText
+		local Once = Once
+		local RecompileStruct = RecompileStruct
+		
+		local mouse_Y = GetVector2(GetRelativeMousePosition(Widget),"Y")::number
+		local mid = GetVector2(GetProperty(Main,"AbsoluteSize"),"Y")*0.5
+		local AbsolutePos = GetProperty(DatatypeInput,"AbsolutePosition")::Vector2
+		local AbsoluteSize = GetProperty(DatatypeInput,"AbsoluteSize")::Vector2
+		local AbsoluteSize_Y = GetVector2(AbsoluteSize,"Y")::number
+		
+		SetProperty(DatatypeInput,"Text",DataType)
+		
+		local Options = Instance.new("ScrollingFrame") do
+			_Options=Options
+			SetProperty(Options,"Active",true)
+			SetProperty(Options,"BackgroundTransparency",1)
+			SetProperty(Options,"ScrollBarImageTransparency",1)
+			SetProperty(Options,"ScrollingEnabled",false)
+			SetProperty(Options,"Size",UDim2.fromOffset(GetVector2(AbsoluteSize,"X"),AbsoluteSize_Y*5))
+			SetProperty(Options,"ZIndex",999)
+			SetProperty(Options,"CanvasSize",UDim2.fromOffset(0,CustomDatatypes__len*25))
+		end
+		Connect(GetProperty(Options,"InputBegan"),function(input:InputObject):()
+			if InputObject_Get(input,"UserInputType")~=Enum.UserInputType.MouseWheel then return end
+			local dir = InputObject_Get(input,"Position").z::number
+			SetProperty(Options,"CanvasPosition",Vector2.new(0,GetVector2(GetProperty(Options,"CanvasPosition"),"Y")+(25*dir)))
+		end)
+		
+		if mouse_Y < mid then
+			SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")+AbsoluteSize_Y))
+		else
+			SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")+AbsoluteSize_Y*2.8))
+			SetProperty(Options,"AnchorPoint",Vector2.yAxis)
+		end
+		local UIListLayout = Instance.new("UIListLayout") do
+			SetProperty(UIListLayout,"SortOrder",Enum.SortOrder.LayoutOrder)
+			SetProperty(UIListLayout,"Parent",Options)
+		end
+		
+		for i in IntegratedDatatypes do
+			local Option = Instance.new("TextButton") do
+				SetProperty(Option,"BackgroundColor3",ButtonColor)
+				SetProperty(Option,"BorderSizePixel",0)
+				SetProperty(Option,"FontFace",Font_)
+				SetProperty(Option,"Size",size)
+				SetProperty(Option,"TextColor3",BrightText)
+				SetProperty(Option,"Text",i)
+				SetProperty(Option,"ClipsDescendants",true)
+				SetProperty(Option,"TextSize",20)
+			end
+			Once(GetProperty(Option,"MouseButton1Click"),function():()
+				Destroy(Options)
+				DataType=i
+				SetProperty(Datatype_Label,"Text",i)
+				RecompileStruct()
+			end)
+			List_Options[i]=Option
+			SetProperty(Option,"Parent",Options)
+		end
+		for i in CustomDatatypes do
+			local Option = Instance.new("TextButton") do
+				SetProperty(Option,"BackgroundColor3",ButtonColor)
+				SetProperty(Option,"BorderSizePixel",0)
+				SetProperty(Option,"FontFace",Font_)
+				SetProperty(Option,"Size",size)
+				SetProperty(Option,"TextColor3",BrightText)
+				SetProperty(Option,"Text",i)
+				SetProperty(Option,"ClipsDescendants",true)
+				SetProperty(Option,"TextSize",20)
+			end
+			Once(GetProperty(Option,"MouseButton1Click"),function():()
+				Destroy(Options)
+				DataType=i
+				SetProperty(Datatype_Label,"Text",i)
+				RecompileStruct()
+			end)
+			List_Options[i]=Option
+			SetProperty(Option,"Parent",Options)
+		end
+		
+		SetProperty(Options,"Parent",Main)
+	end)
+	Connect(GetPropertyChangedSignal(DatatypeInput,"Text"),function():()
+		local text = GetProperty(DatatypeInput,"Text")::string
+		if text=="" then return end
+		local _text = string.lower(text)
+		local Results = FindBestGuess(_text,CustomDatatypes_Lower_All,CustomDatatypes__len)
+		local res = Results[1]::string
+		DataType=res
+		SetProperty(Datatype_Label,"Text",res)
+		for i,v in Results do
+			SetProperty(List_Options[v],"LayoutOrder",i)
+		end
+	end)
+	
+	
 	--}
-	local FieldFallback = Instance.new("Frame") do
-		SetProperty(FieldFallback,"Active",true)
-		SetProperty(FieldFallback,"BackgroundTransparency",1)
-		SetProperty(FieldFallback,"BorderSizePixel",0)
+	temp2 = Instance.new("Frame") do
+		SetProperty(temp2,"BackgroundTransparency",1)
 		--SetProperty(FieldFallback,"Name","FieldFallback")
-		SetProperty(FieldFallback,"Selectable",true)
-		SetProperty(FieldFallback,"Size",UDim2.fromScale(0.3,1))
-		SetProperty(FieldFallback,"ZIndex",-3)
-		SetProperty(FieldFallback,"Parent",LayoutField)
+		SetProperty(temp2,"Size",UDim2.fromScale(0.3,1))
+		SetProperty(temp2,"ZIndex",-3)
+		SetProperty(temp2,"Parent",LayoutField)
 	end
 	--[Children] {
 	local Fallback = Instance.new("TextBox") do
 		SetProperty(Fallback,"AnchorPoint",Vector2_Half)
-		SetProperty(Fallback,"BackgroundColor3",Color3.new(0.129,0.129,0.129))
-		SetProperty(Fallback,"BorderColor3",Color3.new(0,0,0))
-		SetProperty(Fallback,"BorderSizePixel",0)
-		SetProperty(Fallback,"FontFace",Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.Regular,Enum.FontStyle.Normal))
+		SetProperty(Fallback,"BackgroundColor3",InputFieldBackground)
+		SetProperty(Fallback,"BorderColor3",InputFieldBorder)
+		table.insert(Array_FieldBorder,Fallback)
+		table.insert(Array_InputField,Fallback)
+		SetProperty(Fallback,"FontFace",Font_)
+		SetProperty(Fallback,"ClearTextOnFocus",false)
 		--SetProperty(Fallback,"Name","Fallback")
-		SetProperty(Fallback,"PlaceholderColor3",Color3.new(0.7,0.7,0.7))
 		SetProperty(Fallback,"PlaceholderText","Fallback Value")
 		SetProperty(Fallback,"Position",UDim2_half)
 		SetProperty(Fallback,"Size",UDim2.new(1,-16,1,-16))
-		SetProperty(Fallback,"Text","")
-		SetProperty(Fallback,"TextColor3",Color3.new(1,1,1))
+		SetProperty(Fallback,"Text",DefaultValue)
+		SetProperty(Fallback,"TextColor3",BrightText)
+		table.insert(Array_BrightText,Fallback)
 		SetProperty(Fallback,"TextScaled",true)
-		SetProperty(Fallback,"TextWrapped",true)
 		SetProperty(Fallback,"ZIndex",-2)
-		SetProperty(Fallback,"Parent",FieldFallback)
+		SetProperty(Fallback,"Parent",temp2)
 	end
 	--}
 	--}
+	Connect(GetProperty(Fallback,"FocusLost"),function():()
+		DefaultValue = string.sub(GetProperty(Fallback,"Text"),0,255)
+		RecompileStruct()
+	end)
 
 
-	local func = function(new_index:number):()
-		Index=new_index
-	end
-	table.insert(IndexChangedSignal,func)
+	
 
 	Once(GetProperty(LayoutField,"Destroying"),function():()
 		local needle = table.find(IndexChangedSignal,func)::number
@@ -3299,6 +3040,18 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		table.remove(Array_InputField,needle)
 		needle = table.find(Array_FieldBorder,FieldName)::number
 		table.remove(Array_FieldBorder,needle)
+		needle = table.find(Array_InputField,Datatype_Label)::number
+		table.remove(Array_InputField,needle)
+		needle = table.find(Array_FieldBorder,Datatype_Label)::number
+		table.remove(Array_FieldBorder,needle)
+		needle = table.find(Array_BrightText,Datatype_Label)::number
+		table.remove(Array_BrightText,needle)
+		needle = table.find(Array_BrightText,Fallback)::number
+		table.remove(Array_BrightText,needle)
+		needle = table.find(Array_FieldBorder,Fallback)::number
+		table.remove(Array_FieldBorder,needle)
+		needle = table.find(Array_InputField,Fallback)::number
+		table.remove(Array_InputField,needle)
 		
 		local val = ByteConsumptionFields[Index]
 		if val==ByteConsumption then
@@ -3308,6 +3061,11 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		if val==LayoutField then
 			LiveBinaryFields[Index]=nil
 		end
+		val = IndexChangedSignal[Index]
+		if val==func then
+			IndexChangedSignal[Index]=nil
+		end
+		
 	end)
 	SetProperty(LayoutField,"Parent",List_2)
 end
@@ -3338,10 +3096,17 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 		SetProperty(OptionBinary,"Size",UDim2_new_1_i12_0_30)
 		SetProperty(OptionBinary,"ZIndex",3)
 	end
+	Once(GetProperty(OptionBinary,"InputBegan"),function(input:InputObject):()
+		xpcall(function():()
+			return (input::any)[nil]
+		end,function():()
+			InputObject_Get = debug.info(2,"f")::typeof(InputObject_Get)
+		end)
+	end)
 	Connect(GetProperty(OptionBinary,"MouseButton1Click"),function():()
-		local _Selected_Color_Window = Selected_Color_Window_BinaryLayout
-		if _Selected_Color_Window then
-			SetProperty(_Selected_Color_Window,"BackgroundColor3",TabColor)
+		local _Selected_Color_Window_BinaryLayout = Selected_Color_Window_BinaryLayout
+		if _Selected_Color_Window_BinaryLayout then
+			SetProperty(_Selected_Color_Window_BinaryLayout,"BackgroundColor3",TabColor)
 		end
 		SetProperty(OptionBinary,"BackgroundColor3",SelectionColor)
 		Selected_Color_Window_BinaryLayout=OptionBinary
@@ -3351,6 +3116,12 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 		for i,v in LiveBinaryFields do
 			Destroy(v)
 		end
+		local count = #Layout
+		Stack_LayoutFields=count
+		SetProperty(List_2,"CanvasSize",UDim2.fromOffset(0,count*50))
+		SetProperty(KeyCount,"Text",tostring(count))
+		SelectedBinaryField_Index=nil
+		SelectedBinaryField_Window=nil
 		for i,v in Layout do
 			local a = buffer.readu8(v,0)
 			local Key = buffer.readstring(v,1,a)
@@ -3360,7 +3131,6 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 
 			local off = a + b + 2
 			local DefaultValue = buffer.readstring(v,off,buffer.len(v)-off)
-
 			CreateLayoutField(i,Key,DataType,DefaultValue,Layout)
 		end
 		(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
@@ -3449,7 +3219,16 @@ end
 
 GenerateQT_Style_Scrollbar(List_1,1,UDim2.new(1,0,0,115),UDim2.new(1,0,0,129),UDim2.new(0,14,1,-143),SavedBinaryLayout,function():number
 	return Stack_BinaryLayout*30
-end)
+end,UDim2_one)
+GenerateQT_Style_Scrollbar(List_2,1,UDim2.new(1,0,0,115),UDim2.new(1,0,0,129),UDim2.new(0,14,0.7,-28),LayoutEditor,function():number
+	return Stack_LayoutFields*50
+end,UDim2.new(1,0,0.7,115))
+
+--SetProperty(List_1,"Size",UDim2.new(1,0,1,-115))
+
+--SetProperty(List_2,"Position",UDim2.fromOffset(0,110))
+--SetProperty(List_2,"ScrollBarImageColor3",Color3.new(0,0,0))
+--SetProperty(List_2,"Size",UDim2.fromScale(1,0.7))
 
 
 --Slider
@@ -3551,10 +3330,20 @@ local ThemeChanged_Connection = Connect(StudioSettings_ThemeChanged,function():(
 	for i,v in Array_Tab do
 		SetProperty(v,"BackgroundColor3",_TabColor)
 	end
-	local Selected_Color_Window = Selected_Color_Window_BinaryLayout
+	local Selected_Color_Window = Selected_Color_Window
 	if Selected_Color_Window then
 		SetProperty(Selected_Color_Window,"BackgroundColor3",_SelectionColor)
 	end
+	Selected_Color_Window = Selected_Color_Window_BinaryLayout
+	if Selected_Color_Window then
+		SetProperty(Selected_Color_Window,"BackgroundColor3",_SelectionColor)
+	end
+	Selected_Color_Window = SelectedBinaryField_Window
+	if Selected_Color_Window then
+		SetProperty(Selected_Color_Window,"BackgroundColor3",_SelectionColor)
+	end
+
+	
 	for i,v in Array_MainBackground do
 		SetProperty(v,"BackgroundColor3",MainBackground)
 	end
