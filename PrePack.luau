@@ -57,7 +57,7 @@ local Color3_Blue_Click:Color3 = Color3.new(0.0588235, 0.109804, 0.290196)
 local Color3_Green = Color3.new(0,0.655,0)
 local Color3_Green_Enter:Color3 = Color3.new(0, 0.34902, 0)
 local Color3_Green_Click:Color3 = Color3.new(0, 0.196078, 0)
-local null_function = function():()end
+--local null_function = function():()end
 
 
 
@@ -1136,7 +1136,12 @@ type InputObject_any = (obj:InputObject,property:string)->any
 local ZIndex_Focus = 9
 
 --Create a floating window inside a widget that can be dragged, returns frame and destructor
-local CreateWindow_Optimized = function(Title_Text:string,OnClose:()->()):(Frame,ImageButton)
+local CreateWindow_Optimized = function(Title_Text:string):(Frame,ImageButton)
+	local Once = Once
+	local Connect = Connect
+	local SetProperty = SetProperty
+	local GetProperty = GetProperty
+
 	local LastX = 0
 	local LastY = 0
 
@@ -1184,7 +1189,7 @@ local CreateWindow_Optimized = function(Title_Text:string,OnClose:()->()):(Frame
 	local connection = Connect(Main_MouseMoved,MouseMoved_Func)
 	Disconnect(connection)
 
-	Connect(GetProperty(WindowPopUp,"Destroying"),function():()
+	Once(GetProperty(WindowPopUp,"Destroying"),function():()
 		Disconnect(connection)
 	end)
 
@@ -1206,10 +1211,6 @@ local CreateWindow_Optimized = function(Title_Text:string,OnClose:()->()):(Frame
 
 
 
-	local DestroyWindow_Func = function():()
-		OnClose()
-		Destroy(WindowPopUp)
-	end
 
 	--[Children] {
 	local X = Instance.new("ImageButton") do
@@ -1220,7 +1221,9 @@ local CreateWindow_Optimized = function(Title_Text:string,OnClose:()->()):(Frame
 		SetProperty(X,"Size",X_Button_Size)
 		SetProperty(X,"SizeConstraint",Enum.SizeConstraint.RelativeYY)
 		SetProperty(X,"ZIndex",11)
-		Connect(GetProperty(X,"MouseButton1Click"),DestroyWindow_Func)
+		Connect(GetProperty(X,"MouseButton1Click"),function():()
+			Destroy(WindowPopUp)
+		end)
 		SetProperty(X,"Parent",WindowPopUp)
 	end
 	local Title = Instance.new("TextLabel") do
@@ -1316,10 +1319,15 @@ local CreateWindow_Optimized = function(Title_Text:string,OnClose:()->()):(Frame
 	return Window,WindowPopUp
 end
 local CreateWindow:typeof(CreateWindow_Optimized)
-local CreateWindow_Init = function(Title_Text:string,OnClose:()->()):(Frame,ImageButton)
+local CreateWindow_Init = function(Title_Text:string):(Frame,ImageButton)
+	local Once = Once
+	local Connect = Connect
+	local SetProperty = SetProperty
+	local GetProperty = GetProperty
+
 	if InputObject_Get then
 		CreateWindow=CreateWindow_Optimized
-		return CreateWindow_Optimized(Title_Text,OnClose)
+		return CreateWindow_Optimized(Title_Text)
 	end
 	local LastX = 0
 	local LastY = 0
@@ -1369,7 +1377,7 @@ local CreateWindow_Init = function(Title_Text:string,OnClose:()->()):(Frame,Imag
 	local connection = Connect(Main_MouseMoved,MouseMoved_Func)
 	Disconnect(connection)
 
-	Connect(GetProperty(WindowPopUp,"Destroying"),function():()
+	Once(GetProperty(WindowPopUp,"Destroying"),function():()
 		Disconnect(connection)
 	end)
 	Once(GetProperty(WindowPopUp,"InputBegan"),function(inputObject:InputObject):()
@@ -1398,11 +1406,6 @@ local CreateWindow_Init = function(Title_Text:string,OnClose:()->()):(Frame,Imag
 
 
 
-	local DestroyWindow_Func = function():()
-		OnClose()
-		Destroy(WindowPopUp)
-	end
-
 	--[Children] {
 	local X = Instance.new("ImageButton") do
 		SetProperty(X,"AnchorPoint",Vector2.xAxis)
@@ -1412,7 +1415,9 @@ local CreateWindow_Init = function(Title_Text:string,OnClose:()->()):(Frame,Imag
 		SetProperty(X,"Size",X_Button_Size)
 		SetProperty(X,"SizeConstraint",Enum.SizeConstraint.RelativeYY)
 		SetProperty(X,"ZIndex",11)
-		Connect(GetProperty(X,"MouseButton1Click"),DestroyWindow_Func)
+		Connect(GetProperty(X,"MouseButton1Click"),function():()
+			Destroy(WindowPopUp)
+		end)
 		SetProperty(X,"Parent",WindowPopUp)
 	end
 	local Title = Instance.new("TextLabel") do
@@ -1707,7 +1712,7 @@ local OpenScriptDocumentAsync = GetProperty(ScriptEditorService,"OpenScriptDocum
 }?)->(boolean,string?)
 local GetEditorSource = GetProperty(ScriptEditorService,"GetEditorSource")::(ScriptEditorService,script:LuaSourceContainer)->string
 
-temp = UDim2.fromOffset(30,30)
+local temp5 = UDim2.fromOffset(30,30)
 
 --Delete
 temp2 = Instance.new("ImageButton") do
@@ -1715,7 +1720,7 @@ temp2 = Instance.new("ImageButton") do
 	SetProperty(temp2,"BackgroundTransparency",1)
 	SetProperty(temp2,"Image","rbxassetid://134888131082483")
 	SetProperty(temp2,"Position",UDim2.new(1,-14,0,60))
-	SetProperty(temp2,"Size",temp)
+	SetProperty(temp2,"Size",temp5)
 	SetProperty(temp2,"ZIndex",4)
 	SetProperty(temp2,"Parent",SavedCode)
 end
@@ -1723,7 +1728,7 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	local SetProperty = SetProperty
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
-		local Window,Bar = CreateWindow("Deletion Request",null_function)
+		local Window,Bar = CreateWindow("Deletion Request")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 		--}
@@ -1735,10 +1740,8 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	end
 
 	local _Selected_Color_Window = Selected_Color_Window
-	local _Selected_Color_Key = Selected_Color_Key
-	local Window,Bar = CreateWindow("Deletion Request",null_function)
+	local Window,Bar = CreateWindow("Deletion Request")
 	SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-	local SetProperty = SetProperty
 	
 	local Ok = CreateWarningWindow(Window,"Are you sure want to permanently delete \""..(_Selected_Color_Key::string).."\"?","rbxassetid://101266206703626")
 
@@ -1772,7 +1775,7 @@ temp2 = Instance.new("ImageButton") do
 	SetProperty(temp2,"BackgroundTransparency",1)
 	SetProperty(temp2,"Image","rbxassetid://81867126737174")
 	SetProperty(temp2,"Position",UDim2.new(1,-74,0,60))
-	SetProperty(temp2,"Size",temp)
+	SetProperty(temp2,"Size",temp5)
 	SetProperty(temp2,"ZIndex",4)
 	SetProperty(temp2,"Parent",SavedCode)
 end
@@ -1780,9 +1783,8 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	local SetProperty = SetProperty
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
-		local Window,Bar = CreateWindow("Script Save",null_function)
+		local Window,Bar = CreateWindow("Script Save")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
-		local SetProperty = SetProperty
 		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 
 		--}
@@ -1795,7 +1797,7 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	local live = CodeSave_liveEdits[_Selected_Color_Key]
 	local ScriptEditorService = ScriptEditorService
 	if not live then
-		local Window,Bar = CreateWindow("Script Save",null_function)
+		local Window,Bar = CreateWindow("Script Save")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"No live changes detected!","rbxassetid://101266206703626")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -1821,7 +1823,7 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	Destroy(script)
 
 	do--Window
-		local Window,Bar = CreateWindow("Script Save",null_function)
+		local Window,Bar = CreateWindow("Script Save")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://118179134997415")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -1836,7 +1838,7 @@ temp2 = Instance.new("ImageButton") do
 	SetProperty(temp2,"BackgroundTransparency",1)
 	SetProperty(temp2,"Image","rbxassetid://103299698303653")
 	SetProperty(temp2,"Position",UDim2.new(1,-44,0,60))
-	SetProperty(temp2,"Size",temp)
+	SetProperty(temp2,"Size",temp5)
 	SetProperty(temp2,"ZIndex",4)
 	SetProperty(temp2,"Parent",SavedCode)
 end
@@ -1844,7 +1846,7 @@ Connect(GetProperty(temp2,"MouseButton1Click"),function():()
 	local SetProperty = SetProperty
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
-		local Window,Bar = CreateWindow("Script Open",null_function)
+		local Window,Bar = CreateWindow("Script Open")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -1962,7 +1964,7 @@ end
 Connect(GetProperty(temp,"MouseButton1Click"),function():()
 	local SetProperty = SetProperty
 	local Connect = Connect
-	local Window,Bar = CreateWindow("Create Code Save",null_function)
+	local Window,Bar = CreateWindow("Create Code Save")
 	SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 
 	local Ok = Instance.new("TextButton") do
@@ -2067,9 +2069,9 @@ Connect(GetProperty(temp,"MouseButton1Click"),function():()
 		local text = string.sub(GetProperty(InputField,"Text")::string,1,255)
 		if Registered_CodeSaves[text] or CodeSave_ForSearch[string.lower(text)] then
 			warn("[PrePack]: This name already exists!")
-			local _Window,_Bar = CreateWindow("Duplicate Name Error",null_function)
+			local _Window,_Bar = CreateWindow("Duplicate Name Error")
 			SetProperty(_Bar,"ZIndex",ZIndex_Focus+1)
-			local _Ok = CreateWarningWindow(Window,"The current key: \""..text.."\" already exists!","rbxassetid://101266206703626")
+			local _Ok = CreateWarningWindow(_Window,"The current key: \""..text.."\" already exists!","rbxassetid://101266206703626")
 
 
 			Once(GetProperty(_Ok,"MouseButton1Click"),function():()
@@ -2163,58 +2165,10 @@ temp = Instance.new("TextLabel") do
 	SetProperty(temp,"Parent",SavedBinaryLayout)
 end
 
---NewBinaryLayout
-temp = Instance.new("TextButton") do
-	SetProperty(temp,"AnchorPoint",Vector2.one)
-	SetProperty(temp,"BackgroundColor3",TabColor)
-	table.insert(Array_Tab,temp)
-	SetProperty(temp,"BorderSizePixel",0)
-	SetProperty(temp,"FontFace",Font_)
-	--SetProperty(NewBinaryLayout,"Name","NewBinaryLayout")
-	SetProperty(temp,"Position",UDim2.new(1,0,0,55))
-	SetProperty(temp,"Size",UDim2.fromOffset(50,50))
-	SetProperty(temp,"Text","+")
-	SetProperty(temp,"TextColor3",Color3_White)
-	SetProperty(temp,"TextSize",50)
 
 
-	SetProperty(temp,"ZIndex",2)
-	SetProperty(temp,"Parent",SavedBinaryLayout)
-end
---[Children] {
-temp2 = Instance.new("UICorner") do
-	SetProperty(temp2,"CornerRadius",UDim_new_1_0)
-	SetProperty(temp2,"Parent",temp)
-end
-temp2 = Instance.new("UIStroke") do
-	SetProperty(temp2,"Color",Color3_White)
-	SetProperty(temp2,"Thickness",2)
-	SetProperty(temp2,"Parent",temp)
-end
---}
-Connect(GetProperty(temp,"MouseButton1Click"),function():()
-	print("create new binary layout here")
-end)
 
 
-local Search_Layout = Instance.new("TextBox") do
-	SetProperty(Search_Layout,"BackgroundTransparency",1)
-	SetProperty(Search_Layout,"FontFace",Font_)
-	--SetProperty(Search_Layout,"Name","Search_Layout")
-	SetProperty(Search_Layout,"PlaceholderText","Search ??")
-	SetProperty(Search_Layout,"Position",UDim2.fromOffset(0,90))
-	SetProperty(Search_Layout,"Size",UDim2.new(1,0,0,25))
-	SetProperty(Search_Layout,"Text","")
-	SetProperty(Search_Layout,"TextColor3",BrightText)
-	SetProperty(Search_Layout,"TextSize",25)
-	SetProperty(Search_Layout,"ClipsDescendants",true)
-	table.insert(Array_BrightText,Search_Layout)
-
-	SetProperty(Search_Layout,"ZIndex",3)
-	SetProperty(Search_Layout,"Parent",SavedBinaryLayout)
-end
---}
---}
 
 local LayoutEditor = Instance.new("Frame") do
 	SetProperty(LayoutEditor,"BackgroundTransparency",1)
@@ -2268,68 +2222,7 @@ temp = Instance.new("TextLabel") do
 	SetProperty(temp,"Parent",LayoutEditor)
 end
 
-temp3 = Instance.new("TextButton") do
-	SetProperty(temp3,"AnchorPoint",Vector2.one)
-	SetProperty(temp3,"BackgroundColor3",TabColor)
-	table.insert(Array_Tab,temp3)
-	SetProperty(temp3,"BorderSizePixel",0)
-	SetProperty(temp3,"FontFace",Font_)
-	--SetProperty(CreateField,"Name","CreateField")
-	SetProperty(temp3,"Position",UDim2.new(1,0,0,55))
-	SetProperty(temp3,"Size",UDim2.fromOffset(50,50))
-	SetProperty(temp3,"Text","+")
-	SetProperty(temp3,"TextColor3",Color3_White)
-	SetProperty(temp3,"TextSize",50)
-	SetProperty(temp3,"ZIndex",-5)
-	SetProperty(temp3,"Parent",LayoutEditor)
-end
 
-Connect(GetProperty(temp3,"MouseButton1Click"),function():()
-	print("Add new Field")
-end)
-
-
---[Children] {
-temp = Instance.new("UICorner") do
-	SetProperty(temp,"CornerRadius",UDim_new_1_0)
-	SetProperty(temp,"Parent",temp3)
-end
-temp = Instance.new("UIStroke") do
-	SetProperty(temp,"Color",Color3_White)
-	SetProperty(temp,"Thickness",2)
-	SetProperty(temp,"Parent",temp3)
-end
---}
-temp3 = Instance.new("TextButton") do
-	SetProperty(temp3,"AnchorPoint",Vector2.one)
-	SetProperty(temp3,"BackgroundColor3",TabColor)
-	table.insert(Array_Tab,temp3)
-	SetProperty(temp3,"BorderSizePixel",0)
-	SetProperty(temp3,"FontFace",Font_)
-	--SetProperty(CreateField,"Name","CreateField")
-	SetProperty(temp3,"Position",UDim2.new(1,-50,0,55))
-	SetProperty(temp3,"Size",UDim2.fromOffset(50,50))
-	SetProperty(temp3,"Text","-")
-	SetProperty(temp3,"TextColor3",Color3_White)
-	SetProperty(temp3,"TextSize",50)
-	SetProperty(temp3,"ZIndex",-5)
-	SetProperty(temp3,"Parent",LayoutEditor)
-end
-
-Connect(GetProperty(temp3,"MouseButton1Click"),function():()
-	print("Remove field")
-end)
---[Children] {
-temp = Instance.new("UICorner") do
-	SetProperty(temp,"CornerRadius",UDim_new_1_0)
-	SetProperty(temp,"Parent",temp3)
-end
-temp = Instance.new("UIStroke") do
-	SetProperty(temp,"Color",Color3_White)
-	SetProperty(temp,"Thickness",2)
-	SetProperty(temp,"Parent",temp3)
-end
---}
 
 --Separator
 temp2 = Instance.new("Frame") do
@@ -2482,7 +2375,7 @@ end
 --}
 --}
 local Compile = Instance.new("Frame") do
-	SetProperty(Compile,"Active",true)
+	--SetProperty(Compile,"Active",true)
 	SetProperty(Compile,"AnchorPoint",Vector2_Half_Zero)
 	SetProperty(Compile,"BackgroundColor3",Color3_Blue)
 	SetProperty(Compile,"BorderSizePixel",0)
@@ -2499,7 +2392,7 @@ temp = Instance.new("UICorner") do
 	SetProperty(temp,"Parent",Compile)
 end
 local Compile_1 = Instance.new("Frame") do
-	SetProperty(Compile_1,"Active",true)
+	--SetProperty(Compile_1,"Active",true)
 	SetProperty(Compile_1,"BorderSizePixel",0)
 	SetProperty(Compile_1,"BackgroundColor3",Color3_Blue)
 	--SetProperty(Compile_1,"Name","Compile")
@@ -2762,7 +2655,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	end)
 	--}
 	temp1 = Instance.new("Frame") do
-		SetProperty(temp1,"Active",true)
+		--SetProperty(temp1,"Active",true)
 		SetProperty(temp1,"BackgroundTransparency",1)
 		--SetProperty(FieldName_Name,"Name","FieldName_Name")
 		SetProperty(temp1,"Size",UDim2.fromScale(0.2,1))
@@ -2791,7 +2684,9 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	end
 	--}
 	Connect(GetProperty(FieldName,"FocusLost"),function():()
-		Key = string.sub(GetProperty(FieldName,"Text"),0,255)
+		local text = string.sub(GetProperty(FieldName,"Text"),0,255)
+		SetProperty(FieldName,"Text",text)
+		Key = text
 		RecompileStruct()
 	end)
 	
@@ -2817,7 +2712,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		SetProperty(temp,"Parent",temp2)
 	end
 	Connect(GetProperty(temp,"MouseButton1Click"),function():()
-		local Window,Bar = CreateWindow("Binary Layout Information",null_function)
+		local Window,Bar = CreateWindow("Binary Layout Information")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,BinaryLayout_LabelText[DataType] or "?","rbxassetid://103299698303653")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -2874,7 +2769,10 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	local _Options:ScrollingFrame
 	
 	Connect(GetProperty(DatatypeInput,"FocusLost"),function(enter:boolean):()
+		SetProperty(Datatype_Label,"TextTransparency",0)
 		RecompileStruct()
+		SetProperty(ByteConsumption,"Text",ByteConsumption_LabelText[DataType] or "?")
+		;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
 		if enter then
 			Destroy(_Options)
 			table.clear(List_Options)
@@ -2887,6 +2785,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	end)
 	
 	Connect(GetProperty(DatatypeInput,"Focused"),function():()
+		SetProperty(Datatype_Label,"TextTransparency",0.75)
 		local SetProperty = SetProperty
 		local GetProperty = GetProperty
 		local GetVector2 = GetVector2
@@ -2944,10 +2843,13 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 				SetProperty(Option,"TextSize",20)
 			end
 			Once(GetProperty(Option,"MouseButton1Click"),function():()
+				local i = i
 				Destroy(Options)
 				DataType=i
 				SetProperty(Datatype_Label,"Text",i)
 				RecompileStruct()
+				SetProperty(ByteConsumption,"Text",ByteConsumption_LabelText[i] or "?")
+				;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
 			end)
 			List_Options[i]=Option
 			SetProperty(Option,"Parent",Options)
@@ -2964,10 +2866,13 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 				SetProperty(Option,"TextSize",20)
 			end
 			Once(GetProperty(Option,"MouseButton1Click"),function():()
+				local i = i
 				Destroy(Options)
 				DataType=i
 				SetProperty(Datatype_Label,"Text",i)
 				RecompileStruct()
+				SetProperty(ByteConsumption,"Text",ByteConsumption_LabelText[i] or "?")
+				;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
 			end)
 			List_Options[i]=Option
 			SetProperty(Option,"Parent",Options)
@@ -3020,7 +2925,9 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	--}
 	--}
 	Connect(GetProperty(Fallback,"FocusLost"),function():()
-		DefaultValue = string.sub(GetProperty(Fallback,"Text"),0,255)
+		local text = string.sub(GetProperty(Fallback,"Text"),0,255)
+		SetProperty(Fallback,"Text",text)
+		DefaultValue = text
 		RecompileStruct()
 	end)
 
@@ -3028,9 +2935,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	
 
 	Once(GetProperty(LayoutField,"Destroying"),function():()
-		local needle = table.find(IndexChangedSignal,func)::number
-		table.remove(IndexChangedSignal,needle)
-		needle = table.find(Array_Tab,LayoutField)::number
+		local needle = table.find(Array_Tab,LayoutField)::number
 		table.remove(Array_Tab,needle)
 		needle = table.find(Array_ScrollingFrame,LayoutField)::number
 		table.remove(Array_ScrollingFrame,needle)
@@ -3053,19 +2958,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		needle = table.find(Array_InputField,Fallback)::number
 		table.remove(Array_InputField,needle)
 		
-		local val = ByteConsumptionFields[Index]
-		if val==ByteConsumption then
-			ByteConsumptionFields[Index]=nil
-		end
-		val = LiveBinaryFields[Index]
-		if val==LayoutField then
-			LiveBinaryFields[Index]=nil
-		end
-		val = IndexChangedSignal[Index]
-		if val==func then
-			IndexChangedSignal[Index]=nil
-		end
-		
+
 	end)
 	SetProperty(LayoutField,"Parent",List_2)
 end
@@ -3116,12 +3009,18 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 		for i,v in LiveBinaryFields do
 			Destroy(v)
 		end
+		table.clear(LiveBinaryFields)
 		local count = #Layout
 		Stack_LayoutFields=count
 		SetProperty(List_2,"CanvasSize",UDim2.fromOffset(0,count*50))
 		SetProperty(KeyCount,"Text",tostring(count))
 		SelectedBinaryField_Index=nil
 		SelectedBinaryField_Window=nil
+		table.clear(IndexChangedSignal)
+		table.clear(ByteConsumptionFields)
+		
+		
+		
 		for i,v in Layout do
 			local a = buffer.readu8(v,0)
 			local Key = buffer.readstring(v,1,a)
@@ -3229,6 +3128,392 @@ end,UDim2.new(1,0,0.7,115))
 --SetProperty(List_2,"Position",UDim2.fromOffset(0,110))
 --SetProperty(List_2,"ScrollBarImageColor3",Color3.new(0,0,0))
 --SetProperty(List_2,"Size",UDim2.fromScale(1,0.7))
+
+local Search_Layout = Instance.new("TextBox") do
+	SetProperty(Search_Layout,"BackgroundTransparency",1)
+	SetProperty(Search_Layout,"FontFace",Font_)
+	--SetProperty(Search_Layout,"Name","Search_Layout")
+	SetProperty(Search_Layout,"PlaceholderText","Search ??")
+	SetProperty(Search_Layout,"Position",UDim2.fromOffset(0,90))
+	SetProperty(Search_Layout,"Size",UDim2.new(1,0,0,25))
+	SetProperty(Search_Layout,"Text","")
+	SetProperty(Search_Layout,"TextColor3",BrightText)
+	SetProperty(Search_Layout,"TextSize",25)
+	SetProperty(Search_Layout,"ClipsDescendants",true)
+	table.insert(Array_BrightText,Search_Layout)
+
+	SetProperty(Search_Layout,"ZIndex",3)
+	SetProperty(Search_Layout,"Parent",SavedBinaryLayout)
+end
+--}
+--}
+Connect(GetPropertyChangedSignal(Search_Layout,"Text"),function():()
+	local text = string.lower(GetProperty(Search_Layout,"Text"))
+	for i,v in FindBestGuess(text,BinaryLayout_ForSearch,Stack_BinaryLayout) do
+		SetProperty(v,"LayoutOrder",i)
+	end
+end)
+
+
+--Delete Binary Layout
+temp2 = Instance.new("ImageButton") do
+	SetProperty(temp2,"AnchorPoint",Vector2.xAxis)
+	SetProperty(temp2,"BackgroundTransparency",1)
+	SetProperty(temp2,"Image","rbxassetid://134888131082483")
+	SetProperty(temp2,"Position",UDim2.new(1,-14,0,60))
+	SetProperty(temp2,"Size",temp5)
+	SetProperty(temp2,"ZIndex",4)
+	SetProperty(temp2,"Parent",SavedBinaryLayout)
+end
+Connect(GetProperty(temp2,"MouseButton1Click"),function():()
+	local SetProperty = SetProperty
+	local Binary_Layout_Key = Selected_Color_Key_BinaryLayout
+	if not Binary_Layout_Key then
+		local Window,Bar = CreateWindow("Deletion Request")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
+		--}
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		return 
+	end
+
+	local Selected_Window = Selected_Color_Window_BinaryLayout::ImageButton
+	local Window,Bar = CreateWindow("Deletion Request")
+	SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+
+
+	local Ok = CreateWarningWindow(Window,"Are you sure want to permanently delete \""..(Binary_Layout_Key::string).."\"?","rbxassetid://101266206703626")
+
+	--}
+	Once(GetProperty(Ok,"MouseButton1Click"),function():()
+		Destroy(Bar)
+		local sizeStack = Stack_BinaryLayout-1
+		Stack_BinaryLayout=sizeStack
+		SetProperty(List_1,"CanvasSize",UDim2.fromOffset(0,sizeStack*30))
+		Destroy(Selected_Window::ImageButton)
+		local Binary_Layout_Key = Binary_Layout_Key
+		Registered_BinaryLayout[Binary_Layout_Key::string]=nil
+		BinaryLayout_ForSearch[string.lower(Binary_Layout_Key::string)]=nil
+		if Selected_Color_Key_BinaryLayout==Binary_Layout_Key then
+			--CLEAR FIELDS TOO!
+			Selected_Color_Window_BinaryLayout=nil
+			Selected_Color_Key_BinaryLayout=nil
+			SetProperty(Actions_BanaryLayout,"Text","")
+			for i,v in LiveBinaryFields do
+				Destroy(v)
+			end
+			table.clear(LiveBinaryFields)
+			SetProperty(List_2,"CanvasSize",UDim2_zero)
+			SetProperty(KeyCount,"Text","0")
+			SelectedBinaryField_Index=nil
+			SelectedBinaryField_Window=nil
+			table.clear(IndexChangedSignal)
+			table.clear(ByteConsumptionFields)
+		end
+	end)
+
+end)
+
+--NewBinaryLayout
+temp = Instance.new("TextButton") do
+	SetProperty(temp,"AnchorPoint",Vector2.one)
+	SetProperty(temp,"BackgroundColor3",TabColor)
+	table.insert(Array_Tab,temp)
+	SetProperty(temp,"BorderSizePixel",0)
+	SetProperty(temp,"FontFace",Font_)
+	--SetProperty(NewBinaryLayout,"Name","NewBinaryLayout")
+	SetProperty(temp,"Position",UDim2.new(1,0,0,55))
+	SetProperty(temp,"Size",UDim2.fromOffset(50,50))
+	SetProperty(temp,"Text","+")
+	SetProperty(temp,"TextColor3",Color3_White)
+	SetProperty(temp,"TextSize",50)
+
+
+	SetProperty(temp,"ZIndex",2)
+	SetProperty(temp,"Parent",SavedBinaryLayout)
+end
+--[Children] {
+temp2 = Instance.new("UICorner") do
+	SetProperty(temp2,"CornerRadius",UDim_new_1_0)
+	SetProperty(temp2,"Parent",temp)
+end
+temp2 = Instance.new("UIStroke") do
+	SetProperty(temp2,"Color",Color3_White)
+	SetProperty(temp2,"Thickness",2)
+	SetProperty(temp2,"Parent",temp)
+end
+--}
+--BinaryLayout creation
+Connect(GetProperty(temp,"MouseButton1Click"),function():()
+	local SetProperty = SetProperty
+	local Connect = Connect
+	local Window,Bar = CreateWindow("Create Binary Layout")
+	SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+
+	local Ok = Instance.new("TextButton") do
+		SetProperty(Ok,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Ok,"BackgroundColor3",Color3_White)
+		SetProperty(Ok,"BorderSizePixel",0)
+		SetProperty(Ok,"FontFace",Font_)
+		SetProperty(Ok,"Position",Ok_Pos)
+		SetProperty(Ok,"Size",Ok_Size)
+		SetProperty(Ok,"Text","Ok")
+		SetProperty(Ok,"TextColor3",Color3_Black)
+		SetProperty(Ok,"TextScaled",true)
+		SetProperty(Ok,"ZIndex",10)
+	end
+	--[Children] {
+	do--Visual instances
+		local temp3 = Instance.new("UIGradient") do
+			SetProperty(temp3,"Color",Window_Gradient)
+			SetProperty(temp3,"Rotation",-90)
+			SetProperty(temp3,"Parent",Ok)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_2)
+			SetProperty(temp3,"Transparency",0.9)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",Ok)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_1)
+			SetProperty(temp3,"Transparency",0.75)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",Ok)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"Transparency",0.5)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",Ok)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_3)
+			SetProperty(temp3,"Transparency",0.95)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",Ok)
+		end
+	end
+	local InputField = Instance.new("TextBox") do
+		SetProperty(InputField,"AnchorPoint",Vector2_Half_Zero)
+		SetProperty(InputField,"BackgroundColor3",Color3_White)
+		SetProperty(InputField,"BorderSizePixel",0)
+		SetProperty(InputField,"FontFace",Font_)
+		SetProperty(InputField,"PlaceholderText","Type Name here")
+		SetProperty(InputField,"Position",UDim2.fromScale(0.5,0.034))
+		SetProperty(InputField,"Size",UDim2.fromScale(0.7,0.544))
+		SetProperty(InputField,"Text","")
+		SetProperty(InputField,"TextColor3",Color3_Black)
+		SetProperty(InputField,"TextSize",40)
+		SetProperty(InputField,"ClipsDescendants",true)
+		SetProperty(InputField,"ClearTextOnFocus",false)
+		SetProperty(InputField,"ZIndex",10)
+	end
+	do--Visual instances
+		local temp3 = Instance.new("UIGradient") do
+			SetProperty(temp3,"Color",Window_Gradient)
+			SetProperty(temp3,"Rotation",-90)
+			SetProperty(temp3,"Parent",InputField)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_2)
+			SetProperty(temp3,"Transparency",0.9)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",InputField)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_1)
+			SetProperty(temp3,"Transparency",0.75)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",InputField)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"Transparency",0.5)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",InputField)
+		end
+		temp3 = Instance.new("UIStroke") do
+			SetProperty(temp3,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+			SetProperty(temp3,"BorderOffset",UDim_new_0_3)
+			SetProperty(temp3,"Transparency",0.95)
+			SetProperty(temp3,"ZIndex",9)
+			SetProperty(temp3,"Parent",InputField)
+		end
+	end
+
+	Connect(GetProperty(Ok,"MouseButton1Click"),function():()
+		local SetProperty = SetProperty
+		local text = string.sub(GetProperty(InputField,"Text")::string,1,255)
+		if Registered_BinaryLayout[text] or BinaryLayout_ForSearch[string.lower(text)] then
+			warn("[PrePack]: This name already exists!")
+			local _Window,_Bar = CreateWindow("Duplicate Name Error")
+			SetProperty(_Bar,"ZIndex",ZIndex_Focus+1)
+			local _Ok = CreateWarningWindow(_Window,"The current key: \""..text.."\" already exists!","rbxassetid://101266206703626")
+
+
+			Once(GetProperty(_Ok,"MouseButton1Click"),function():()
+				Destroy(_Bar)
+			end)
+			task.delay(5,Destroy,_Bar)
+			return
+		end
+		RegisterBinaryLayout(text,{}::Layout)
+		Destroy(Bar)
+	end)
+
+	SetProperty(Ok,"Parent",Window)
+	SetProperty(InputField,"Parent",Window)
+end)
+
+
+
+temp3 = Instance.new("TextButton") do
+	SetProperty(temp3,"AnchorPoint",Vector2.one)
+	SetProperty(temp3,"BackgroundColor3",TabColor)
+	table.insert(Array_Tab,temp3)
+	SetProperty(temp3,"BorderSizePixel",0)
+	SetProperty(temp3,"FontFace",Font_)
+	--SetProperty(CreateField,"Name","CreateField")
+	SetProperty(temp3,"Position",UDim2.new(1,0,0,55))
+	SetProperty(temp3,"Size",UDim2.fromOffset(50,50))
+	SetProperty(temp3,"Text","+")
+	SetProperty(temp3,"TextColor3",Color3_White)
+	SetProperty(temp3,"TextSize",50)
+	SetProperty(temp3,"ZIndex",-5)
+	SetProperty(temp3,"Parent",LayoutEditor)
+end
+
+local Def_Layout_Buff = buffer.create(4)
+buffer.writestring(Def_Layout_Buff,0,"\x00\x02U8")
+
+Connect(GetProperty(temp3,"MouseButton1Click"),function():()
+	local Binary_Layout_Key = Selected_Color_Key_BinaryLayout
+	if not Binary_Layout_Key then
+		local Window,Bar = CreateWindow("New Field")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
+		--}
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Layout = Registered_BinaryLayout[Binary_Layout_Key]::Layout
+	local Index = Stack_LayoutFields+1
+	Stack_LayoutFields=Index
+	SetProperty(List_2,"CanvasSize",UDim2.fromOffset(0,Index*50))
+	SetProperty(KeyCount,"Text",tostring(Index))
+	local buff = buffer.create(4)
+	buffer.copy(buff,0,Def_Layout_Buff)
+	Layout[Index]=buff
+
+	CreateLayoutField(Index,"","U8","",Layout)
+	;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
+end)
+
+
+--[Children] {
+temp = Instance.new("UICorner") do
+	SetProperty(temp,"CornerRadius",UDim_new_1_0)
+	SetProperty(temp,"Parent",temp3)
+end
+temp = Instance.new("UIStroke") do
+	SetProperty(temp,"Color",Color3_White)
+	SetProperty(temp,"Thickness",2)
+	SetProperty(temp,"Parent",temp3)
+end
+--}
+temp3 = Instance.new("TextButton") do
+	SetProperty(temp3,"AnchorPoint",Vector2.one)
+	SetProperty(temp3,"BackgroundColor3",TabColor)
+	table.insert(Array_Tab,temp3)
+	SetProperty(temp3,"BorderSizePixel",0)
+	SetProperty(temp3,"FontFace",Font_)
+	--SetProperty(CreateField,"Name","CreateField")
+	SetProperty(temp3,"Position",UDim2.new(1,-50,0,55))
+	SetProperty(temp3,"Size",UDim2.fromOffset(50,50))
+	SetProperty(temp3,"Text","-")
+	SetProperty(temp3,"TextColor3",Color3_White)
+	SetProperty(temp3,"TextSize",50)
+	SetProperty(temp3,"ZIndex",-5)
+	SetProperty(temp3,"Parent",LayoutEditor)
+end
+
+Connect(GetProperty(temp3,"MouseButton1Click"),function():()
+	local Binary_Layout_Key = Selected_Color_Key_BinaryLayout
+	if not Binary_Layout_Key then
+		local Window,Bar = CreateWindow("New Field")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No target is selected!","rbxassetid://101266206703626")
+		--}
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Layout = Registered_BinaryLayout[Binary_Layout_Key]::Layout
+	local Index = SelectedBinaryField_Index
+	if not Index then
+		local Window,Bar = CreateWindow("New Field")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No Field is selected!","rbxassetid://101266206703626")
+		--}
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	table.remove(LiveBinaryFields,Index)
+	table.remove(ByteConsumptionFields,Index)
+	table.remove(Layout,Index)
+	table.remove(IndexChangedSignal,Index)
+	
+	for i,v in LiveBinaryFields do
+		if i<Index then continue end
+		SetProperty(v,"LayoutOrder",i)
+		IndexChangedSignal[i](i)
+	end
+	Destroy(SelectedBinaryField_Window::ImageButton)
+	
+	local selection_next = LiveBinaryFields[Index]
+	if selection_next then
+		SelectedBinaryField_Window=selection_next
+		--No need to edit SelectedBinaryField_Index
+		SetProperty(selection_next,"BackgroundColor3",SelectionColor)
+	else
+		SelectedBinaryField_Window=nil
+		SelectedBinaryField_Index=nil
+	end
+	local count = Stack_LayoutFields-1
+	Stack_LayoutFields=count
+	SetProperty(List_2,"CanvasSize",UDim2.fromOffset(0,count*50))
+	SetProperty(KeyCount,"Text",tostring(count))
+	
+	;(Custom_Callback_OrderChange or IntegratedCallback_OrderChange)(Layout)
+end)
+--[Children] {
+temp = Instance.new("UICorner") do
+	SetProperty(temp,"CornerRadius",UDim_new_1_0)
+	SetProperty(temp,"Parent",temp3)
+end
+temp = Instance.new("UIStroke") do
+	SetProperty(temp,"Color",Color3_White)
+	SetProperty(temp,"Thickness",2)
+	SetProperty(temp,"Parent",temp3)
+end
+--}
 
 
 --Slider
