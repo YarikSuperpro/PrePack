@@ -236,153 +236,6 @@ Connect(GetProperty(PluginButton,"Click"),function():()
 end)
 
 
-local Emitters = {
-	UTF8 = function(b:buffer,len:number): string
-		local out = table.create(len+2)
-		out[1] = "local buff = buffer.create("..len..")\n\z
-buffer.writestring(buff,0,\n\z
-\""
-		local outIndex = 2
-		local i = 0
-
-		while i < len do
-			local b0 = buffer.readu8(b, i)
-			local size = 1
-
-			if b0 >= 240 and b0 <= 247 and i + 3 < len then
-				size = 4
-			elseif b0 >= 224 and b0 <= 239 and i + 2 < len then
-				size = 3
-			elseif b0 >= 192 and b0 <= 223 and i + 1 < len then
-				size = 2
-			end
-
-			local chunk = buffer.readstring(b, i, size)
-			local valid = utf8.len(chunk) ~= nil
-
-			if valid then
-				local codepoint = utf8.codepoint(chunk)
-
-				if codepoint == 34 then -- "
-					out[outIndex] = "\\\""
-				elseif codepoint == 92 then -- \
-					out[outIndex] = "\\\\"
-				elseif codepoint == 7 then
-					out[outIndex] = "\\a"
-				elseif codepoint == 8 then
-					out[outIndex] = "\\b"
-				elseif codepoint == 9 then
-					out[outIndex] = "\\t"
-				elseif codepoint == 10 then
-					out[outIndex] = "\\n\\z\n"
-				elseif codepoint == 11 then
-					out[outIndex] = "\\v"
-				elseif codepoint == 12 then
-					out[outIndex] = "\\f"
-				elseif codepoint == 13 then
-					out[outIndex] = "\\r"
-				elseif codepoint >= 32 then
-					out[outIndex] = chunk
-				else
-					valid = false
-				end
-			end
-
-			if valid then
-				outIndex += 1
-				i += size
-			else
-				out[outIndex] = string.format("\\x%02X", b0)
-				outIndex += 1
-				i += 1
-			end
-		end
-
-		out[outIndex] = "\"\n)"
-
-		return table.concat(out)
-	end;
-	UTF8_OneLine = function(b:buffer,len:number): string
-		local out = table.create(len+2)
-		out[1] = "local buff = buffer.create("..len..")\n\z
-buffer.writestring(buff,0,\n\z
-\""
-		local outIndex = 2
-		local i = 0
-
-		while i < len do
-			local b0 = buffer.readu8(b, i)
-			local size = 1
-
-			if b0 >= 240 and b0 <= 247 and i + 3 < len then
-				size = 4
-			elseif b0 >= 224 and b0 <= 239 and i + 2 < len then
-				size = 3
-			elseif b0 >= 192 and b0 <= 223 and i + 1 < len then
-				size = 2
-			end
-
-			local chunk = buffer.readstring(b, i, size)
-			local valid = utf8.len(chunk) ~= nil
-
-			if valid then
-				local codepoint = utf8.codepoint(chunk)
-
-				if codepoint == 34 then -- "
-					out[outIndex] = "\\\""
-				elseif codepoint == 92 then -- \
-					out[outIndex] = "\\\\"
-				elseif codepoint == 7 then
-					out[outIndex] = "\\a"
-				elseif codepoint == 8 then
-					out[outIndex] = "\\b"
-				elseif codepoint == 9 then
-					out[outIndex] = "\\t"
-				elseif codepoint == 10 then
-					out[outIndex] = "\\n"
-				elseif codepoint == 11 then
-					out[outIndex] = "\\v"
-				elseif codepoint == 12 then
-					out[outIndex] = "\\f"
-				elseif codepoint == 13 then
-					out[outIndex] = "\\r"
-				elseif codepoint >= 32 then
-					out[outIndex] = chunk
-				else
-					valid = false
-				end
-			end
-
-			if valid then
-				outIndex += 1
-				i += size
-			else
-				out[outIndex] = string.format("\\x%02X", b0)
-				outIndex += 1
-				i += 1
-			end
-		end
-
-		out[outIndex] = "\"\n)"
-
-		return table.concat(out)
-	end;
-	Hex = function(b:buffer,len:number): string
-		local out = table.create(len + 2)
-		out[1] = "local buff = buffer.create("..len..")\n\z
-buffer.writestring(buff,0,\n\z
-\""
-
-		local n = 2
-		for i = 0, len - 1 do
-			out[n] = string.format("\\x%02X", buffer.readu8(b, i))
-			n += 1
-		end
-
-		out[n] = "\"\n)"
-		return table.concat(out)
-	end
-}
 
 
 
@@ -393,6 +246,8 @@ buffer.writestring(buff,0,\n\z
 --{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][U8][String][U8][String][U8][String]
 --{Assembler Source}[U32][String]
 --{Current Assembler Key}[U8][String]
+--{Emitter Source}[U32][String]
+--{Current Emitter Key}[U8][String]
 --{PrePreLast byte: Code/BinaryLayout vs Editor bar}[U8]
 --{PreLast byte: Volume}[U8]
 --{Last byte: bitpack Icons?Muted?}[U8]
@@ -467,6 +322,76 @@ local Assemblers:{[string]:(Data:{[number]:any},Layout:Layout,Datatypes_Func_Lis
 }\n\z
 return Assemblers\z
 \nIntegrated\z
+\x88\f\x00\x00--[[\nEmitter contract:\n\nfunction(buff:buffer, len:number): string\n\nPurpose:\n\tTransforms assembled binary data into a final output format.\n\tEmitters define how the raw buffer is represented externally (code, text, etc).\n\nArguments:\n\tbuff -> source buffer containing assembled binary data\n\tlen  -> number of valid bytes in buffer (write boundary)\n\nBehavior:\n\t- Reads buffer sequentially from 0 to len\n\t- Converts binary data into a chosen representation\n\t- Produces a string output (typically Luau source or encoded text)\n\t- May perform encoding (UTF-8 validation, escaping, hex formatting, etc)\n\nCommon Strategies:\n\t- UTF-8 emitters:\n\t\t• attempt to decode valid UTF-8 sequences\n\t\t• escape special characters (\\\", \\\\, \\n, etc)\n\t\t• fallback to hex (\\xXX) for invalid bytes\n\n\t- Hex emitters:\n\t\t• represent every byte as \\xXX\n\t\t• fully deterministic, no encoding assumptions\n\nOutput Format:\n\t- Usually returns executable Luau source:\n\t\t• creates buffer of size `len`\n\t\t• writes encoded string into it via buffer.writestring\n\t- Can be adapted to return other formats (Base64, raw string, etc)\n\nReturn:\n\tstring -> final emitted representation of buffer\n\nNotes:\n\t- Emitter does NOT modify original buffer\n\t- len must be respected; buffer may contain extra unused space\n\t- Output must preserve exact byte data when decoded back\n\t- Escaping is required to maintain valid Luau string syntax\n\t- UTF-8 emitters are more compact but may fallback to hex for safety\n\t- Hex emitter is largest but guarantees correctness\n\nDesign Role:\n\tAssembler -> produces binary\n\tEmitter   -> decides how that binary is exposed\n\nPipeline:\n\tInput > Assembler > buffer > Emitter > final output\n]]\n\z
+local Emitters = {\n\z
+\t[\"Test\"] = function(b:buffer,len:number): string\n\z
+\t\tlocal out = table.create(len+2)\n\z
+\t\tout[1] = \"local buff = buffer.create(\"..len..\")\\n\\z\n\z
+buffer.writestring(buff,0,\\n\\z\n\z
+\\\"\"\n\z
+\t\tlocal outIndex = 2\n\z
+\t\tlocal i = 0\n\z
+\n\z
+\t\twhile i < len do\n\z
+\t\t\tlocal b0 = buffer.readu8(b, i)\n\z
+\t\t\tlocal size = 1\n\z
+\n\z
+\t\t\tif b0 >= 240 and b0 <= 247 and i + 3 < len then\n\z
+\t\t\t\tsize = 4\n\z
+\t\t\telseif b0 >= 224 and b0 <= 239 and i + 2 < len then\n\z
+\t\t\t\tsize = 3\n\z
+\t\t\telseif b0 >= 192 and b0 <= 223 and i + 1 < len then\n\z
+\t\t\t\tsize = 2\n\z
+\t\t\tend\n\z
+\n\z
+\t\t\tlocal chunk = buffer.readstring(b, i, size)\n\z
+\t\t\tlocal valid = utf8.len(chunk) ~= nil\n\z
+\n\z
+\t\t\tif valid then\n\z
+\t\t\t\tlocal codepoint = utf8.codepoint(chunk)\n\z
+\n\z
+\t\t\t\tif codepoint == 34 then -- \"\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\\\\"\"\n\z
+\t\t\t\telseif codepoint == 92 then -- \\\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\\\\\\"\n\z
+\t\t\t\telseif codepoint == 7 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\a\"\n\z
+\t\t\t\telseif codepoint == 8 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\b\"\n\z
+\t\t\t\telseif codepoint == 9 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\t\"\n\z
+\t\t\t\telseif codepoint == 10 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\n\"\n\z
+\t\t\t\telseif codepoint == 11 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\v\"\n\z
+\t\t\t\telseif codepoint == 12 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\f\"\n\z
+\t\t\t\telseif codepoint == 13 then\n\z
+\t\t\t\t\tout[outIndex] = \"\\\\r\"\n\z
+\t\t\t\telseif codepoint >= 32 then\n\z
+\t\t\t\t\tout[outIndex] = chunk\n\z
+\t\t\t\telse\n\z
+\t\t\t\t\tvalid = false\n\z
+\t\t\t\tend\n\z
+\t\t\tend\n\z
+\n\z
+\t\t\tif valid then\n\z
+\t\t\t\toutIndex += 1\n\z
+\t\t\t\ti += size\n\z
+\t\t\telse\n\z
+\t\t\t\tout[outIndex] = string.format(\"\\\\x%02X\", b0)\n\z
+\t\t\t\toutIndex += 1\n\z
+\t\t\t\ti += 1\n\z
+\t\t\tend\n\z
+\t\tend\n\z
+\n\z
+\t\tout[outIndex] = \"\\\"\\n)\"\n\z
+\n\z
+\t\treturn table.concat(out)\n\z
+\tend;\n\z
+}\n\z
+return Emitters\z
+\x05UTF-8\z
 f\xFF\x02"
 local temp11 = #temp
 local PluginData = buffer.create(temp11)
@@ -3618,6 +3543,7 @@ end
 
 --Slider
 
+--Assembler
 temp3 = buffer.readu32(PluginData,EntryPtr)
 EntryPtr+=4
 local Assemblers_Source = buffer.readstring(PluginData,EntryPtr,temp3)
@@ -3626,6 +3552,18 @@ temp3 = buffer.readu8(PluginData,EntryPtr)
 EntryPtr+=1
 local Current_Assembler_Key = buffer.readstring(PluginData,EntryPtr,temp3)
 EntryPtr+=temp3::number
+--Emitter
+temp3 = buffer.readu32(PluginData,EntryPtr)
+EntryPtr+=4
+local Emitters_Source = buffer.readstring(PluginData,EntryPtr,temp3)
+EntryPtr+=temp3::number
+temp3 = buffer.readu8(PluginData,EntryPtr)
+EntryPtr+=1
+local Current_Emitter_Key = buffer.readstring(PluginData,EntryPtr,temp3)
+EntryPtr+=temp3::number
+
+
+
 
 local ScaleSlider_Procentage = buffer.readu8(PluginData,EntryPtr)/255
 EntryPtr+=1
@@ -3712,6 +3650,164 @@ Connect(GetProperty(ScaleSlider,"MouseLeave"),function():()
 	if drag_Connection then return end
 	SetProperty(PluginMouse,"Icon","rbxasset://SystemCursors/Arrow")
 end)
+
+type Emitter_Func = (buffer,number)->string
+local Emitters:{[string]:Emitter_Func} = {
+	["UTF-8"] = function(b:buffer,len:number): string
+		local out = table.create(len+2)
+		out[1] = "local buff = buffer.create("..len..")\n\z
+buffer.writestring(buff,0,\n\z
+\""
+		local outIndex = 2
+		local i = 0
+
+		while i < len do
+			local b0 = buffer.readu8(b, i)
+			local size = 1
+
+			if b0 >= 240 and b0 <= 247 and i + 3 < len then
+				size = 4
+			elseif b0 >= 224 and b0 <= 239 and i + 2 < len then
+				size = 3
+			elseif b0 >= 192 and b0 <= 223 and i + 1 < len then
+				size = 2
+			end
+
+			local chunk = buffer.readstring(b, i, size)
+			local valid = utf8.len(chunk) ~= nil
+
+			if valid then
+				local codepoint = utf8.codepoint(chunk)
+
+				if codepoint == 34 then -- "
+					out[outIndex] = "\\\""
+				elseif codepoint == 92 then -- \
+					out[outIndex] = "\\\\"
+				elseif codepoint == 7 then
+					out[outIndex] = "\\a"
+				elseif codepoint == 8 then
+					out[outIndex] = "\\b"
+				elseif codepoint == 9 then
+					out[outIndex] = "\\t"
+				elseif codepoint == 10 then
+					out[outIndex] = "\\n\\z\n"
+				elseif codepoint == 11 then
+					out[outIndex] = "\\v"
+				elseif codepoint == 12 then
+					out[outIndex] = "\\f"
+				elseif codepoint == 13 then
+					out[outIndex] = "\\r"
+				elseif codepoint >= 32 then
+					out[outIndex] = chunk
+				else
+					valid = false
+				end
+			end
+
+			if valid then
+				outIndex += 1
+				i += size
+			else
+				out[outIndex] = string.format("\\x%02X", b0)
+				outIndex += 1
+				i += 1
+			end
+		end
+
+		out[outIndex] = "\"\n)"
+
+		return table.concat(out)
+	end;
+	["UTF-8_OneLine"] = function(b:buffer,len:number): string
+		local out = table.create(len+2)
+		out[1] = "local buff = buffer.create("..len..")\n\z
+buffer.writestring(buff,0,\n\z
+\""
+		local outIndex = 2
+		local i = 0
+
+		while i < len do
+			local b0 = buffer.readu8(b, i)
+			local size = 1
+
+			if b0 >= 240 and b0 <= 247 and i + 3 < len then
+				size = 4
+			elseif b0 >= 224 and b0 <= 239 and i + 2 < len then
+				size = 3
+			elseif b0 >= 192 and b0 <= 223 and i + 1 < len then
+				size = 2
+			end
+
+			local chunk = buffer.readstring(b, i, size)
+			local valid = utf8.len(chunk) ~= nil
+
+			if valid then
+				local codepoint = utf8.codepoint(chunk)
+
+				if codepoint == 34 then -- "
+					out[outIndex] = "\\\""
+				elseif codepoint == 92 then -- \
+					out[outIndex] = "\\\\"
+				elseif codepoint == 7 then
+					out[outIndex] = "\\a"
+				elseif codepoint == 8 then
+					out[outIndex] = "\\b"
+				elseif codepoint == 9 then
+					out[outIndex] = "\\t"
+				elseif codepoint == 10 then
+					out[outIndex] = "\\n"
+				elseif codepoint == 11 then
+					out[outIndex] = "\\v"
+				elseif codepoint == 12 then
+					out[outIndex] = "\\f"
+				elseif codepoint == 13 then
+					out[outIndex] = "\\r"
+				elseif codepoint >= 32 then
+					out[outIndex] = chunk
+				else
+					valid = false
+				end
+			end
+
+			if valid then
+				outIndex += 1
+				i += size
+			else
+				out[outIndex] = string.format("\\x%02X", b0)
+				outIndex += 1
+				i += 1
+			end
+		end
+
+		out[outIndex] = "\"\n)"
+
+		return table.concat(out)
+	end;
+	["Hex"] = function(b:buffer,len:number): string
+		local out = table.create(len + 2)
+		out[1] = "local buff = buffer.create("..len..")\n\z
+buffer.writestring(buff,0,\n\z
+\""
+
+		local n = 2
+		for i = 0, len - 1 do
+			out[n] = string.format("\\x%02X", buffer.readu8(b, i))
+			n += 1
+		end
+
+		out[n] = "\"\n)"
+		return table.concat(out)
+	end
+}
+
+local Emitters_Lower = {
+	["utf-8"]="UTF-8";
+	["utf-8_oneline"] = "UTF-8_OneLine";
+	["hex"]="Hex";
+}
+local Emitters_len = 3
+local gc_Emitters = {}::{string}--Lower
+
 
 type Assembler_Func = (Data:{[number]:any},Layout:Layout,Datatypes_Func_List:{[string]:(...any)->buffer})->(buffer,number)
 local Assemblers:{[string]:Assembler_Func} = {
@@ -3831,8 +3927,8 @@ end
 Connect(GetProperty(temp6,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://9116542106",2)
 	--Debug
-	local buff,len = Assemblers.Integrated(CodeSave_compiled[Selected_Color_Key::string],Registered_BinaryLayout[Selected_Color_Key_BinaryLayout::string],Datatypes_Func_List)
-	warn(Emitters.UTF8(buff,len))
+	local buff,len = Assemblers[Current_Assembler_Key](CodeSave_compiled[Selected_Color_Key::string],Registered_BinaryLayout[Selected_Color_Key_BinaryLayout::string],Datatypes_Func_List)
+	warn(Emitters[Current_Emitter_Key](buff,len))
 end)
 temp9(temp8,temp4,temp6,Color3_Blue,Color3_Blue_Enter,Color3_Blue_Click)
 temp4 = Instance.new("Frame") do
@@ -4617,6 +4713,8 @@ local AssemblerField = Instance.new("TextBox") do
 	SetProperty(AssemblerField,"TextTruncate",Enum.TextTruncate.SplitWord)
 	SetProperty(AssemblerField,"Parent",temp_Folder)
 end
+local IsFocused = GetProperty(AssemblerField,"IsFocused")::(TextBox)->boolean
+
 Connect(GetProperty(AssemblerField,"Focused"),function():()
 	local AssemblerField = AssemblerField
 	local SetProperty = SetProperty
@@ -4628,7 +4726,7 @@ Connect(GetProperty(AssemblerField,"Focused"),function():()
 	local AbsolutePos = GetProperty(AssemblerField,"AbsolutePosition")::Vector2
 	local AbsoluteSize = GetProperty(AssemblerField,"AbsoluteSize")::Vector2
 	local size = UDim2.new(1,0,0,25)
-	temp6 = {}::{[string]:TextButton}
+	local tab = {}::{[string]:TextButton}
 
 	local Options = Instance.new("ScrollingFrame") do
 		temp7=Options
@@ -4641,29 +4739,29 @@ Connect(GetProperty(AssemblerField,"Focused"),function():()
 		SetProperty(Options,"ZIndex",999)
 		SetProperty(Options,"CanvasSize",UDim2.fromOffset(0,Assemblers_len*25))
 	end
-	local __Index = 0
-	for i in Assemblers do
+	
+	for n,v in FindBestGuess(string.lower(GetProperty(AssemblerField,"Text")::string),Assemblers_Lower,Assemblers_len) do
 		local Option = Instance.new("TextButton") do
 			SetProperty(Option,"BackgroundColor3",ButtonColor)
 			SetProperty(Option,"BorderSizePixel",0)
 			SetProperty(Option,"FontFace",Font_)
 			SetProperty(Option,"Size",size)
-			SetProperty(Option,"Position",UDim2.fromOffset(0,__Index*25))
+			SetProperty(Option,"Position",UDim2.fromOffset(0,(n-1)*25))
 			SetProperty(Option,"TextColor3",BrightText)
-			SetProperty(Option,"Text",i)
+			SetProperty(Option,"Text",v)
 			SetProperty(Option,"ClipsDescendants",true)
 			SetProperty(Option,"TextSize",20)
 		end
 		Once(GetProperty(Option,"MouseButton1Click"),function():()
-			local i = i
+			local v = v
 			Destroy(Options)
-			Current_Assembler_Key=i
-			SetProperty(AssemblerField,"Text",i)
+			Current_Assembler_Key=v
+			SetProperty(AssemblerField,"Text",v)
 		end)
-		;(temp6::{[string]:TextButton})[i]=Option
+		tab[v]=Option
 		SetProperty(Option,"Parent",Options)
-		__Index+=1
 	end
+	temp6 = tab
 	SetProperty(Options,"Parent",Main)
 end)
 Connect(GetProperty(AssemblerField,"FocusLost"),function(enter:boolean):()
@@ -4677,9 +4775,11 @@ Connect(GetProperty(AssemblerField,"FocusLost"),function(enter:boolean):()
 	task.delay(0.25,Destroy,temp7::ScrollingFrame)
 end)
 Connect(GetPropertyChangedSignal(AssemblerField,"Text"),function():()
+	if not IsFocused(AssemblerField) then return end
 	local text = GetProperty(AssemblerField,"Text")::string
 	if text=="" then return end
 	local _text = string.lower(text)
+	
 	for i,v in FindBestGuess(_text,Assemblers_Lower,Assemblers_len) do
 		--SetProperty(List_Options[v],"LayoutOrder",i)
 		SetProperty((temp6::{[string]:TextButton})[v::string],"Position",UDim2.fromOffset(0,(i-1)*25))
@@ -4707,7 +4807,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		return
 	end
 	local script = Instance.new("ModuleScript")
-	SetProperty(script,"Name","Edit: Assembler".."_"..UserName)
+	SetProperty(script,"Name","Edit: Assemblers".."_"..UserName)
 	SetProperty(script,"Archivable",false)
 	SetProperty(script,"Parent",game)
 	temp8=script::any
@@ -4819,7 +4919,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		task.delay(5,Destroy,Bar)
 	else
 		warn("[PrePack]: Failed to compile assembler script",compiled)
-		local Window,Bar = CreateWindow("Datatypes Save")
+		local Window,Bar = CreateWindow("Assemblers Save")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"Compilation failed!","rbxassetid://101266206703626")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -4837,16 +4937,34 @@ Instance.new("UIAspectRatioConstraint",temp4)
 temp4 = Instance.new("ImageButton") do
 	SetProperty(temp4,"AnchorPoint",Vector2.one)
 	SetProperty(temp4,"BackgroundTransparency",1)
-	SetProperty(temp4,"Image","rbxassetid://114795859731835")
-	--SetProperty(SaveEmittersScript,"Name","SaveEmittersScript")
+	SetProperty(temp4,"Image","rbxassetid://133096250636992")
+	--SetProperty(SaveEmittersScript,"Name","OpenEmittersScript")
 	SetProperty(temp4,"Position",UDim2.new(0.75,-25,1,-15))
 	SetProperty(temp4,"Size",UDim2.new(0.065,0,1,-115))
 	SetProperty(temp4,"Parent",temp_Folder)
 end
 ImageButton_Hover(temp4)
+
+--temp11 = nil::ModuleScript?--Live_Emitter_Draft_Script
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Save Emitter Script")
+	local _Live_Assembler_Draft_Script = temp11::ModuleScript?
+	if _Live_Assembler_Draft_Script then
+		OpenScriptDocumentAsync(ScriptEditorService,_Live_Assembler_Draft_Script)
+		return
+	end
+	local script = Instance.new("ModuleScript")
+	SetProperty(script,"Name","Edit: Emitters".."_"..UserName)
+	SetProperty(script,"Archivable",false)
+	SetProperty(script,"Parent",game)
+	temp11=script::any
+	Once(GetPropertyChangedSignal(script,"Parent"),function():()
+		temp11=nil
+	end)
+	UpdateSourceAsync(ScriptEditorService,script,function():string
+		return Emitters_Source
+	end)
+	OpenScriptDocumentAsync(ScriptEditorService,script)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
@@ -4854,19 +4972,115 @@ Instance.new("UIAspectRatioConstraint",temp4)
 temp4 = Instance.new("ImageButton") do
 	SetProperty(temp4,"AnchorPoint",Vector2.yAxis)
 	SetProperty(temp4,"BackgroundTransparency",1)
-	SetProperty(temp4,"Image","rbxassetid://133096250636992")
-	--SetProperty(OpenEmittersScript,"Name","OpenEmittersScript")
+	SetProperty(temp4,"Image","rbxassetid://114795859731835")
+	--SetProperty(OpenEmittersScript,"Name","SaveEmittersScript")
 	SetProperty(temp4,"Position",UDim2.new(0.5,25,1,-15))
 	SetProperty(temp4,"Size",UDim2.new(0.065,0,1,-115))
 	SetProperty(temp4,"Parent",temp_Folder)
 end
 ImageButton_Hover(temp4)
+--Save Emitter script
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Open Emitter Script")
+	local Live_Emitter_Draft_Script = temp11::ModuleScript?
+	if not Live_Emitter_Draft_Script then
+		local Window,Bar = CreateWindow("Emitters Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No live changes detected!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Code = GetEditorSource(ScriptEditorService,Live_Emitter_Draft_Script)
+	Emitters_Source=Code
+
+	local script = Instance.new("ModuleScript")
+	UpdateSourceAsync(ScriptEditorService,script,function():string
+		return Code
+	end)
+	local try,compiled = pcall(require,script)
+	if try and type(compiled)=="table" then
+		local __gc_Emitters = gc_Emitters
+		Emitters_len-=#__gc_Emitters
+		for i,v in __gc_Emitters do
+			local big = Emitters_Lower[v]::string
+			Emitters_Lower[v]=nil
+			Emitters[big]=nil
+		end
+		local gc_Custom = {}::{string}--Lower
+		local _i=0
+		for i,v in compiled do
+			if type(i)~="string" then warn("[PrePack]: Callback key is not a string") continue end
+			i = string.sub(i,1,255)
+			local _lower = string.lower(i)
+			if Emitters_Lower[_lower] then warn("[PrePack]: Key already exists:",i) continue end
+			if type(v)~="function" then warn("[PrePack]: Callback is not a function, skipping.") continue end
+			Emitters_Lower[_lower]=i
+			_i+=1
+			gc_Custom[_i]=_lower
+			Emitters[i]=v::Emitter_Func
+		end
+		Emitters_len+=_i
+		gc_Emitters=gc_Custom
+		local Window,Bar = CreateWindow("Emitters Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://118264684563077",1)
+		task.delay(5,Destroy,Bar)
+	else
+		warn("[PrePack]: Failed to compile assembler script",compiled)
+		local Window,Bar = CreateWindow("Emitters Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Compilation failed!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+	end
+	Destroy(script)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
+temp11 = Instance.new("ModuleScript")
+UpdateSourceAsync(ScriptEditorService,temp11,function():string
+	return Emitters_Source
+end)
+temp4,temp9 = pcall(require,temp11)
+if temp4 and type(temp9)=="table" then
+	local gc_Custom = {}::{string}--Lower
+	local _i=0
+	for i,v in temp9 do
+		if type(i)~="string" then warn("[PrePack]: Callback key is not a string") continue end
+		i = string.sub(i,1,255)
+		local _lower = string.lower(i)
+		if Emitters_Lower[_lower] then warn("[PrePack]: Key already exists:",i) continue end
+		if type(v)~="function" then warn("[PrePack]: Callback is not a function, skipping.") continue end
+		Emitters_Lower[_lower]=i
+		_i+=1
+		gc_Custom[_i]=_lower
+		Emitters[i]=v::Emitter_Func
+	end
+	Emitters_len+=_i
+	gc_Emitters=gc_Custom
+else
+	warn("[PrePack]: Failed to compile assembler script",temp9)
+end
+
+Destroy(temp11)
+temp11 = nil::ModuleScript?--Live_Emitter_Draft_Script
+
+
+
 --}
 local EmittersField = Instance.new("TextBox") do
 	SetProperty(EmittersField,"AnchorPoint",Vector2_Half_Zero)
@@ -4887,10 +5101,82 @@ local EmittersField = Instance.new("TextBox") do
 	SetProperty(EmittersField,"TextTruncate",Enum.TextTruncate.SplitWord)
 	SetProperty(EmittersField,"Parent",temp_Folder)
 end
+Connect(GetProperty(EmittersField,"Focused"),function():()
+	local EmittersField = EmittersField
+	local SetProperty = SetProperty
+	local GetProperty = GetProperty
+	local ButtonColor = ButtonColor
+	local Font_ = Font_
+	local BrightText = BrightText
+
+	local AbsolutePos = GetProperty(EmittersField,"AbsolutePosition")::Vector2
+	local AbsoluteSize = GetProperty(EmittersField,"AbsoluteSize")::Vector2
+	local size = UDim2.new(1,0,0,25)
+	
+	local tab = {}::{[string]:TextButton}
+	
+
+	local Options = Instance.new("ScrollingFrame") do
+		temp7=Options
+		SetProperty(Options,"Active",true)
+		SetProperty(Options,"BackgroundTransparency",1)
+		SetProperty(Options,"ScrollBarImageTransparency",1)
+		--SetProperty(Options,"ScrollingEnabled",false)
+		SetProperty(Options,"Size",UDim2.fromOffset(GetVector2(AbsoluteSize,"X"),125))
+		SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")+GetVector2(AbsoluteSize,"Y")))
+		SetProperty(Options,"ZIndex",999)
+		SetProperty(Options,"CanvasSize",UDim2.fromOffset(0,Emitters_len*25))
+	end
+
+	for n,v in FindBestGuess(string.lower(GetProperty(EmittersField,"Text")::string),Emitters_Lower,Emitters_len) do
+		local Option = Instance.new("TextButton") do
+			SetProperty(Option,"BackgroundColor3",ButtonColor)
+			SetProperty(Option,"BorderSizePixel",0)
+			SetProperty(Option,"FontFace",Font_)
+			SetProperty(Option,"Size",size)
+			SetProperty(Option,"Position",UDim2.fromOffset(0,(n-1)*25))
+			SetProperty(Option,"TextColor3",BrightText)
+			SetProperty(Option,"Text",v)
+			SetProperty(Option,"ClipsDescendants",true)
+			SetProperty(Option,"TextSize",20)
+		end
+		Once(GetProperty(Option,"MouseButton1Click"),function():()
+			local v = v
+			Destroy(Options)
+			Current_Emitter_Key=v
+			SetProperty(EmittersField,"Text",v)
+		end)
+		tab[v]=Option
+		SetProperty(Option,"Parent",Options)
+	end
+	temp6 = tab
+	SetProperty(Options,"Parent",Main)
+end)
+Connect(GetProperty(EmittersField,"FocusLost"),function(enter:boolean):()
+	local res = FindBestGuess(string.lower(GetProperty(EmittersField,"Text")::string),Emitters_Lower,Emitters_len)[1]::string
+	SetProperty(EmittersField,"Text",res)
+	Current_Emitter_Key=res
+	if enter then
+		Destroy(temp7::ScrollingFrame)
+		return
+	end
+	task.delay(0.25,Destroy,temp7::ScrollingFrame)
+end)
+Connect(GetPropertyChangedSignal(EmittersField,"Text"),function():()
+	if not IsFocused(EmittersField) then return end
+	local text = GetProperty(EmittersField,"Text")::string
+	if text=="" then return end
+	local _text = string.lower(text)
+	
+	for i,v in FindBestGuess(_text,Emitters_Lower,Emitters_len) do
+		--SetProperty(List_Options[v],"LayoutOrder",i)
+		SetProperty((temp6::{[string]:TextButton})[v::string],"Position",UDim2.fromOffset(0,(i-1)*25))
+	end
+end)
 temp4 = Instance.new("ImageButton") do
 	SetProperty(temp4,"AnchorPoint",Vector2.one)
 	SetProperty(temp4,"BackgroundTransparency",1)
-	SetProperty(temp4,"Image","rbxassetid://114795859731835")
+	SetProperty(temp4,"Image","rbxassetid://133096250636992")
 	--SetProperty(SaveByteConsumptionScript,"Name","SaveByteConsumptionScript")
 	SetProperty(temp4,"Position",UDim2.new(1,-50,1,-15))
 	SetProperty(temp4,"Size",UDim2.new(0.065,0,1,-90))
