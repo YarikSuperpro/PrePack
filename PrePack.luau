@@ -38,10 +38,18 @@ local temp = GetService(game,"RunService")::RunService
 if temp:IsRunning() then return end
 local PreRender = GetProperty(temp,"PreRender")::RBXScriptSignal
 local EncodingService = GetService(game,"EncodingService")::EncodingService
+local HttpService = GetService(game,"HttpService")::HttpService
+local Selection = GetService(game,"Selection")::Selection
+local Selection__Set = GetProperty(Selection,"Set")::({Instance})->()
+
 local CompressBuffer = GetProperty(EncodingService,"CompressBuffer")::(EncodingService,input: buffer, algorithm: Enum.CompressionAlgorithm, compressionLevel: number?)->buffer
 local DecompressBuffer = GetProperty(EncodingService,"DecompressBuffer")::(EncodingService,input: buffer, algorithm: Enum.CompressionAlgorithm)->buffer
 local Base64Decode = GetProperty(EncodingService,"Base64Decode")::(EncodingService,input: buffer)->buffer
 local Base64Encode = GetProperty(EncodingService,"Base64Encode")::(EncodingService,input: buffer)->buffer
+
+local JSONDecode = GetProperty(HttpService,"JSONDecode")::(HttpService,input:string)->any
+local JSONEncode = GetProperty(HttpService,"JSONEncode")::(HttpService,input:any)->string
+
 
 
 local GetVector2:(Vector2,"X"|"Y")->number
@@ -61,13 +69,12 @@ local UDim2_zero = UDim2.fromScale(0,0)
 local Vector2_Half_One = Vector2.new(0.5,1)
 local Vector2_One_Half = Vector2.new(1,0.5)
 
-local Color3_Blue = Color3.new(0.2,0.373,1)
-local Color3_Blue_Enter:Color3 = Color3.new(0.133333, 0.25098, 0.670588)
+local Color3_Blue = Color3.new(0.2,0.373,1)--Color3_Blue
+--Color3_Blue_Enter
 local Color3_Blue_Click:Color3 = Color3.new(0.0588235, 0.109804, 0.290196)
 
-local Color3_Green = Color3.new(0,0.655,0)
-local Color3_Green_Enter:Color3 = Color3.new(0, 0.34902, 0)
-local Color3_Green_Click:Color3 = Color3.new(0, 0.196078, 0)
+--Color3_Green_Enter
+--Color3_Green_Click
 --local null_function = function():()end
 
 
@@ -93,11 +100,7 @@ if UserName==0 then UserName="Unknown" else
 	if not try then UserName="Failed to load" else UserName=ret end
 end
 
-local Callbacks_Module:ModuleScript?
 
-local Toolbar = plugin:CreateToolbar("PrePack")
-local PluginButton = Toolbar:CreateButton("PrePack_Open_YS","Open UI","rbxassetid://74005333806908","PrePack")
-SetProperty(PluginButton,"ClickableWhenViewportHidden",true)
 
 local StudioSettings = GetProperty((settings::any)(),"Studio")::Instance
 temp = GetProperty(StudioSettings,"ThemeChanged")::RBXScriptSignal
@@ -105,11 +108,16 @@ temp = GetProperty(StudioSettings,"ThemeChanged")::RBXScriptSignal
 local Connect = temp.Connect::(signal:RBXScriptSignal,func:any)->RBXScriptConnection
 local Once = temp.Once::(signal:RBXScriptSignal,func:any)->RBXScriptConnection
 
-
+do
+	local PluginButton = plugin:CreateToolbar("PrePack"):CreateButton("PrePack_Open_YS","Open UI","rbxassetid://74005333806908","PrePack")
+	SetProperty(PluginButton,"ClickableWhenViewportHidden",true)
+	Connect(GetProperty(PluginButton,"Click"),function():()
+		SetProperty(Widget,"Enabled",not GetProperty(Widget,"Enabled"))
+	end)
+end
 
 local StudioTheme = GetProperty(StudioSettings,"Theme")::StudioTheme
 local GetColor = GetProperty(StudioTheme,"GetColor")::(StudioTheme,styleguideitem: Enum.StudioStyleGuideColor, modifier: Enum.StudioStyleGuideModifier?)-> Color3
-local MainBackground = GetColor(StudioTheme,Enum.StudioStyleGuideColor.MainBackground)
 local BrightText = GetColor(StudioTheme,Enum.StudioStyleGuideColor.BrightText)
 local StrokeColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.Mid)
 local SelectionColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScriptSelectionBackground)
@@ -134,6 +142,7 @@ local Array_ColorStroke = {}::{UIStroke}
 local Array_MainBackground = {}::{GuiObject}
 local Array_InputField = {}::{GuiObject}
 local Array_FieldBorder = {}::{GuiObject}
+local Array_ScrollBarBackgroundColor = table.create(3)::{GuiObject}
 local Font_ = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.Regular,Enum.FontStyle.Normal)
 local Color3_White = Color3.new(1,1,1)
 local Color3_Black = Color3.new(0,0,0)
@@ -151,6 +160,15 @@ local ScaleSlider = Instance.new("ImageButton") do
 	SetProperty(ScaleSlider,"ImageTransparency",1)
 	SetProperty(ScaleSlider,"Size",UDim2.new(0,12,1,0))
 	SetProperty(ScaleSlider,"ZIndex",5)
+end
+
+local Main = Instance.new("Frame") do
+	table.insert(Array_MainBackground,Main)
+	SetProperty(Main,"BackgroundColor3",GetColor(StudioTheme,Enum.StudioStyleGuideColor.MainBackground))
+	SetProperty(Main,"BorderSizePixel",0)
+	--SetProperty(Main,"Name","Main")
+	SetProperty(Main,"Size",UDim2_one)
+	SetProperty(Main,"ZIndex",-10)
 end
 
 local ThemeChanged_Connection = Connect(temp,function():()
@@ -171,6 +189,9 @@ local ThemeChanged_Connection = Connect(temp,function():()
 	TabColor=_TabColor
 
 	local SetProperty = SetProperty
+	for i,v in Array_ScrollBarBackgroundColor do
+		SetProperty(v,"BackgroundColor3",ScrollBarBackgroundColor)
+	end
 	for i,v in Array_ScrollBarColor do
 		SetProperty(v,"BackgroundColor3",ScrollBarColor)
 	end
@@ -231,10 +252,6 @@ local Icons_List = {}::{ImageLabel}
 --SetProperty(Widget,"Name","PrePack UI")
 SetProperty(Widget,"Title","PrePack UI")
 
-Connect(GetProperty(PluginButton,"Click"),function():()
-	SetProperty(Widget,"Enabled",not GetProperty(Widget,"Enabled"))
-end)
-
 
 
 
@@ -248,10 +265,23 @@ end)
 --{Current Assembler Key}[U8][String]
 --{Emitter Source}[U32][String]
 --{Current Emitter Key}[U8][String]
---{PrePreLast byte: Code/BinaryLayout vs Editor bar}[U8]
---{PreLast byte: Volume}[U8]
---{Last byte: bitpack Icons?Muted?}[U8]
-temp = plugin:GetSetting("YS_PrePack") or "\xA6\x03\x00\x00--[[Custom datatype callback contract:\n\nfunction(data:any, default:string, buff:buffer, pos:number, rep:number, old:string?):buffer\n\nArguments:\n\tdata    -> initial value (can be nil)\n\tdefault -> raw string from \"Default Value\" UI field (parse however you want, e.g. tonumber)\n\tbuff    -> target buffer (use only if you need manual control over writing)\n\tpos     -> write offset (byte index)\n\trep     -> number of consecutive values handled in this call\n\told     -> Previous Datatype\n\nReturn:\n\tbuffer -> REQUIRED; primary output and will be merged into buff at pos\n\nNotes:\n\t- returning buffer.create(0) is valid and results in no write (silent return)\n\t- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitnest)\n]]\n\z
+--{ByteCode consumption Source}[U32][String]
+--{Last byte #4: Code/BinaryLayout vs Editor bar}[U8]
+--{Last byte #3: Auto Save Delay (minutes)}[U8]
+--{Last byte #2: Volume}[U8]
+--{Last byte #1: bitpack AutoSave?Icons?Muted?}[U8]
+temp = plugin:GetSetting("YS_PrePack")
+local temp11
+local PluginData:buffer
+
+if temp then
+	temp11 = #temp
+	PluginData = buffer.create(temp11)
+	buffer.writestring(PluginData,0,temp)
+	PluginData = DecompressBuffer(EncodingService,PluginData,Enum.CompressionAlgorithm.Zstd)
+else
+	PluginData = buffer.create(11395)
+	buffer.writestring(PluginData,0,"?\x04\x00\x00--[[\nCustom datatype callback contract:\n\nfunction(data:any, default:string, buff:buffer, pos:number, rep:number, old:string?):buffer\n\nArguments:\n\tdata    -> initial value (can be nil)\n\tdefault -> raw string from \"Default Value\" UI field (parse however you want, e.g. tonumber)\n\tbuff    -> target buffer (use only if you need manual control over writing)\n\tpos     -> write offset (byte index)\n\trep     -> number of consecutive values handled in this call\n\told     -> Previous Datatype\n\nReturn:\n\tbuffer -> REQUIRED; primary output and will be merged into buff at pos\n\nNotes:\n\t- returning buffer.create(0) is valid and results in no write (silent return)\n\t- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitpack)\nDeclaration:\n\tArray with 3 fields:\n\t\t• [1] = DataType callback function\n\t\t• [2] = Byte Consumption string\n\t\t• [3] = Binary Layout (? button hint)\n]]\n\z
 local null = buffer.create(0)\n\z
 return {\n\z
 \t[\"test\"] = {\n\z
@@ -322,13 +352,13 @@ local Assemblers:{[string]:(Data:{[number]:any},Layout:Layout,Datatypes_Func_Lis
 }\n\z
 return Assemblers\z
 \nIntegrated\z
-\x88\f\x00\x00--[[\nEmitter contract:\n\nfunction(buff:buffer, len:number): string\n\nPurpose:\n\tTransforms assembled binary data into a final output format.\n\tEmitters define how the raw buffer is represented externally (code, text, etc).\n\nArguments:\n\tbuff -> source buffer containing assembled binary data\n\tlen  -> number of valid bytes in buffer (write boundary)\n\nBehavior:\n\t- Reads buffer sequentially from 0 to len\n\t- Converts binary data into a chosen representation\n\t- Produces a string output (typically Luau source or encoded text)\n\t- May perform encoding (UTF-8 validation, escaping, hex formatting, etc)\n\nCommon Strategies:\n\t- UTF-8 emitters:\n\t\t• attempt to decode valid UTF-8 sequences\n\t\t• escape special characters (\\\", \\\\, \\n, etc)\n\t\t• fallback to hex (\\xXX) for invalid bytes\n\n\t- Hex emitters:\n\t\t• represent every byte as \\xXX\n\t\t• fully deterministic, no encoding assumptions\n\nOutput Format:\n\t- Usually returns executable Luau source:\n\t\t• creates buffer of size `len`\n\t\t• writes encoded string into it via buffer.writestring\n\t- Can be adapted to return other formats (Base64, raw string, etc)\n\nReturn:\n\tstring -> final emitted representation of buffer\n\nNotes:\n\t- Emitter does NOT modify original buffer\n\t- len must be respected; buffer may contain extra unused space\n\t- Output must preserve exact byte data when decoded back\n\t- Escaping is required to maintain valid Luau string syntax\n\t- UTF-8 emitters are more compact but may fallback to hex for safety\n\t- Hex emitter is largest but guarantees correctness\n\nDesign Role:\n\tAssembler -> produces binary\n\tEmitter   -> decides how that binary is exposed\n\nPipeline:\n\tInput > Assembler > buffer > Emitter > final output\n]]\n\z
+\x8A\f\x00\x00--[[\nEmitter contract:\n\nfunction(buff:buffer, len:number): string\n\nPurpose:\n\tTransforms assembled binary data into a final output format.\n\tEmitters define how the raw buffer is represented externally (code, text, etc).\n\nArguments:\n\tbuff -> source buffer containing assembled binary data\n\tlen  -> number of valid bytes in buffer (write boundary)\n\nBehavior:\n\t- Reads buffer sequentially from 0 to len\n\t- Converts binary data into a chosen representation\n\t- Produces a string output (typically Luau source or encoded text)\n\t- May perform encoding (UTF-8 validation, escaping, hex formatting, etc)\n\nCommon Strategies:\n\t- UTF-8 emitters:\n\t\t• attempt to decode valid UTF-8 sequences\n\t\t• escape special characters (\\\", \\\\, \\n, etc)\n\t\t• fallback to hex (\\xXX) for invalid bytes\n\n\t- Hex emitters:\n\t\t• represent every byte as \\xXX\n\t\t• fully deterministic, no encoding assumptions\n\nOutput Format:\n\t- Usually returns executable Luau source:\n\t\t• creates buffer of size `len`\n\t\t• writes encoded string into it via buffer.writestring\n\t- Can be adapted to return other formats (Base64, raw string, etc)\n\nReturn:\n\tstring -> final emitted representation of buffer\n\nNotes:\n\t- Emitter does NOT modify original buffer\n\t- len must be respected; buffer may contain extra unused space\n\t- Output must preserve exact byte data when decoded back\n\t- Escaping is required to maintain valid Luau string syntax\n\t- UTF-8 emitters are more compact but may fallback to hex for safety\n\t- Hex emitter is largest but guarantees correctness\n\nDesign Role:\n\tAssembler -> produces binary\n\tEmitter   -> decides how that binary is exposed\n\nPipeline:\n\tInput > Assembler > buffer > Emitter > final output\n]]\n\z
 local Emitters = {\n\z
 \t[\"Test\"] = function(b:buffer,len:number): string\n\z
 \t\tlocal out = table.create(len+2)\n\z
 \t\tout[1] = \"local buff = buffer.create(\"..len..\")\\n\\z\n\z
 buffer.writestring(buff,0,\\n\\z\n\z
-\\\"\"\n\z
+\\t\\\"\"\n\z
 \t\tlocal outIndex = 2\n\z
 \t\tlocal i = 0\n\z
 \n\z
@@ -392,10 +422,56 @@ buffer.writestring(buff,0,\\n\\z\n\z
 }\n\z
 return Emitters\z
 \x05UTF-8\z
-f\xFF\x02"
-local temp11 = #temp
-local PluginData = buffer.create(temp11)
-buffer.writestring(PluginData,0,temp)
+>\f\x00\x00--[[\nByte Consumption callback contract:\n\nfunction(Layout:Layout, ByteConsumptionFields:{[number]:TextLabel}): ()\n\nPurpose:\n\tProvides dynamic, per-field byte consumption visualization.\n\tOverrides static byte labels when data size depends on context.\n\nArguments:\n\tLayout -> array of buffers describing structure; each buffer encodes:\n\t           [U8][String] (Key)\n\t           [U8][String] (Datatype)\n\t           [String]     (Default Value)\n\n\tByteConsumptionFields -> array of TextLabels corresponding to each Layout entry\n\nBehavior:\n\t- Iterates Layout in order\n\t- For each entry:\n\t\t• extracts Datatype from buffer\n\t\t• computes byte usage dynamically based on context (position, repetition, grouping, etc.)\n\t\t• updates corresponding TextLabel\n\nUse Cases:\n\t- Bit-packing (grouped fields sharing same storage unit)\n\t- Variable-length data (strings, compressed fields)\n\t- Context-dependent formats (alignment, headers, batching)\n\nState Handling:\n\t- Callback is responsible for tracking any required state\n\t  (e.g. repetition counters, previous datatype, grouping windows)\n\t- Layout itself is read-only; all logic is derived externally\n\nOverride Rules:\n\t- Custom callback replaces the active callback:\n\t\tCallback_OrderChange\n\n\t- If the module script:\n\t\t• returns nil\n\t\t• errors during require\n\t  then the system falls back to:\n\t\tIntegratedCallback_OrderChange\n\nOutput Format:\n\t- Text is fully user-defined\n\t- Can include markers, symbols, or annotations\n\t\tExample:\n\t\t\t\"1\"      -> fixed byte\n\t\t\t\"4+\"     -> variable length\n\t\t\t\"??2\"     -> new allocation (start of group)\n\t\t\t\"??3\"     -> grouped/packed index\n\nNotes:\n\t- This system is purely visual; it does NOT affect actual compilation\n\t- Designed for editor feedback, not runtime logic\n\t- Should be fast: avoid heavy allocations or unnecessary string work\n]]\n\z
+local SetProperty:(ins:Instance,prop:string,val:any)->()\n\z
+local GetProperty:(ins:Instance,prop:string)->any\n\z
+\n\z
+local GetService:(DataModel:DataModel,service:string)->Instance\n\z
+xpcall(function():()\n\z
+\t(game::any)[nil]=nil\n\z
+end,function():()\n\z
+\tSetProperty = debug.info(2,\"f\")::typeof(SetProperty)\n\z
+end)\n\z
+xpcall(function():()\n\z
+\treturn (game::any)[nil]\n\z
+end,function():()\n\z
+\tGetProperty = debug.info(2,\"f\")::typeof(GetProperty)\n\z
+end)\n\z
+\n\z
+type Layout = {[number]:buffer}\n\z
+\n\z
+return function(Layout:Layout,ByteConsumptionFields:{[number]:TextLabel}):()\n\z
+\tlocal rep = 0\n\z
+\tlocal previous:string?=nil\n\z
+\tfor i,v in Layout do\n\z
+\t\tlocal a = buffer.readu8(v,0)+1\n\z
+\t\tlocal DataType = buffer.readstring(v,a+1,buffer.readu8(v,a))\n\z
+\t\tif DataType==previous then\n\z
+\t\t\trep+=1\n\z
+\t\telse\n\z
+\t\t\trep=0\n\z
+\t\tend\n\z
+\t\tif DataType==\"U8 BitPack\" then\n\z
+\t\t\tlocal rep = rep % 8\n\z
+\t\t\tlocal str = if rep==0 then \"??1\" else \"??\"..tostring(rep)\n\z
+\t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
+\t\telseif DataType==\"U16 BitPack\" then\n\z
+\t\t\tlocal rep = rep % 16\n\z
+\t\t\tlocal str = if rep==0 then \"??2\" else \"??\"..tostring(rep)\n\z
+\t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
+\t\telseif DataType==\"U32 BitPack\" then\n\z
+\t\t\tlocal rep = rep % 32\n\z
+\t\t\tlocal str = if rep==0 then \"??4\" else \"??\"..tostring(rep)\n\z
+\t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
+\t\tend\n\z
+\n\z
+\t\tprevious=DataType\n\z
+\tend\n\z
+end\z
+f\x0E\xFF\x06")
+end
+
+
 
 
 local temp2 = coroutine.running()
@@ -496,6 +572,63 @@ end
 type DataType_Function_Callback = (data:any,default:string?,buff:buffer?,pos:number?,rep:number?,old:string?)->buffer
 
 local Datatypes_Func_List:{[string]:DataType_Function_Callback} = {
+	["U8 BitPack"] = function(data:boolean?,default:string,buff:buffer,pos:number,rep:number):buffer
+		if data==nil then
+			data = default~=""
+		end
+		rep = rep % 8
+		if rep==0 then
+			local buff = buffer.create(1)
+			if data then
+				buffer.writeu8(buff,0,1)
+				return buff
+			end
+			return buff
+		end
+		if data then
+			pos-=1
+			buffer.writeu8(buff,pos,bit32.bor(buffer.readu8(buff,pos),bit32.lshift(1,rep)))
+		end
+		return null_buffer
+	end;
+	["U16 BitPack"] = function(data:boolean?,default:string,buff:buffer,pos:number,rep:number):buffer
+		if data==nil then
+			data = default~=""
+		end
+		rep = rep % 16
+		if rep==0 then
+			local buff = buffer.create(2)
+			if data then
+				buffer.writeu16(buff,0,1)
+				return buff
+			end
+			return buff
+		end
+		if data then
+			pos-=2
+			buffer.writeu16(buff,pos,bit32.bor(buffer.readu16(buff,pos),bit32.lshift(1,rep)))
+		end
+		return null_buffer
+	end;
+	["U32 BitPack"] = function(data:boolean?,default:string,buff:buffer,pos:number,rep:number):buffer
+		if data==nil then
+			data = default~=""
+		end		
+		rep = rep % 32
+		if rep==0 then
+			local buff = buffer.create(4)
+			if data then
+				buffer.writeu32(buff,0,1)
+				return buff
+			end
+			return buff
+		end
+		if data then
+			pos-=4
+			buffer.writeu32(buff,pos,bit32.bor(buffer.readu32(buff,pos),bit32.lshift(1,rep)))
+		end
+		return null_buffer
+	end;
 	["U8"] = function(data:number?,default:string):buffer
 		data = data or tonumber(default) or 0
 		local buff = buffer.create(1)
@@ -514,19 +647,61 @@ local Datatypes_Func_List:{[string]:DataType_Function_Callback} = {
 		buffer.writeu16(buff,0,data)
 		return buff
 	end;
+	["I16"] = function(data:number?,default:string):buffer
+		data = data or tonumber(default) or 0
+		local buff = buffer.create(2)
+		buffer.writei16(buff,0,data)
+		return buff
+	end;
 	["U32"] = function(data:number?,default:string):buffer
 		data = data or tonumber(default) or 0
 		local buff = buffer.create(4)
 		buffer.writeu32(buff,0,data)
 		return buff
 	end;
+	["I32"] = function(data:number?,default:string):buffer
+		data = data or tonumber(default) or 0
+		local buff = buffer.create(4)
+		buffer.writei32(buff,0,data)
+		return buff
+	end;
+	["F32"] = function(data:number?,default:string):buffer
+		data = data or tonumber(default) or 0
+		local buff = buffer.create(4)
+		buffer.writef64(buff,0,data)
+		return buff
+	end;
+	["F64"] = function(data:number?,default:string):buffer
+		data = data or tonumber(default) or 0
+		local buff = buffer.create(8)
+		buffer.writef64(buff,0,data)
+		return buff
+	end;
 	["U8 String"] = function(data:string?,default:string):buffer
 		data = data or default
 		data = tostring(data)
-		local len = math.min(#data,255)
+		local len = math.min(#data,0xFF)
 		local buff = buffer.create(len+1)
 		buffer.writeu8(buff,0,len)
 		buffer.writestring(buff,1,data,len)
+		return buff
+	end;
+	["U16 String"] = function(data:string?,default:string):buffer
+		data = data or default
+		data = tostring(data)
+		local len = math.min(#data,0xFFFF)
+		local buff = buffer.create(len+2)
+		buffer.writeu16(buff,0,len)
+		buffer.writestring(buff,2,data,len)
+		return buff
+	end;
+	["U32 String"] = function(data:string?,default:string):buffer
+		data = data or default
+		data = tostring(data)
+		local len = math.min(#data,0xFFFFFFFF)
+		local buff = buffer.create(len+4)
+		buffer.writeu32(buff,0,len)
+		buffer.writestring(buff,4,data,len)
 		return buff
 	end;
 }
@@ -534,26 +709,60 @@ local ByteConsumption_LabelText = {
 	["U8"] = "1";
 	["I8"] = "1";
 	["U16"] = "2";
+	["I16"] = "2";
 	["U32"] = "4";
+	["I32"] = "4";
+	["F32"] = "4";
+	["F64"] = "8";
 	["U8 String"] = "1+";
+	["U16 String"] = "2+";
+	["U32 String"] = "4+";
+
+	["U8 BitPack"] = "1";
+	["U16 BitPack"] = "2";
+	["U32 BitPack"] = "4";
 }::{[string]:string}
 local BinaryLayout_LabelText = {
 	["U8"] = "[U8]";
 	["I8"] = "[I8]";
 	["U16"] = "[U16]";
+	["I16"] = "[I16]";
 	["U32"] = "[U32]";
+	["I32"] = "[I32]";
+	["F32"] = "[F32]";
+	["F64"] = "[F64]";
 	["U8 String"] = "[U8][String]?";
+	["U16 String"] = "[U16][String]?";
+	["U32 String"] = "[U32][String]?";
+
+	["U8 BitPack"] = "[U8]";
+	["U16 BitPack"] = "[U16]";
+	["U32 BitPack"] = "[U32]";
 }::{[string]:string}
 
 local gc_Custom_Datatypes_Inserted = {}::{string}--Lower
 
-local Datatypes_Lower_All:{[string]:string} = {}
-local Datatypes__len = 0
+local Datatypes_Lower_All:{[string]:string} = {
+	["u8"] = "U8";
+	["i8"] = "I8";
+	["u16"] = "U16";
+	["i16"] = "I16";
+	["u32"] = "U32";
+	["i32"] = "I32";
+	["f32"] = "F32";
+	["f64"] = "F64";
 
-for i in Datatypes_Func_List do
-	Datatypes__len+=1
-	Datatypes_Lower_All[string.lower(i)]=i
-end
+	["u16 bitpack"] = "U16 BitPack";
+	["u16 string"] = "U16 String";
+
+	["u32 bitpack"] = "U32 BitPack";
+	["u32 string"] = "U32 String";
+
+	["u8 bitpack"] = "U8 BitPack";
+	["u8 string"] = "U8 String";
+}
+local Datatypes__len = 14
+
 
 do
 	local try,res = pcall(require,temp)
@@ -706,7 +915,7 @@ local PlaySound = function(id:string,volume:number):()
 	task.delay(10,Destroy,sound)
 end
 
-local ImageButton_Hover = function(button:ImageButton):()
+local ImageButton_Hover:any = function(button:ImageButton):()
 	local PlaySound = PlaySound
 	Connect(GetProperty(button,"MouseEnter"),function():()
 		SetProperty(button,"ImageColor3",DimmedText)
@@ -718,14 +927,7 @@ local ImageButton_Hover = function(button:ImageButton):()
 end
 
 
-local Main = Instance.new("Frame") do
-	table.insert(Array_MainBackground,Main)
-	SetProperty(Main,"BackgroundColor3",MainBackground)
-	SetProperty(Main,"BorderSizePixel",0)
-	--SetProperty(Main,"Name","Main")
-	SetProperty(Main,"Size",UDim2_one)
-	SetProperty(Main,"ZIndex",-10)
-end
+
 
 
 
@@ -806,6 +1008,7 @@ local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground
 	local List_Background = Instance.new("ImageButton") do
 		SetProperty(List_Background,"AnchorPoint",Vector2.xAxis)
 		SetProperty(List_Background,"BackgroundColor3",ScrollBarBackgroundColor)
+		table.insert(Array_ScrollBarBackgroundColor,List_Background)
 		SetProperty(List_Background,"AutoButtonColor",false)
 		SetProperty(List_Background,"ImageTransparency",1)
 		SetProperty(List_Background,"BorderColor3",StrokeColor)
@@ -2494,7 +2697,32 @@ local IndexChangedSignal = {}::{[number]:(number)->()}
 local SelectedBinaryField_Index:number?=nil
 
 local IntegratedCallback_OrderChange = function(Layout:Layout,ByteConsumptionFields:{[number]:TextLabel}):()
-	print("Order changed")
+	local rep = 0
+	local previous:string?=nil
+	for i,v in Layout do
+		local a = buffer.readu8(v,0)+1
+		local DataType = buffer.readstring(v,a+1,buffer.readu8(v,a))
+		if DataType==previous then
+			rep+=1
+		else
+			rep=0
+		end
+		if DataType=="U8 BitPack" then
+			local rep = rep % 8
+			local str = if rep==0 then "??1" else "??"..tostring(rep)
+			SetProperty(ByteConsumptionFields[i],"Text",str)
+		elseif DataType=="U16 BitPack" then
+			local rep = rep % 16
+			local str = if rep==0 then "??2" else "??"..tostring(rep)
+			SetProperty(ByteConsumptionFields[i],"Text",str)
+		elseif DataType=="U32 BitPack" then
+			local rep = rep % 32
+			local str = if rep==0 then "??4" else "??"..tostring(rep)
+			SetProperty(ByteConsumptionFields[i],"Text",str)
+		end
+
+		previous=DataType
+	end
 end
 local Callback_OrderChange:typeof(IntegratedCallback_OrderChange)=IntegratedCallback_OrderChange
 
@@ -2738,7 +2966,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 	end)
 	--[Children] {
 	temp1 = Instance.new("UICorner") do
-		SetProperty(temp1,"CornerRadius",UDim.new(1,0))
+		SetProperty(temp1,"CornerRadius",UDim_new_1_0)
 		SetProperty(temp1,"Parent",temp)
 	end
 	temp1 = Instance.new("UIStroke") do
@@ -2846,7 +3074,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		if mouse_Y < mid then
 			SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")+AbsoluteSize_Y))
 		else
-			SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")+AbsoluteSize_Y*2.8))
+			SetProperty(Options,"Position",UDim2.fromOffset(GetVector2(AbsolutePos,"X"),GetVector2(AbsolutePos,"Y")))
 			SetProperty(Options,"AnchorPoint",Vector2.yAxis)
 		end
 		--local UIListLayout = Instance.new("UIListLayout") do
@@ -3561,12 +3789,20 @@ temp3 = buffer.readu8(PluginData,EntryPtr)
 EntryPtr+=1
 local Current_Emitter_Key = buffer.readstring(PluginData,EntryPtr,temp3)
 EntryPtr+=temp3::number
-
+--Byte Consumption
+temp3 = buffer.readu32(PluginData,EntryPtr)
+EntryPtr+=4
+local ByteConsumption_Source = buffer.readstring(PluginData,EntryPtr,temp3)
+EntryPtr+=temp3::number
 
 
 
 local ScaleSlider_Procentage = buffer.readu8(PluginData,EntryPtr)/255
 EntryPtr+=1
+
+local AutoSaveTimeDelay = buffer.readu8(PluginData,EntryPtr)+1
+EntryPtr+=1
+
 SetProperty(Templates,"Size",UDim2.new(ScaleSlider_Procentage,-6,1,0))
 SetProperty(LayoutEditor,"Size",UDim2.new(1-ScaleSlider_Procentage,-6,1,0))
 SetProperty(LayoutEditor,"Position",UDim2.new(ScaleSlider_Procentage,6,0,0))
@@ -3657,7 +3893,7 @@ local Emitters:{[string]:Emitter_Func} = {
 		local out = table.create(len+2)
 		out[1] = "local buff = buffer.create("..len..")\n\z
 buffer.writestring(buff,0,\n\z
-\""
+\t\""
 		local outIndex = 2
 		local i = 0
 
@@ -3722,7 +3958,7 @@ buffer.writestring(buff,0,\n\z
 		local out = table.create(len+2)
 		out[1] = "local buff = buffer.create("..len..")\n\z
 buffer.writestring(buff,0,\n\z
-\""
+\t\""
 		local outIndex = 2
 		local i = 0
 
@@ -3787,7 +4023,7 @@ buffer.writestring(buff,0,\n\z
 		local out = table.create(len + 2)
 		out[1] = "local buff = buffer.create("..len..")\n\z
 buffer.writestring(buff,0,\n\z
-\""
+\t\""
 
 		local n = 2
 		for i = 0, len - 1 do
@@ -3924,13 +4160,84 @@ temp6 = Instance.new("ImageButton") do
 	SetProperty(temp6,"Parent",temp8)
 end
 --Compiler press
+local Compiler_Output:Script?=nil
 Connect(GetProperty(temp6,"MouseButton1Click"),function():()
+	local Assembler = Assemblers[Current_Assembler_Key]
+	if not Assembler then
+		local Window,Bar = CreateWindow("Invalid Key")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Assembler key is invalid!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Selected_Color_Key_BinaryLayout = Selected_Color_Key_BinaryLayout
+	if not Selected_Color_Key_BinaryLayout then
+		local Window,Bar = CreateWindow("Invalid Key")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Binary Layout is not selected!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Selected_Color_Key = Selected_Color_Key
+	if not Selected_Color_Key then
+		local Window,Bar = CreateWindow("Invalid Key")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Code is not selected!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Emitter = Emitters[Current_Emitter_Key]
+	if not Emitter then
+		local Window,Bar = CreateWindow("Invalid Key")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Emitter key is invalid!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+
 	PlaySound("rbxassetid://9116542106",2)
-	--Debug
-	local buff,len = Assemblers[Current_Assembler_Key](CodeSave_compiled[Selected_Color_Key::string],Registered_BinaryLayout[Selected_Color_Key_BinaryLayout::string],Datatypes_Func_List)
-	warn(Emitters[Current_Emitter_Key](buff,len))
+	--Compiling
+	local buff,len = Assembler(CodeSave_compiled[Selected_Color_Key::string],Registered_BinaryLayout[Selected_Color_Key_BinaryLayout],Datatypes_Func_List)
+	local str = Emitter(buff,len)
+	local script = Compiler_Output::Script
+	if not script then
+		script = Instance.new("Script")
+		SetProperty(script,"Archivable",false)
+		SetProperty(script,"RunContext",Enum.RunContext.Plugin)
+		SetProperty(script,"Enabled",false)
+		SetProperty(script,"Name","Compiled_"..UserName)
+		SetProperty(script,"Parent",game)
+		Once(GetPropertyChangedSignal(script,"Parent"),function():()
+			Compiler_Output=nil
+		end)
+		Compiler_Output = script
+	end
+	UpdateSourceAsync(ScriptEditorService,script,function():string
+		return str
+	end)
+	OpenScriptDocumentAsync(ScriptEditorService,script)
 end)
-temp9(temp8,temp4,temp6,Color3_Blue,Color3_Blue_Enter,Color3_Blue_Click)
+temp9(temp8,temp4,temp6,Color3_Blue,Color3.new(0.133333, 0.25098, 0.670588),Color3_Blue_Click)
 temp4 = Instance.new("Frame") do
 	SetProperty(temp4,"BackgroundTransparency",1)
 	--SetProperty(temp,"Name","Visual")
@@ -3977,10 +4284,12 @@ Instance.new("UIAspectRatioConstraint",temp6)
 
 --Settings button
 
+temp11 = Color3.new(0,0.655,0)
+
 temp8 = Instance.new("Frame") do
 	SetProperty(temp8,"Active",true)
 	SetProperty(temp8,"AnchorPoint",Vector2_Half_Zero)
-	SetProperty(temp8,"BackgroundColor3",Color3_Green)
+	SetProperty(temp8,"BackgroundColor3",temp11)
 	SetProperty(temp8,"BorderSizePixel",0)
 	--SetProperty(Callbacks,"Name","Callbacks")
 	SetProperty(temp8,"Position",UDim2.new(0.25,0,0.7,115))
@@ -3992,7 +4301,7 @@ end
 temp4 = Instance.new("Frame") do
 	SetProperty(temp4,"Active",true)
 	SetProperty(temp4,"BorderSizePixel",0)
-	SetProperty(temp4,"BackgroundColor3",Color3_Green)
+	SetProperty(temp4,"BackgroundColor3",temp11)
 	--SetProperty(Callbacks_1,"Name","Callbacks")
 	SetProperty(temp4,"Size",UDim2.fromScale(1,0.25))
 	SetProperty(temp4,"ZIndex",-6)
@@ -4023,7 +4332,7 @@ Connect(GetProperty(temp6,"MouseButton1Click"),function():()
 	SetProperty(Settings_Tab,"Visible",true)
 end)
 --}
-temp9(temp8,temp4,temp6,Color3_Green,Color3_Green_Enter,Color3_Green_Click)
+temp9(temp8,temp4,temp6,temp11,Color3.new(0, 0.34902, 0),Color3.new(0, 0.196078, 0))
 temp6 = Instance.new("UICorner") do
 	SetProperty(temp6,"CornerRadius",UDim.new(0.25,0))
 	SetProperty(temp6,"Parent",temp8)
@@ -4080,10 +4389,10 @@ Instance.new("UIAspectRatioConstraint",temp4)
 
 --Settings tab
 
-local Bold_Font = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal)
+local Bold_Font:any = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal)
 local UDim2_new_0__5_0_0_50 = UDim2.new(0.5,0,0,50)
 local UDim2_new_1_i50_0_3 = UDim2.new(1,-50,0,3)
-local UDim2_new_0_3_1_i63 = UDim2.new(0,3,1,-63)
+local UDim2_new_0_3_1_i63:any = UDim2.new(0,3,1,-63)
 
 
 
@@ -4267,6 +4576,21 @@ end
 ExportImport_Button_Hover(temp4)
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
+	--{} is a comment of bytes while [] is an actual byte sequence
+	--{Custom datatype callbacks}[U32][String]
+	--{Code saves: number of them: Name lengh, string; Code lengh, string}[U16][U8][String][U32][String]
+	--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][U8][String][U8][String][U8][String]
+	--{Assembler Source}[U32][String]
+	--{Current Assembler Key}[U8][String]
+	--{Emitter Source}[U32][String]
+	--{Current Emitter Key}[U8][String]
+	--{ByteCode consumption Source}[U32][String]
+	--{Last byte #4: Code/BinaryLayout vs Editor bar}[U8]
+	--{Last byte #3: Auto Save Delay (minutes)}[U8]
+	--{Last byte #2: Volume}[U8]
+	--{Last byte #1: bitpack AutoSave?Icons?Muted?}[U8]
+	
+	
 	print("Export code")
 end)
 --[Children] {
@@ -4690,33 +5014,35 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
+ExportImport_Button_Hover=nil
 --}
 
 --Generic_Field_ScrollingFrame
 temp7 = nil::ScrollingFrame?
-local AssemblerField = Instance.new("TextBox") do
-	SetProperty(AssemblerField,"AnchorPoint",Vector2_Half_Zero)
-	SetProperty(AssemblerField,"BackgroundColor3",InputFieldBackground)
-	SetProperty(AssemblerField,"BorderColor3",InputFieldBorder)
-	table.insert(Array_FieldBorder,AssemblerField)
-	table.insert(Array_InputField,AssemblerField)
-	SetProperty(AssemblerField,"ClipsDescendants",true)
-	SetProperty(AssemblerField,"ClearTextOnFocus",false)
-	SetProperty(AssemblerField,"FontFace",Font_)
+--AssemblerField
+Bold_Font = Instance.new("TextBox") do
+	SetProperty(Bold_Font,"AnchorPoint",Vector2_Half_Zero)
+	SetProperty(Bold_Font,"BackgroundColor3",InputFieldBackground)
+	SetProperty(Bold_Font,"BorderColor3",InputFieldBorder)
+	table.insert(Array_FieldBorder,Bold_Font)
+	table.insert(Array_InputField,Bold_Font)
+	SetProperty(Bold_Font,"ClipsDescendants",true)
+	SetProperty(Bold_Font,"ClearTextOnFocus",false)
+	SetProperty(Bold_Font,"FontFace",Font_)
 	--SetProperty(AssemblerField,"Name","AssemblerField")
-	SetProperty(AssemblerField,"Position",UDim2.new(0.375,0,0,75))
-	SetProperty(AssemblerField,"Size",UDim2.new(0.2,0,0,25))
-	SetProperty(AssemblerField,"Text","Integrated")
-	SetProperty(AssemblerField,"TextColor3",BrightText)
-	table.insert(Array_BrightText,AssemblerField)
-	SetProperty(AssemblerField,"TextSize",25)
-	SetProperty(AssemblerField,"TextTruncate",Enum.TextTruncate.SplitWord)
-	SetProperty(AssemblerField,"Parent",temp_Folder)
+	SetProperty(Bold_Font,"Position",UDim2.new(0.375,0,0,75))
+	SetProperty(Bold_Font,"Size",UDim2.new(0.2,0,0,25))
+	SetProperty(Bold_Font,"Text","Integrated")
+	SetProperty(Bold_Font,"TextColor3",BrightText)
+	table.insert(Array_BrightText,Bold_Font)
+	SetProperty(Bold_Font,"TextSize",25)
+	SetProperty(Bold_Font,"TextTruncate",Enum.TextTruncate.SplitWord)
+	SetProperty(Bold_Font,"Parent",temp_Folder)
 end
-local IsFocused = GetProperty(AssemblerField,"IsFocused")::(TextBox)->boolean
+local IsFocused = GetProperty(Bold_Font,"IsFocused")::(TextBox)->boolean
 
-Connect(GetProperty(AssemblerField,"Focused"),function():()
-	local AssemblerField = AssemblerField
+Connect(GetProperty(Bold_Font,"Focused"),function():()
+	local AssemblerField = Bold_Font
 	local SetProperty = SetProperty
 	local GetProperty = GetProperty
 	local ButtonColor = ButtonColor
@@ -4739,7 +5065,7 @@ Connect(GetProperty(AssemblerField,"Focused"),function():()
 		SetProperty(Options,"ZIndex",999)
 		SetProperty(Options,"CanvasSize",UDim2.fromOffset(0,Assemblers_len*25))
 	end
-	
+
 	for n,v in FindBestGuess(string.lower(GetProperty(AssemblerField,"Text")::string),Assemblers_Lower,Assemblers_len) do
 		local Option = Instance.new("TextButton") do
 			SetProperty(Option,"BackgroundColor3",ButtonColor)
@@ -4764,9 +5090,9 @@ Connect(GetProperty(AssemblerField,"Focused"),function():()
 	temp6 = tab
 	SetProperty(Options,"Parent",Main)
 end)
-Connect(GetProperty(AssemblerField,"FocusLost"),function(enter:boolean):()
-	local res = FindBestGuess(string.lower(GetProperty(AssemblerField,"Text")::string),Assemblers_Lower,Assemblers_len)[1]::string
-	SetProperty(AssemblerField,"Text",res)
+Connect(GetProperty(Bold_Font,"FocusLost"),function(enter:boolean):()
+	local res = FindBestGuess(string.lower(GetProperty(Bold_Font,"Text")::string),Assemblers_Lower,Assemblers_len)[1]::string
+	SetProperty(Bold_Font,"Text",res)
 	Current_Assembler_Key=res
 	if enter then
 		Destroy(temp7::ScrollingFrame)
@@ -4774,12 +5100,12 @@ Connect(GetProperty(AssemblerField,"FocusLost"),function(enter:boolean):()
 	end
 	task.delay(0.25,Destroy,temp7::ScrollingFrame)
 end)
-Connect(GetPropertyChangedSignal(AssemblerField,"Text"),function():()
-	if not IsFocused(AssemblerField) then return end
-	local text = GetProperty(AssemblerField,"Text")::string
+Connect(GetPropertyChangedSignal(Bold_Font,"Text"),function():()
+	if not IsFocused(Bold_Font) then return end
+	local text = GetProperty(Bold_Font,"Text")::string
 	if text=="" then return end
 	local _text = string.lower(text)
-	
+
 	for i,v in FindBestGuess(_text,Assemblers_Lower,Assemblers_len) do
 		--SetProperty(List_Options[v],"LayoutOrder",i)
 		SetProperty((temp6::{[string]:TextButton})[v::string],"Position",UDim2.fromOffset(0,(i-1)*25))
@@ -5077,32 +5403,33 @@ else
 end
 
 Destroy(temp11)
-temp11 = nil::ModuleScript?--Live_Emitter_Draft_Script
+
 
 
 
 --}
-local EmittersField = Instance.new("TextBox") do
-	SetProperty(EmittersField,"AnchorPoint",Vector2_Half_Zero)
-	SetProperty(EmittersField,"BackgroundColor3",InputFieldBackground)
-	SetProperty(EmittersField,"BorderColor3",InputFieldBorder)
-	table.insert(Array_FieldBorder,EmittersField)
-	table.insert(Array_InputField,EmittersField)
-	SetProperty(EmittersField,"ClipsDescendants",true)
-	SetProperty(EmittersField,"ClearTextOnFocus",false)
-	SetProperty(EmittersField,"FontFace",Font_)
+--EmittersField
+UDim2_new_0_3_1_i63 = Instance.new("TextBox") do
+	SetProperty(UDim2_new_0_3_1_i63,"AnchorPoint",Vector2_Half_Zero)
+	SetProperty(UDim2_new_0_3_1_i63,"BackgroundColor3",InputFieldBackground)
+	SetProperty(UDim2_new_0_3_1_i63,"BorderColor3",InputFieldBorder)
+	table.insert(Array_FieldBorder,UDim2_new_0_3_1_i63)
+	table.insert(Array_InputField,UDim2_new_0_3_1_i63)
+	SetProperty(UDim2_new_0_3_1_i63,"ClipsDescendants",true)
+	SetProperty(UDim2_new_0_3_1_i63,"ClearTextOnFocus",false)
+	SetProperty(UDim2_new_0_3_1_i63,"FontFace",Font_)
 	--SetProperty(EmittersField,"Name","EmittersField")
-	SetProperty(EmittersField,"Position",UDim2.new(0.625,0,0,75))
-	SetProperty(EmittersField,"Size",UDim2.new(0.2,0,0,25))
-	SetProperty(EmittersField,"Text","UTF-8")
-	SetProperty(EmittersField,"TextColor3",BrightText)
-	table.insert(Array_BrightText,EmittersField)
-	SetProperty(EmittersField,"TextSize",25)
-	SetProperty(EmittersField,"TextTruncate",Enum.TextTruncate.SplitWord)
-	SetProperty(EmittersField,"Parent",temp_Folder)
+	SetProperty(UDim2_new_0_3_1_i63,"Position",UDim2.new(0.625,0,0,75))
+	SetProperty(UDim2_new_0_3_1_i63,"Size",UDim2.new(0.2,0,0,25))
+	SetProperty(UDim2_new_0_3_1_i63,"Text","UTF-8")
+	SetProperty(UDim2_new_0_3_1_i63,"TextColor3",BrightText)
+	table.insert(Array_BrightText,UDim2_new_0_3_1_i63)
+	SetProperty(UDim2_new_0_3_1_i63,"TextSize",25)
+	SetProperty(UDim2_new_0_3_1_i63,"TextTruncate",Enum.TextTruncate.SplitWord)
+	SetProperty(UDim2_new_0_3_1_i63,"Parent",temp_Folder)
 end
-Connect(GetProperty(EmittersField,"Focused"),function():()
-	local EmittersField = EmittersField
+Connect(GetProperty(UDim2_new_0_3_1_i63,"Focused"),function():()
+	local EmittersField = UDim2_new_0_3_1_i63
 	local SetProperty = SetProperty
 	local GetProperty = GetProperty
 	local ButtonColor = ButtonColor
@@ -5112,9 +5439,9 @@ Connect(GetProperty(EmittersField,"Focused"),function():()
 	local AbsolutePos = GetProperty(EmittersField,"AbsolutePosition")::Vector2
 	local AbsoluteSize = GetProperty(EmittersField,"AbsoluteSize")::Vector2
 	local size = UDim2.new(1,0,0,25)
-	
+
 	local tab = {}::{[string]:TextButton}
-	
+
 
 	local Options = Instance.new("ScrollingFrame") do
 		temp7=Options
@@ -5152,9 +5479,9 @@ Connect(GetProperty(EmittersField,"Focused"),function():()
 	temp6 = tab
 	SetProperty(Options,"Parent",Main)
 end)
-Connect(GetProperty(EmittersField,"FocusLost"),function(enter:boolean):()
-	local res = FindBestGuess(string.lower(GetProperty(EmittersField,"Text")::string),Emitters_Lower,Emitters_len)[1]::string
-	SetProperty(EmittersField,"Text",res)
+Connect(GetProperty(UDim2_new_0_3_1_i63,"FocusLost"),function(enter:boolean):()
+	local res = FindBestGuess(string.lower(GetProperty(UDim2_new_0_3_1_i63,"Text")::string),Emitters_Lower,Emitters_len)[1]::string
+	SetProperty(UDim2_new_0_3_1_i63,"Text",res)
 	Current_Emitter_Key=res
 	if enter then
 		Destroy(temp7::ScrollingFrame)
@@ -5162,12 +5489,12 @@ Connect(GetProperty(EmittersField,"FocusLost"),function(enter:boolean):()
 	end
 	task.delay(0.25,Destroy,temp7::ScrollingFrame)
 end)
-Connect(GetPropertyChangedSignal(EmittersField,"Text"),function():()
-	if not IsFocused(EmittersField) then return end
-	local text = GetProperty(EmittersField,"Text")::string
+Connect(GetPropertyChangedSignal(UDim2_new_0_3_1_i63,"Text"),function():()
+	if not IsFocused(UDim2_new_0_3_1_i63) then return end
+	local text = GetProperty(UDim2_new_0_3_1_i63,"Text")::string
 	if text=="" then return end
 	local _text = string.lower(text)
-	
+
 	for i,v in FindBestGuess(_text,Emitters_Lower,Emitters_len) do
 		--SetProperty(List_Options[v],"LayoutOrder",i)
 		SetProperty((temp6::{[string]:TextButton})[v::string],"Position",UDim2.fromOffset(0,(i-1)*25))
@@ -5177,15 +5504,34 @@ temp4 = Instance.new("ImageButton") do
 	SetProperty(temp4,"AnchorPoint",Vector2.one)
 	SetProperty(temp4,"BackgroundTransparency",1)
 	SetProperty(temp4,"Image","rbxassetid://133096250636992")
-	--SetProperty(SaveByteConsumptionScript,"Name","SaveByteConsumptionScript")
+	--SetProperty(SaveByteConsumptionScript,"Name","OpenByteConsumptionScript")
 	SetProperty(temp4,"Position",UDim2.new(1,-50,1,-15))
 	SetProperty(temp4,"Size",UDim2.new(0.065,0,1,-90))
 	SetProperty(temp4,"Parent",temp_Folder)
 end
 ImageButton_Hover(temp4)
+
+--temp9 is ByteConsumption live now
+--Open byte consumption source
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Save Byte Consumption Script")
+	local _Live_ByteConsumption_Draft_Script = temp9::ModuleScript?
+	if _Live_ByteConsumption_Draft_Script then
+		OpenScriptDocumentAsync(ScriptEditorService,_Live_ByteConsumption_Draft_Script)
+		return
+	end
+	local script = Instance.new("ModuleScript")
+	SetProperty(script,"Name","Edit: ByteConsumption".."_"..UserName)
+	SetProperty(script,"Archivable",false)
+	SetProperty(script,"Parent",game)
+	temp9=script::any
+	Once(GetPropertyChangedSignal(script,"Parent"),function():()
+		temp9=nil
+	end)
+	UpdateSourceAsync(ScriptEditorService,script,function():string
+		return ByteConsumption_Source
+	end)
+	OpenScriptDocumentAsync(ScriptEditorService,script)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
@@ -5193,8 +5539,8 @@ Instance.new("UIAspectRatioConstraint",temp4)
 temp4 = Instance.new("ImageButton") do
 	SetProperty(temp4,"AnchorPoint",Vector2.yAxis)
 	SetProperty(temp4,"BackgroundTransparency",1)
-	SetProperty(temp4,"Image","rbxassetid://133096250636992")
-	--SetProperty(OpenByteConsumptionScript,"Name","OpenByteConsumptionScript")
+	SetProperty(temp4,"Image","rbxassetid://114795859731835")
+	--SetProperty(OpenByteConsumptionScript,"Name","SaveByteConsumptionScript")
 	SetProperty(temp4,"Position",UDim2.new(0.75,25,1,-15))
 	SetProperty(temp4,"Size",UDim2.new(0.065,0,1,-90))
 	SetProperty(temp4,"Parent",temp_Folder)
@@ -5202,18 +5548,94 @@ end
 ImageButton_Hover(temp4)
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Open Byte Consumption Script")
+	local Live_ByteConsumption_Draft_Script = temp9::ModuleScript?
+	if not Live_ByteConsumption_Draft_Script then
+		local Window,Bar = CreateWindow("Byte Consumption Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"No live changes detected!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+		return
+	end
+	local Code = GetEditorSource(ScriptEditorService,Live_ByteConsumption_Draft_Script)
+	ByteConsumption_Source=Code
+
+	local script = Instance.new("ModuleScript")
+	UpdateSourceAsync(ScriptEditorService,script,function():string
+		return Code
+	end)
+	local try,compiled = pcall(require,script)
+	if type(compiled)~="function" then
+		Callback_OrderChange = IntegratedCallback_OrderChange
+		Destroy(script)
+		return
+	end
+	if try then
+		Callback_OrderChange = compiled::typeof(IntegratedCallback_OrderChange)
+		local Window,Bar = CreateWindow("Byte Consumption Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://118264684563077",1)
+		task.delay(5,Destroy,Bar)
+	else
+		Callback_OrderChange = IntegratedCallback_OrderChange
+		warn("[PrePack]: Failed to compile byte consumption script",compiled)
+		local Window,Bar = CreateWindow("Byte Consumption Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Compilation failed!","rbxassetid://101266206703626")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		PlaySound("rbxassetid://134189051248016",2)
+		task.delay(5,Destroy,Bar)
+	end
+	Destroy(script)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 --}
+
+local temp2 = nil--HAS TO BE REDECLEARED THIS WAY!!!!
+temp11 = Instance.new("ModuleScript")
+UpdateSourceAsync(ScriptEditorService,temp11,function():string
+	return ByteConsumption_Source
+end)
+temp4,temp2 = pcall(require,temp11)
+if temp4 and type(temp2)=="function" then
+	Callback_OrderChange = temp2::typeof(IntegratedCallback_OrderChange)
+else
+	warn("[PrePack]: Failed to compile bytecode consumption script",temp2)
+end
+
+Destroy(temp11)
+
+temp9=nil
+temp11 = nil::ModuleScript?--Live_Emitter_Draft_Script
 temp_Folder = Instance.new("Frame") do
 	SetProperty(temp_Folder,"BackgroundTransparency",1)
 	--SetProperty(Configs,"Name","Configs")
 	SetProperty(temp_Folder,"Position",UDim2.fromScale(0,0.7))
 	SetProperty(temp_Folder,"Size",UDim2.fromScale(1,0.3))
 	SetProperty(temp_Folder,"Parent",Settings_Tab)
+end
+temp4 = Instance.new("Frame") do
+	SetProperty(temp4,"AnchorPoint",Vector2_Half)
+	SetProperty(temp4,"BackgroundColor3",BrightText)
+	table.insert(Array_ColorFrame,temp4)
+	SetProperty(temp4,"BorderSizePixel",0)
+	SetProperty(temp4,"Position",UDim2_new_0__5_0_0_50)
+	SetProperty(temp4,"Size",UDim2_new_1_i50_0_3)
+	SetProperty(temp4,"Parent",temp_Folder)
 end
 --[Children] {
 temp4 = Instance.new("TextLabel") do
@@ -5237,17 +5659,9 @@ temp4 = Instance.new("Frame") do
 	SetProperty(temp4,"Size",UDim2_new_1_i50_0_3)
 	SetProperty(temp4,"Parent",temp_Folder)
 end
-temp4 = Instance.new("Frame") do
-	SetProperty(temp4,"AnchorPoint",Vector2_Half)
-	SetProperty(temp4,"BackgroundColor3",BrightText)
-	table.insert(Array_ColorFrame,temp4)
-	SetProperty(temp4,"BorderSizePixel",0)
-	SetProperty(temp4,"Position",UDim2_new_0__5_0_0_50)
-	SetProperty(temp4,"Size",UDim2_new_1_i50_0_3)
-	SetProperty(temp4,"Parent",temp_Folder)
-end
---HAS TO BE REDECLEARED THIS WAY!!!!
-local temp2 = Vector2.new(0,0.5) --Vector2_Zero_Half
+
+
+temp2 = Vector2.new(0,0.5) --Vector2_Zero_Half
 temp4 = Instance.new("TextLabel") do
 	SetProperty(temp4,"AnchorPoint",temp2)
 	SetProperty(temp4,"BackgroundTransparency",1)
@@ -5297,10 +5711,10 @@ temp4 = Instance.new("TextLabel") do
 	SetProperty(temp4,"BackgroundTransparency",1)
 	SetProperty(temp4,"ClipsDescendants",true)
 	SetProperty(temp4,"FontFace",Font_)
-	--SetProperty(Muted_Text,"Name","Muted_Text")
-	SetProperty(temp4,"Position",UDim2.new(0.5,0,0.5,25))
-	SetProperty(temp4,"Size",UDim2.new(0.25,-60,0,50))
-	SetProperty(temp4,"Text","Muted")
+	--SetProperty(Muted_Text,"Name","AutoSave")
+	SetProperty(temp4,"Position",UDim2.new(0.75,0,0.5,25))
+	SetProperty(temp4,"Size",UDim2.new(0.25,-135,0,50))
+	SetProperty(temp4,"Text","Save")
 	SetProperty(temp4,"TextColor3",BrightText)
 	table.insert(Array_BrightText,temp4)
 	SetProperty(temp4,"TextSize",50)
@@ -5312,20 +5726,59 @@ local Mute_Con = Instance.new("ImageButton") do
 	SetProperty(Mute_Con,"AnchorPoint",Vector2_One_Half)
 	SetProperty(Mute_Con,"AutoButtonColor",false)
 	SetProperty(Mute_Con,"BackgroundTransparency",1)
-	SetProperty(Mute_Con,"Image","rbxassetid://131950065573162")
+	--SetProperty(Mute_Con,"Image","rbxassetid://131950065573162")
 	--SetProperty(Mute_Con,"Name","Mute_Con")
 	SetProperty(Mute_Con,"Position",UDim2.new(0.75,-10,0.5,25))
 	SetProperty(Mute_Con,"Size",UDim2.fromOffset(50,50))
 	SetProperty(Mute_Con,"Parent",temp_Folder)
 end
+--AutoSave_Con
+local AutoSave_Con = Instance.new("ImageButton") do
+	SetProperty(AutoSave_Con,"AnchorPoint",Vector2_One_Half)
+	SetProperty(AutoSave_Con,"AutoButtonColor",false)
+	SetProperty(AutoSave_Con,"BackgroundTransparency",1)
+	--SetProperty(AutoSave_Con,"Image","rbxassetid://131950065573162")
+	--SetProperty(AutoSave_Con,"Name","AutoSave_Con")
+	SetProperty(AutoSave_Con,"Position",UDim2.new(1,-25,0.5,25))
+	SetProperty(AutoSave_Con,"Size",UDim2.fromOffset(50,50))
+	SetProperty(AutoSave_Con,"Parent",temp_Folder)
+end
+
+--AutoSave_Input
+local AutoSave_Input = Instance.new("TextBox") do
+	SetProperty(AutoSave_Input,"AnchorPoint",Vector2_One_Half)
+	SetProperty(AutoSave_Input,"BackgroundColor3",InputFieldBackground)
+	SetProperty(AutoSave_Input,"BorderColor3",InputFieldBorder)
+	table.insert(Array_FieldBorder,AutoSave_Input)
+	table.insert(Array_InputField,AutoSave_Input)
+	SetProperty(AutoSave_Input,"ClipsDescendants",true)
+	SetProperty(AutoSave_Input,"ClearTextOnFocus",false)
+	--SetProperty(AutoSave_Input,"Name","AutoSave_Input")
+	SetProperty(AutoSave_Input,"Position",UDim2.new(1,-85,0.5,25))
+	SetProperty(AutoSave_Input,"Size",UDim2.fromOffset(50,50))
+	SetProperty(AutoSave_Input,"Text",tostring(AutoSaveTimeDelay))
+	SetProperty(AutoSave_Input,"TextColor3",BrightText)
+	table.insert(Array_BrightText,AutoSave_Input)
+	SetProperty(AutoSave_Input,"TextSize",25)
+	SetProperty(AutoSave_Input,"Parent",temp_Folder)
+end
+local SavingThread:thread
+local AutoSaveData:()->()
+Connect(GetProperty(AutoSave_Input,"FocusLost"),function():()
+	local num = math.clamp((tonumber(GetProperty(AutoSave_Input,"Text")::string) or 1)//1,1,256)
+	AutoSaveTimeDelay=num
+	SetProperty(AutoSave_Input,"Text",tostring(num))
+	task.cancel(SavingThread)
+	SavingThread = task.delay(num*60,AutoSaveData)
+end)
 temp4 = Instance.new("TextLabel") do
 	SetProperty(temp4,"AnchorPoint",temp2)
 	SetProperty(temp4,"BackgroundTransparency",1)
 	SetProperty(temp4,"ClipsDescendants",true)
 	SetProperty(temp4,"FontFace",Font_)
 	--SetProperty(Volume,"Name","Volume")
-	SetProperty(temp4,"Position",UDim2.new(0.75,0,0.5,25))
-	SetProperty(temp4,"Size",UDim2.new(0.25,-85,0,50))
+	SetProperty(temp4,"Position",UDim2.new(0.5,0,0.5,25))
+	SetProperty(temp4,"Size",UDim2.new(0.25,-120,0,50))
 	SetProperty(temp4,"Text","Volume")
 	SetProperty(temp4,"TextColor3",BrightText)
 	table.insert(Array_BrightText,temp4)
@@ -5338,34 +5791,54 @@ end
 SoundVolumeMult = buffer.readu8(PluginData,EntryPtr)/255
 EntryPtr+=1
 
-local Volume_Input = Instance.new("TextBox") do
-	SetProperty(Volume_Input,"AnchorPoint",Vector2_One_Half)
-	SetProperty(Volume_Input,"BackgroundColor3",InputFieldBackground)
-	SetProperty(Volume_Input,"BorderColor3",InputFieldBorder)
-	table.insert(Array_FieldBorder,Volume_Input)
-	table.insert(Array_InputField,Volume_Input)
-	SetProperty(Volume_Input,"ClearTextOnFocus",false)
-	SetProperty(Volume_Input,"ClipsDescendants",true)
-	SetProperty(Volume_Input,"Name","Volume_Input")
-	SetProperty(Volume_Input,"Position",UDim2.new(1,-35,0.5,25))
-	SetProperty(Volume_Input,"Size",UDim2.fromOffset(50,50))
-	SetProperty(Volume_Input,"Text",tostring(SoundVolumeMult))
-	SetProperty(Volume_Input,"TextColor3",BrightText)
-	table.insert(Array_BrightText,Volume_Input)
-	SetProperty(Volume_Input,"TextSize",20)
-	SetProperty(Volume_Input,"Parent",temp_Folder)
+--Volume_Input
+temp_Folder = Instance.new("TextBox",temp_Folder) do
+	SetProperty(temp_Folder,"AnchorPoint",Vector2_One_Half)
+	SetProperty(temp_Folder,"BackgroundColor3",InputFieldBackground)
+	SetProperty(temp_Folder,"BorderColor3",InputFieldBorder)
+	table.insert(Array_FieldBorder,temp_Folder)
+	table.insert(Array_InputField,temp_Folder)
+	SetProperty(temp_Folder,"ClearTextOnFocus",false)
+	SetProperty(temp_Folder,"ClipsDescendants",true)
+	--SetProperty(temp_Folder,"Name","Volume_Input")
+	SetProperty(temp_Folder,"Position",UDim2.new(0.75,-70,0.5,25))
+	SetProperty(temp_Folder,"Size",UDim2.fromOffset(50,50))
+	SetProperty(temp_Folder,"Text",tostring(SoundVolumeMult))
+	SetProperty(temp_Folder,"TextColor3",BrightText)
+	table.insert(Array_BrightText,temp_Folder)
+	SetProperty(temp_Folder,"TextSize",20)
 end
-Connect(GetProperty(Volume_Input,"FocusLost"),function():()
-	local x = tonumber(GetProperty(Volume_Input,"Text")) or 1
+Connect(GetProperty(temp_Folder,"FocusLost"),function():()
+	local x = tonumber(GetProperty(temp_Folder,"Text")) or 1
 	local Procentage = ((math.clamp(x,0,1)*255)//1)/255
 	SoundVolumeMult=Procentage
-	SetProperty(Volume_Input,"Text",tostring(Procentage))
+	SetProperty(temp_Folder,"Text",tostring(Procentage))
 end)
 --}
 
 --{PreLast byte: Volume}[U8]
---{Last byte: bitpack Icons?Muted?}[U8]
+--{Last byte: bitpack AutoSave?Icons?Muted?}[U8]
 temp4 = buffer.readu8(PluginData,EntryPtr)
+
+--AutoSave_bool
+UDim2_new_1_i50_0_3 = bit32.btest(temp4,0b100)
+if UDim2_new_1_i50_0_3 then
+	SetProperty(AutoSave_Con,"Image","rbxassetid://131950065573162")
+else
+	SetProperty(AutoSave_Con,"Image","rbxassetid://78966475852487")
+end
+Connect(GetProperty(AutoSave_Con,"MouseButton1Click"),function():()
+	PlaySound("rbxassetid://103866342467024",2)
+	local state = not UDim2_new_1_i50_0_3
+	UDim2_new_1_i50_0_3=state
+	if state then
+		SetProperty(AutoSave_Con,"Image","rbxassetid://131950065573162")
+		SavingThread = task.delay(AutoSaveTimeDelay*60,AutoSaveData)
+	else
+		SetProperty(AutoSave_Con,"Image","rbxassetid://78966475852487")
+		task.cancel(SavingThread)
+	end
+end)
 
 --Icons_Visible
 temp5 = bit32.btest(temp4,0b10)--Icons
@@ -5430,13 +5903,46 @@ end)
 SetProperty(Main,"Parent",Widget)
 
 
+local SavePluginData = function():()
+	warn("Saving...")
+
+
+end
 
 
 
+AutoSaveData = function():()
+	if UDim2_new_1_i50_0_3 then
+		SavePluginData()
+	end
+	SavingThread = task.delay(AutoSaveTimeDelay*60,AutoSaveData)
+end
 
+if UDim2_new_1_i50_0_3 then
+	SavingThread = task.delay(AutoSaveTimeDelay*60,AutoSaveData)
+end
 Once(GetProperty(plugin,"Unloading"),function():()
 	Disconnect(ThemeChanged_Connection)
+	task.cancel(SavingThread)
 	--save logic
+	SavePluginData()
+
+	local Compiler_Output = Compiler_Output
+	if Compiler_Output then
+		Destroy(Compiler_Output)
+	end
+	local Live_Assembler = temp8::ModuleScript?
+	if Live_Assembler then
+		Destroy(Live_Assembler)
+	end
+	local Live_ByteConsumption = temp9::ModuleScript?
+	if Live_ByteConsumption then
+		Destroy(Live_ByteConsumption)
+	end
+	local Live_Emitter = temp11::ModuleScript?
+	if Live_Emitter then
+		Destroy(Live_Emitter)
+	end
 
 	for i,v in CodeSave_liveEdits do
 		Destroy(v)
