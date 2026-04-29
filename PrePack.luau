@@ -1,7 +1,7 @@
 --!strict
 --!optimize 2
 --[[
-Copyright 2025 Yarik_superpro
+Copyright 2026 Yarik_superpro
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
