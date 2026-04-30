@@ -66,8 +66,11 @@ end,function():()
 end)
 local GetPropertyChangedSignal = GetProperty(game,"GetPropertyChangedSignal")::(ins:Instance,property: string)->RBXScriptSignal
 
+local ScriptEditorService = GetService(game,"ScriptEditorService")::ScriptEditorService
+local UpdateSourceAsync = GetProperty(ScriptEditorService,"UpdateSourceAsync")::(ScriptEditorService,script:LuaSourceContainer,callback:(source:string?)->string)->()
+local Destroy = GetProperty(game,"Destroy")::(Instance)->()
 
-local CacheArray = {
+local CacheArray:{any} = {
 	[1] = UDim2.fromScale(0.25,0.5);
 	[2] = UDim2.fromScale(0.75,0.5);
 	[3] = UDim2.new(0.5,0,0,50);
@@ -79,6 +82,20 @@ local CacheArray = {
 	[9] = UDim2.fromScale(0.5,0.5);
 
 }
+CacheArray[10] = function(file:File):string
+	local func = GetProperty(file,"GetBinaryContents")::(File)->string
+	CacheArray[10] = func
+	return func(file)
+end;
+CacheArray[11] = task.delay(15,function():()
+	warn("[PrePack]: Has been yielding for 15+ seconds, possible infinite yield in one of the custom modules. Would you like to reset data?")
+end)
+CacheArray[12] = GetProperty(ScriptEditorService,"FindScriptDocument")::(ScriptEditorService,script:LuaSourceContainer)->ScriptDocument
+CacheArray[13] = function(documet:ScriptDocument,cursorLine:number, cursorCharacter:number, anchorLine:number?, anchorCharacter:number?):()
+	local func = GetProperty(documet,"ForceSetSelectionAsync")::(documet:ScriptDocument,cursorLine:number, cursorCharacter:number, anchorLine:number?, anchorCharacter:number?)->()
+	CacheArray[13] = func
+	func(documet,cursorLine,cursorCharacter,anchorLine,anchorCharacter)
+end
 
 
 local Vector2_Half = Vector2.new(0.5,0.5)
@@ -102,9 +119,7 @@ local Widget = plugin:CreateDockWidgetPluginGuiAsync("PrePack_YS",DockWidgetPlug
 SetProperty(Widget,"ZIndexBehavior",Enum.ZIndexBehavior.Sibling)
 
 
-local ScriptEditorService = GetService(game,"ScriptEditorService")::ScriptEditorService
-local UpdateSourceAsync = GetProperty(ScriptEditorService,"UpdateSourceAsync")::(ScriptEditorService,script:LuaSourceContainer,callback:(source:string?)->string)->()
-local Destroy = GetProperty(game,"Destroy")::(Instance)->()
+
 
 
 local UserName:string|number = StudioService:GetUserId()::number
@@ -292,13 +307,10 @@ SetProperty(Widget,"Title","PrePack UI")
 --{Last byte #2: Volume}[U8]
 --{Last byte #1: bitpack AutoSave?Icons?Volume Enabled?}[U8]
 temp = plugin:GetSetting("YS_PrePack")
-local temp11
 local PluginData:buffer
 
 if temp then
-	temp11 = #temp
-	PluginData = buffer.create(temp11)
-	buffer.writestring(PluginData,0,temp)
+	PluginData = buffer.fromstring(temp)
 	PluginData = DecompressBuffer(EncodingService,PluginData,Enum.CompressionAlgorithm.Zstd)
 else
 	PluginData = buffer.fromstring("?\x04\x00\x00--[[\nCustom datatype callback contract:\n\nfunction(data:any, default:string, buff:buffer, pos:number, rep:number, old:string?):buffer\n\nArguments:\n\tdata    -> initial value (can be nil)\n\tdefault -> raw string from \"Default Value\" UI field (parse however you want, e.g. tonumber)\n\tbuff    -> target buffer (use only if you need manual control over writing)\n\tpos     -> write offset (byte index)\n\trep     -> number of consecutive values handled in this call\n\told     -> Previous Datatype\n\nReturn:\n\tbuffer -> REQUIRED; primary output and will be merged into buff at pos\n\nNotes:\n\t- returning buffer.create(0) is valid and results in no write (silent return)\n\t- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitpack)\nDeclaration:\n\tArray with 3 fields:\n\t\t• [1] = DataType callback function\n\t\t• [2] = Byte Consumption string\n\t\t• [3] = Binary Layout (? button hint)\n]]\n\z
@@ -1357,9 +1369,9 @@ local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground
 		Hande_IsHeld=false
 		if Handle_Hover then
 			SetProperty(Handle,"BackgroundColor3",ScrollBarColor_Hover)
-		else
-			SetProperty(Handle,"BackgroundColor3",ScrollBarColor)
+			return
 		end
+		SetProperty(Handle,"BackgroundColor3",ScrollBarColor)
 	end)
 
 	local signal_Handle = GetProperty(Handle,"InputBegan")::RBXScriptSignal
@@ -1926,9 +1938,10 @@ local __RegisterCodeSave_Deffered_Compile = function(Key:string,Source:string):(
 	end
 	if try and type(compiled)=="table" then
 		CodeSave_compiled[Key]=compiled
-	else
-		CodeSave_compiled[Key]={}
+		Destroy(script)
+		return
 	end
+	CodeSave_compiled[Key]={}
 	Destroy(script)
 end
 
@@ -1996,13 +2009,12 @@ local RegisterCodeSave = function(Name:string,Code:string):()
 		table.remove(Array_BrightText,needle)
 	end)
 
-
+	SetProperty(OptionCode,"Parent",List)
 	if Code~="" then
 		task.spawn(__RegisterCodeSave_Deffered_Compile,Name,Code)
-	else
-		CodeSave_compiled[Name] = {}
+		return
 	end
-	SetProperty(OptionCode,"Parent",List)
+	CodeSave_compiled[Name] = {}
 end
 
 local OpenScriptDocumentAsync = GetProperty(ScriptEditorService,"OpenScriptDocumentAsync")::(ScriptEditorService,script:LuaSourceContainer,options:{
@@ -4320,7 +4332,7 @@ Instance.new("UIAspectRatioConstraint",temp6)
 
 --Settings button
 
-temp11 = Color3.new(0,0.655,0)
+local temp11 = Color3.new(0,0.655,0)
 
 temp8 = Instance.new("Frame") do
 	SetProperty(temp8,"Active",true)
@@ -4701,9 +4713,9 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		PromptSave=_PromptSave
 		if _PromptSave then
 			SetProperty(Save_Button,"Image","rbxassetid://131950065573162")
-		else
-			SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
+			return
 		end
+		SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
 	end)
 	--Compression_Label
 	temp = Instance.new("TextLabel") do
@@ -5065,9 +5077,9 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		PromptSave=_PromptSave
 		if _PromptSave then
 			SetProperty(Save_Button,"Image","rbxassetid://131950065573162")
-		else
-			SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
+			return
 		end
+		SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
 	end)
 	--Compression_Label
 	temp = Instance.new("TextLabel") do
@@ -5477,9 +5489,9 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		PromptSave=_PromptSave
 		if _PromptSave then
 			SetProperty(Save_Button,"Image","rbxassetid://131950065573162")
-		else
-			SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
+			return
 		end
+		SetProperty(Save_Button,"Image","rbxassetid://78966475852487")
 	end)
 
 	--Compression_Label
@@ -6006,6 +6018,8 @@ ExportImport_Button_Hover(temp4)
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
 	local Font_ = Font_
+	local SkipMerge_Conflict = false--If false then override existing matches
+	local Merge = false
 
 	local Window,Bar = CreateWindow("Import Code")
 	local Paste = Instance.new("TextButton") do
@@ -6101,40 +6115,175 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		SetProperty(temp,"ZIndex",9)
 		SetProperty(temp,"Parent",Browse)
 	end
-	temp = Instance.new("TextLabel") do
-		SetProperty(temp,"AnchorPoint",Vector2_Half_Zero)
-		SetProperty(temp,"BackgroundTransparency",1)
-		SetProperty(temp,"FontFace",Font_)
-		SetProperty(temp,"Position",AreYouSure_Pos)
-		SetProperty(temp,"Size",AreYouSure_Size)
-		SetProperty(temp,"Text","Select or Paste Save")
-		SetProperty(temp,"TextColor3",Color3_Black)
-		SetProperty(temp,"TextSize",40)
-		SetProperty(temp,"ZIndex",10)
-		SetProperty(temp,"Parent",Window)
+	local Text_Label  = Instance.new("TextLabel") do
+		SetProperty(Text_Label,"AnchorPoint",Vector2_Half_Zero)
+		SetProperty(Text_Label,"BackgroundTransparency",1)
+		SetProperty(Text_Label,"FontFace",Font_)
+		SetProperty(Text_Label,"Position",AreYouSure_Pos)
+		SetProperty(Text_Label,"Size",AreYouSure_Size)
+		SetProperty(Text_Label,"Text","Select or Paste Save")
+		SetProperty(Text_Label,"TextColor3",Color3_Black)
+		SetProperty(Text_Label,"TextSize",40)
+		SetProperty(Text_Label,"ZIndex",10)
+		SetProperty(Text_Label,"Parent",Window)
 	end
-	temp = Instance.new("ImageLabel") do
-		SetProperty(temp,"AnchorPoint",Vector2_Half)
-		SetProperty(temp,"BackgroundTransparency",1)
-		SetProperty(temp,"Image","rbxassetid://116737068396089")
-		SetProperty(temp,"Position",Warning_Pos)
-		SetProperty(temp,"Size",Warning_Size)
-		SetProperty(temp,"ZIndex",10)
-		SetProperty(temp,"Parent",Window)
+	local Icon_real = Instance.new("ImageLabel") do
+		SetProperty(Icon_real,"AnchorPoint",Vector2_Half)
+		SetProperty(Icon_real,"BackgroundTransparency",1)
+		SetProperty(Icon_real,"Image","rbxassetid://116737068396089")
+		SetProperty(Icon_real,"Position",Warning_Pos)
+		SetProperty(Icon_real,"Size",Warning_Size)
+		SetProperty(Icon_real,"ZIndex",10)
+		SetProperty(Icon_real,"Parent",Window)
 	end
-
-
-	--YSPC
-	Connect(GetProperty(Paste,"MouseButton1Click"),function():()
-
+	local Merge_Overide = Instance.new("TextButton") do
+		SetProperty(Merge_Overide,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Merge_Overide,"BackgroundColor3",Color3_White)
+		SetProperty(Merge_Overide,"BorderSizePixel",0)
+		SetProperty(Merge_Overide,"FontFace",Font_)
+		--SetProperty(Binary,"Name","Binary")
+		SetProperty(Merge_Overide,"Position",CacheArray[1])
+		SetProperty(Merge_Overide,"Size",Ok_Size)
+		SetProperty(Merge_Overide,"Text","Override")
+		SetProperty(Merge_Overide,"TextColor3",Color3_Black)
+		SetProperty(Merge_Overide,"TextSize",50)
+		SetProperty(Merge_Overide,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Merge_Overide,"ZIndex",10)
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Merge_Overide,"Parent",Window)
+	end
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	local SelectionStroke = Instance.new("UIStroke") do
+		SetProperty(SelectionStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(SelectionStroke,"Color",SelectionColor)
+		--SetProperty(SelectionStroke,"Name","SelectionStroke")
+		SetProperty(SelectionStroke,"Thickness",2)
+		SetProperty(SelectionStroke,"ZIndex",10)
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
+	end
+	--}
+	Connect(GetProperty(Merge_Overide,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=false
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
 	end)
-	Connect(GetProperty(Browse,"MouseButton1Click"),function():()
-		local file = PromptImportFileAsync(StudioService)
-		if not file then
-			Destroy(Bar)
+
+	local Mergle_Skip = Instance.new("TextButton") do
+		SetProperty(Mergle_Skip,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Mergle_Skip,"BackgroundColor3",Color3_White)
+		SetProperty(Mergle_Skip,"BorderSizePixel",0)
+		SetProperty(Mergle_Skip,"FontFace",Font_)
+		--SetProperty(JSON,"Name","JSON")
+		SetProperty(Mergle_Skip,"Position",CacheArray[2])
+		SetProperty(Mergle_Skip,"Size",Ok_Size)
+		SetProperty(Mergle_Skip,"Text","Skip")
+		SetProperty(Mergle_Skip,"TextColor3",Color3_Black)
+		SetProperty(Mergle_Skip,"TextSize",50)
+		SetProperty(Mergle_Skip,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Mergle_Skip,"ZIndex",10)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Mergle_Skip,"Parent",Window)
+	end
+	Connect(GetProperty(Mergle_Skip,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=true
+		SetProperty(SelectionStroke,"Parent",Mergle_Skip)
+	end)
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	--}
+	local MergeOrReplace = Instance.new("ImageButton") do
+		SetProperty(MergeOrReplace,"AnchorPoint",Vector2_Half_One)
+		SetProperty(MergeOrReplace,"BackgroundTransparency",1)
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		--SetProperty(MergeOrReplace,"Name","MergeOrReplace")
+		SetProperty(MergeOrReplace,"Position",Ok_Pos)
+		SetProperty(MergeOrReplace,"Size",CacheArray[5])
+		SetProperty(MergeOrReplace,"Parent",Window)
+	end
+	Connect(GetProperty(MergeOrReplace,"MouseButton1Click"),function():()
+		local _Merge = not Merge
+		Merge=_Merge
+		if _Merge then
+			SetProperty(MergeOrReplace,"Image","rbxassetid://95977477286688")
+			SetProperty(Merge_Overide,"Visible",true)
+			SetProperty(Mergle_Skip,"Visible",true)
+			SetProperty(Icon_real,"Visible",false)
+			SetProperty(Text_Label,"Visible",false)
 			return
 		end
-		local str = file:GetBinaryContents()
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Icon_real,"Visible",true)
+		SetProperty(Text_Label,"Visible",true)
+	end)
+	local ParseImport = function(str:string):()
+		local Destroy = Destroy
+		Selected_Color_Key = nil
+		Selected_Color_Window = nil
+		SetProperty(Actions_SavedCode,"Text","")
 		if string.sub(str,1,4)=="KLUv" then
 			--valid ZSTD format
 			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
@@ -6151,6 +6300,90 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 				return
 			end
 			buff = DecompressBuffer(EncodingService,buff,Enum.CompressionAlgorithm.Zstd)
+			if buffer.readu32(buff,0)~=0x43505359 then
+				local Window,Bar = CreateWindow("Code Import")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Only accepts .YSPC!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			PlaySound("rbxassetid://18256020821",2)
+			--{Code saves: number of them: Name lengh, string; Code lengh, string}
+			--[U16][U8][String][U32][String]
+
+			local EntryPtr = 6
+			local n = buffer.readu16(buff,4)
+			local i = 0--slots completed
+			if not Merge then
+				--clean up current ones
+				table.clear(Registered_CodeSaves)
+				for i,v in CodeSave_liveEdits do
+					Destroy(v)
+					CodeSave_liveEdits[i]=nil
+				end
+				table.clear(CodeSave_compiled)
+				for i,v in CodeSave_ForSearch do
+					Destroy(v)
+					CodeSave_ForSearch[i]=nil
+				end
+				SetProperty(Actions_SavedCode,"Text","")
+				while i < n do
+					i+=1
+					--repeat while not all slots loaded
+					local temp1 = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Name = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					temp1 = buffer.readu32(buff,EntryPtr)
+					EntryPtr+=4
+					local Code = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					RegisterCodeSave(Name,Code)
+				end
+			else
+				if SkipMerge_Conflict then
+					while i < n do
+						i+=1
+						--repeat while not all slots loaded
+						local temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Name = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						temp1 = buffer.readu32(buff,EntryPtr)
+						EntryPtr+=4
+						local Code = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						if Registered_CodeSaves[Name] or CodeSave_ForSearch[string.lower(Name)] then continue end
+						RegisterCodeSave(Name,Code)
+					end
+				else--Override
+					while i < n do
+						i+=1
+						--repeat while not all slots loaded
+						local temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Name = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						temp1 = buffer.readu32(buff,EntryPtr)
+						EntryPtr+=4
+						local Code = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						if Registered_CodeSaves[Name] or CodeSave_ForSearch[string.lower(Name)] then
+							--Replacing
+							Registered_CodeSaves[Name]=Code
+							task.spawn(__RegisterCodeSave_Deffered_Compile,Name,Code)
+							continue
+						end
+						RegisterCodeSave(Name,Code)
+					end
+				end
+			end
+
 		else--assume json
 			local try,res = pcall(JSONDecode,HttpService,str)
 			if not try then
@@ -6165,10 +6398,100 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 				task.delay(5,Destroy,Bar)
 				return
 			end
-
+			PlaySound("rbxassetid://18256020821",2)
+			if not Merge then
+				--clean up current ones
+				table.clear(Registered_CodeSaves)
+				for i,v in CodeSave_liveEdits do
+					Destroy(v)
+					CodeSave_liveEdits[i]=nil
+				end
+				table.clear(CodeSave_compiled)
+				for i,v in CodeSave_ForSearch do
+					Destroy(v)
+					CodeSave_ForSearch[i]=nil
+				end
+				for i,v in res::{[string]:string} do
+					if type(i)~="string" or type(v)~="string" then continue end
+					i = string.sub(i,1,255)
+					RegisterCodeSave(i,v)
+				end
+			else
+				if SkipMerge_Conflict then
+					for i,v in res::{[string]:string} do
+						if type(i)~="string" or type(v)~="string" then continue end
+						i = string.sub(i,1,255)
+						if Registered_CodeSaves[i] or CodeSave_ForSearch[string.lower(i)] then continue end
+						RegisterCodeSave(i,v)
+					end
+				else--Override
+					for i,v in res::{[string]:string} do
+						if type(i)~="string" or type(v)~="string" then continue end
+						i = string.sub(i,1,255)
+						if Registered_CodeSaves[i] or CodeSave_ForSearch[string.lower(i)] then
+							--Replacing
+							Registered_CodeSaves[i]=v
+							task.spawn(__RegisterCodeSave_Deffered_Compile,i,v)
+							continue
+						end
+						RegisterCodeSave(i,v)
+					end
+				end
+			end
 		end
+		Destroy(Bar)
+		local Window,Bar = CreateWindow("Code Import")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		PlaySound("rbxassetid://118264684563077",1)
+	end
+
+	--YSPC
+	Connect(GetProperty(Paste,"MouseButton1Click"),function():()
+		local script = Instance.new("Script")
+		SetProperty(script,"Archivable",false)
+		SetProperty(script,"RunContext",Enum.RunContext.Plugin)
+		SetProperty(script,"Enabled",false)
+		SetProperty(script,"Name","Code Import_"..UserName)
+		SetProperty(script,"Parent",game)
+		UpdateSourceAsync(ScriptEditorService,script,function():string
+			return "--Please paste the code save below:\n"
+		end)
+		OpenScriptDocumentAsync(ScriptEditorService,script)
+		local document = (CacheArray[12]::(ScriptEditorService,LuaSourceContainer)->ScriptDocument)(ScriptEditorService,script)
+		if not document then Destroy(script)
+			local Window,Bar = CreateWindow("Code Import")
+			SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+			local Ok = CreateWarningWindow(Window,"Import Failed: Unable to retrieve a script document!","rbxassetid://101266206703626")
+			Once(GetProperty(Ok,"MouseButton1Click"),function():()
+				PlaySound("rbxassetid://135757009748193",1)
+				Destroy(Bar)
+			end)
+			PlaySound("rbxassetid://134189051248016",2)
+			task.delay(5,Destroy,Bar)
+			return
+		end
+		(CacheArray[13]::(documet:ScriptDocument,cursorLine:number, cursorCharacter:number, anchorLine:number?, anchorCharacter:number?)->())(document,2,1)
+		Once(GetProperty(document,"SelectionChanged"),function()
+			local src = string.sub(GetEditorSource(ScriptEditorService,script),37)
+			Destroy(script)
+			ParseImport(src)
+		end)
 	end)
-	print("Import Code")
+	Connect(GetProperty(Browse,"MouseButton1Click"),function():()
+		local file = PromptImportFileAsync(StudioService,CacheArray[8])
+		if not file then
+			Destroy(Bar)
+			return
+		end
+		local str = (CacheArray[10]::(File)->string)(file)
+		ParseImport(str)
+	end)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
@@ -7263,6 +7586,13 @@ Connect(GetProperty(temp_Folder,"FocusLost"),function():()
 end)
 --}
 
+temp4 = CacheArray[11]
+if coroutine.status(temp4)=="suspended" then
+	task.cancel(temp4)
+	CacheArray[11]=false
+end
+
+
 --{PreLast byte: Volume}[U8]
 --{Last byte: bitpack AutoSave?Icons?Volume Enabled?}[U8]
 temp4 = buffer.readu8(PluginData,EntryPtr)
@@ -7281,10 +7611,10 @@ Connect(GetProperty(AutoSave_Con,"MouseButton1Click"),function():()
 	if state then
 		SetProperty(AutoSave_Con,"Image","rbxassetid://131950065573162")
 		SavingThread = task.delay(AutoSaveTimeDelay*60,AutoSaveData)
-	else
-		SetProperty(AutoSave_Con,"Image","rbxassetid://78966475852487")
-		task.cancel(SavingThread)
+		return
 	end
+	SetProperty(AutoSave_Con,"Image","rbxassetid://78966475852487")
+	task.cancel(SavingThread)
 end)
 
 --Icons_Visible
@@ -7306,11 +7636,11 @@ Connect(GetProperty(Icon_Button_Con,"MouseButton1Click"),function():()
 		for i,v in Icons_List do
 			SetProperty(v,"Visible",true)
 		end
-	else
-		SetProperty(Icon_Button_Con,"Image","rbxassetid://78966475852487")
-		for i,v in Icons_List do
-			SetProperty(v,"Visible",false)
-		end
+		return
+	end
+	SetProperty(Icon_Button_Con,"Image","rbxassetid://78966475852487")
+	for i,v in Icons_List do
+		SetProperty(v,"Visible",false)
 	end
 end)
 
@@ -7327,9 +7657,9 @@ Connect(GetProperty(Mute_Con,"MouseButton1Click"),function():()
 	VolumeEnabled=state
 	if state then
 		SetProperty(Mute_Con,"Image","rbxassetid://131950065573162")
-	else
-		SetProperty(Mute_Con,"Image","rbxassetid://78966475852487")
+		return
 	end
+	SetProperty(Mute_Con,"Image","rbxassetid://78966475852487")
 end)
 
 
