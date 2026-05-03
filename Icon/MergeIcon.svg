@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="100%"
+   height="100%"
+   viewBox="0 0 5906 5906"
+   version="1.1"
+   xml:space="preserve"
+   style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;"
+   id="svg2"
+   sodipodi:docname="MergeIcon.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"><title
+   id="title2">Merge Icon</title><defs
+   id="defs2" /><sodipodi:namedview
+   id="namedview2"
+   pagecolor="#ffffff"
+   bordercolor="#000000"
+   borderopacity="0.25"
+   inkscape:showpageshadow="2"
+   inkscape:pageopacity="0.0"
+   inkscape:pagecheckerboard="0"
+   inkscape:deskcolor="#d1d1d1"
+   inkscape:zoom="0.14172028"
+   inkscape:cx="3390.4815"
+   inkscape:cy="2882.4385"
+   inkscape:window-width="1920"
+   inkscape:window-height="1017"
+   inkscape:window-x="-8"
+   inkscape:window-y="-8"
+   inkscape:window-maximized="1"
+   inkscape:current-layer="svg2" />
+    <g
+   transform="matrix(0,-1.391978,-1.391978,0,7593.125555,7744.343089)"
+   id="g1">
+        <path
+   d="M2406.554,2751.578L2406.554,2969.247C2406.554,3171.986 2492.279,3330.067 2638.321,3456.85C2756.418,3378.986 2893.4,3312.175 3044.395,3255.66C3067.811,3246.896 3091.53,3238.296 3115.459,3229.808C3075.705,3211.006 3038.14,3191.009 3003.509,3169.375C2922.202,3118.583 2855.556,3062.323 2855.556,2969.247L2855.556,2751.578L3397.01,2751.578L2631.055,1847.751L1865.1,2751.578L2406.554,2751.578ZM3768.793,3954.243C3808.667,3973.09 3846.342,3993.137 3881.067,4014.83C3962.374,4065.621 4029.02,4121.882 4029.02,4214.957L4029.02,4635.941L4478.022,4635.941L4478.022,4214.957C4478.022,4012.068 4392.169,3853.903 4245.929,3727.071C4127.735,3805.057 3990.604,3871.961 3839.426,3928.544C3816.151,3937.256 3792.576,3945.806 3768.793,3954.243Z"
+   id="path1" />
+    </g>
+    <g
+   transform="matrix(0,1.391978,-1.391978,0,7593.125555,-1838.305907)"
+   id="g2">
+        <path
+   d="M2855.556,2751.578L2855.556,2969.247C2855.556,3062.323 2922.202,3118.583 3003.509,3169.375C3142.549,3256.233 3328.884,3316.699 3514.271,3379.455C3785.368,3471.224 4053.784,3568.815 4227.286,3711.338C4384.845,3840.765 4478.022,4003.592 4478.022,4214.957L4478.022,4635.941L4029.02,4635.941L4029.02,4214.957C4029.02,4121.882 3962.374,4065.621 3881.067,4014.83C3742.027,3927.972 3555.692,3867.505 3370.305,3804.75C3099.208,3712.981 2830.792,3615.389 2657.29,3472.866C2499.73,3343.439 2406.554,3180.613 2406.554,2969.247L2406.554,2751.578L1865.1,2751.578L2631.055,1847.751L3397.01,2751.578L2855.556,2751.578Z"
+   id="path2" />
+    </g>
+<metadata
+   id="metadata2"><rdf:RDF><cc:Work
+       rdf:about=""><cc:license
+         rdf:resource="http://www.apache.org/licenses/" /><dc:creator><cc:Agent><dc:title>Yarik_superpro</dc:title></cc:Agent></dc:creator><dc:title>Merge Icon</dc:title></cc:Work></rdf:RDF></metadata></svg>
