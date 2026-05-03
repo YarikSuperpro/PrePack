@@ -96,7 +96,15 @@ CacheArray[13] = function(documet:ScriptDocument,cursorLine:number, cursorCharac
 	CacheArray[13] = func
 	func(documet,cursorLine,cursorCharacter,anchorLine,anchorCharacter)
 end
-
+CacheArray[14]=function():string
+	return "--Please paste the code save below:\n"
+end
+CacheArray[15] = function():string
+	return "--Please paste the binary layout save below:\n"
+end
+CacheArray[16] = function():string
+	return "--Please paste the the save below:\n"
+end
 
 local Vector2_Half = Vector2.new(0.5,0.5)
 local Vector2_Half_Zero = Vector2.new(0.5,0)
@@ -296,7 +304,7 @@ SetProperty(Widget,"Title","PrePack UI")
 --{} is a comment of bytes while [] is an actual byte sequence
 --{Custom datatype callbacks}[U32][String]
 --{Code saves: number of them: Name lengh, string; Code lengh, string}[U16][U8][String][U32][String]
---{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][U8][String][U8][String][U8][String]
+--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][String][U8][U8][String][U8][String]
 --{Assembler Source}[U32][String]
 --{Current Assembler Key}[U8][String]
 --{Emitter Source}[U32][String]
@@ -3340,7 +3348,7 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 end
 
 
---{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][U8][String][U8][String][U8][String]
+--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][String][U8][U8][String][U8][String]
 temp = buffer.readu16(PluginData,EntryPtr)
 temp2 = 0--slots completed
 EntryPtr+=2
@@ -3354,7 +3362,7 @@ while temp2 < temp do
 	EntryPtr+=temp1
 	temp3 = buffer.readu8(PluginData,EntryPtr)
 	EntryPtr+=1
-	local Layout:{[number]:buffer} = {}
+	local Layout = table.create(temp3::number)::{[number]:buffer}
 	temp4 = 0
 	while temp4<temp3 do
 		temp4+=1
@@ -5314,6 +5322,9 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 				EntryPtr+=1
 				buffer.writestring(buff,EntryPtr,i)
 				EntryPtr+=i_len
+				--COUNT OF THEM
+				buffer.writeu8(buff,EntryPtr,#v)
+				EntryPtr+=1
 
 				for ii,Layout_buff in v do
 					--Key
@@ -5354,12 +5365,12 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			return
 		end
 		--json slop
-		type JSON_BonaryLayout = {
-			[string]:{DataType:string;DefaultValue:string}
+		type JSON_BinaryLayout = {
+			[number]:{Key:string,DataType:string;DefaultValue:string}
 		}
-		local tab = {}::{[string]:JSON_BonaryLayout}
+		local tab = {}::{[string]:JSON_BinaryLayout}
 		for i,v in Registered_BinaryLayout do
-			local t = {}::JSON_BonaryLayout
+			local t = {}::JSON_BinaryLayout
 			for ii,Layout_buff in v do
 				local a = buffer.readu8(Layout_buff,0)
 				local Key = buffer.readstring(Layout_buff,1,a)
@@ -5369,7 +5380,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 
 				local off = a + b + 2
 				local DefaultValue = buffer.readstring(Layout_buff,off,buffer.len(Layout_buff)-off)
-				t[Key] = {DataType=DataType;DefaultValue=DefaultValue;}
+				t[ii] = {Key=Key;DataType=DataType;DefaultValue=DefaultValue;}
 			end
 			tab[i]=t
 		end
@@ -5711,7 +5722,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			local len_Current_Emitter_Key = #Current_Emitter_Key
 			local len_ByteConsumption_Source = #ByteConsumption_Source
 
-			local len = 29+len_Datatype_Source+len_Assemblers_Source+len_Current_Assembler_Key+len_Emitters_Source+len_Current_Emitter_Key+len_ByteConsumption_Source
+			local len = 30+len_Datatype_Source+len_Assemblers_Source+len_Current_Assembler_Key+len_Emitters_Source+len_Current_Emitter_Key+len_ByteConsumption_Source
 
 			local n_Code = 0
 			for i,v in Registered_CodeSaves do
@@ -5773,7 +5784,10 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 				EntryPtr+=1
 				buffer.writestring(buff,EntryPtr,i)
 				EntryPtr+=i_len
-
+				--COUNT OF THEM
+				buffer.writeu8(buff,EntryPtr,#v)
+				EntryPtr+=1
+				
 				for ii,Layout_buff in v do
 					--Key
 					local a = buffer.readu8(Layout_buff,0)
@@ -5860,17 +5874,17 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			return
 		end
 		--json slop
-		type JSON_BonaryLayout = {
-			[string]:{DataType:string;DefaultValue:string}
+		type JSON_BinaryLayout = {
+			[number]:{Key:string,DataType:string;DefaultValue:string}
 		}
 		type JSON_Code = {[string]:string}
 		local Code_Export = {}::JSON_Code
 		for i,v in Registered_CodeSaves do
 			Code_Export[i]=v
 		end
-		local BinaryLayout_Export = {}::{[string]:JSON_BonaryLayout}
+		local BinaryLayout_Export = {}::{[string]:JSON_BinaryLayout}
 		for i,v in Registered_BinaryLayout do
-			local t = {}::JSON_BonaryLayout
+			local t = {}::JSON_BinaryLayout
 			for ii,Layout_buff in v do
 				local a = buffer.readu8(Layout_buff,0)
 				local Key = buffer.readstring(Layout_buff,1,a)
@@ -5880,7 +5894,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 
 				local off = a + b + 2
 				local DefaultValue = buffer.readstring(Layout_buff,off,buffer.len(Layout_buff)-off)
-				t[Key] = {DataType=DataType;DefaultValue=DefaultValue;}
+				t[ii] = {Key=Key;DataType=DataType;DefaultValue=DefaultValue;}
 			end
 			BinaryLayout_Export[i]=t
 		end
@@ -5918,7 +5932,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	--{} is a comment of bytes while [] is an actual byte sequence
 	--{Custom datatype callbacks}[U32][String]
 	--{Code saves: number of them: Name lengh, string; Code lengh, string}[U16][U8][String][U32][String]
-	--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][U8][String][U8][String][U8][String]
+	--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][String][U8][U8][String][U8][String]
 	--{Assembler Source}[U32][String]
 	--{Current Assembler Key}[U8][String]
 	--{Emitter Source}[U32][String]
@@ -6288,7 +6302,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			--valid ZSTD format
 			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
 			if buffer.readu32(buff,0)~=0xFD2FB528 then
-				local Window,Bar = CreateWindow("Code Import")
+				local Window,Bar = CreateWindow("Import Code")
 				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 				local Ok = CreateWarningWindow(Window,"Import Failed: Invalid binary!","rbxassetid://101266206703626")
 				Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -6301,7 +6315,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			end
 			buff = DecompressBuffer(EncodingService,buff,Enum.CompressionAlgorithm.Zstd)
 			if buffer.readu32(buff,0)~=0x43505359 then
-				local Window,Bar = CreateWindow("Code Import")
+				local Window,Bar = CreateWindow("Import Code")
 				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 				local Ok = CreateWarningWindow(Window,"Import Failed: Only accepts .YSPC!","rbxassetid://101266206703626")
 				Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -6387,7 +6401,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		else--assume json
 			local try,res = pcall(JSONDecode,HttpService,str)
 			if not try then
-				local Window,Bar = CreateWindow("Code Import")
+				local Window,Bar = CreateWindow("Import Code")
 				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 				local Ok = CreateWarningWindow(Window,"Import Failed: Can not parse JSON!","rbxassetid://101266206703626")
 				Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -6440,7 +6454,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 			end
 		end
 		Destroy(Bar)
-		local Window,Bar = CreateWindow("Code Import")
+		local Window,Bar = CreateWindow("Import Code")
 		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
 		Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -6459,13 +6473,11 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 		SetProperty(script,"Enabled",false)
 		SetProperty(script,"Name","Code Import_"..UserName)
 		SetProperty(script,"Parent",game)
-		UpdateSourceAsync(ScriptEditorService,script,function():string
-			return "--Please paste the code save below:\n"
-		end)
+		UpdateSourceAsync(ScriptEditorService,script,CacheArray[14])
 		OpenScriptDocumentAsync(ScriptEditorService,script)
 		local document = (CacheArray[12]::(ScriptEditorService,LuaSourceContainer)->ScriptDocument)(ScriptEditorService,script)
 		if not document then Destroy(script)
-			local Window,Bar = CreateWindow("Code Import")
+			local Window,Bar = CreateWindow("Import Code")
 			SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
 			local Ok = CreateWarningWindow(Window,"Import Failed: Unable to retrieve a script document!","rbxassetid://101266206703626")
 			Once(GetProperty(Ok,"MouseButton1Click"),function():()
@@ -6512,7 +6524,640 @@ end
 ExportImport_Button_Hover(temp4)
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Import Layout")
+	local Font_ = Font_
+	local SkipMerge_Conflict = false--If false then override existing matches
+	local Merge = false
+
+	local Window,Bar = CreateWindow("Import Binary Layout")
+	local Paste = Instance.new("TextButton") do
+		SetProperty(Paste,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Paste,"BackgroundColor3",Color3_White)
+		SetProperty(Paste,"BorderSizePixel",0)
+		SetProperty(Paste,"FontFace",Font_)
+		SetProperty(Paste,"Position",UDim2.fromScale(0.25,0.966))
+		SetProperty(Paste,"Size",Ok_Size)
+		SetProperty(Paste,"Text","Paste")
+		SetProperty(Paste,"TextColor3",Color3_Black)
+		SetProperty(Paste,"TextSize",50)
+		SetProperty(Paste,"ZIndex",10)
+		SetProperty(Paste,"Parent",Window)
+	end
+	--[Children] {
+	local temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+
+	local Browse = Instance.new("TextButton") do
+		SetProperty(Browse,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Browse,"BackgroundColor3",Color3_White)
+		SetProperty(Browse,"BorderSizePixel",0)
+		SetProperty(Browse,"FontFace",Font_)
+		SetProperty(Browse,"Position",UDim2.fromScale(0.75,0.966))
+		SetProperty(Browse,"Size",Ok_Size)
+		SetProperty(Browse,"Text","Browse")
+		SetProperty(Browse,"TextColor3",Color3_Black)
+		SetProperty(Browse,"TextSize",50)
+		SetProperty(Browse,"ZIndex",10)
+		SetProperty(Browse,"Parent",Window)
+	end
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	local Text_Label  = Instance.new("TextLabel") do
+		SetProperty(Text_Label,"AnchorPoint",Vector2_Half_Zero)
+		SetProperty(Text_Label,"BackgroundTransparency",1)
+		SetProperty(Text_Label,"FontFace",Font_)
+		SetProperty(Text_Label,"Position",AreYouSure_Pos)
+		SetProperty(Text_Label,"Size",AreYouSure_Size)
+		SetProperty(Text_Label,"Text","Select or Paste Save")
+		SetProperty(Text_Label,"TextColor3",Color3_Black)
+		SetProperty(Text_Label,"TextSize",40)
+		SetProperty(Text_Label,"ZIndex",10)
+		SetProperty(Text_Label,"Parent",Window)
+	end
+	local Icon_real = Instance.new("ImageLabel") do
+		SetProperty(Icon_real,"AnchorPoint",Vector2_Half)
+		SetProperty(Icon_real,"BackgroundTransparency",1)
+		SetProperty(Icon_real,"Image","rbxassetid://116737068396089")
+		SetProperty(Icon_real,"Position",Warning_Pos)
+		SetProperty(Icon_real,"Size",Warning_Size)
+		SetProperty(Icon_real,"ZIndex",10)
+		SetProperty(Icon_real,"Parent",Window)
+	end
+	local Merge_Overide = Instance.new("TextButton") do
+		SetProperty(Merge_Overide,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Merge_Overide,"BackgroundColor3",Color3_White)
+		SetProperty(Merge_Overide,"BorderSizePixel",0)
+		SetProperty(Merge_Overide,"FontFace",Font_)
+		--SetProperty(Binary,"Name","Binary")
+		SetProperty(Merge_Overide,"Position",CacheArray[1])
+		SetProperty(Merge_Overide,"Size",Ok_Size)
+		SetProperty(Merge_Overide,"Text","Override")
+		SetProperty(Merge_Overide,"TextColor3",Color3_Black)
+		SetProperty(Merge_Overide,"TextSize",50)
+		SetProperty(Merge_Overide,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Merge_Overide,"ZIndex",10)
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Merge_Overide,"Parent",Window)
+	end
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	local SelectionStroke = Instance.new("UIStroke") do
+		SetProperty(SelectionStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(SelectionStroke,"Color",SelectionColor)
+		--SetProperty(SelectionStroke,"Name","SelectionStroke")
+		SetProperty(SelectionStroke,"Thickness",2)
+		SetProperty(SelectionStroke,"ZIndex",10)
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
+	end
+	--}
+	Connect(GetProperty(Merge_Overide,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=false
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
+	end)
+
+	local Mergle_Skip = Instance.new("TextButton") do
+		SetProperty(Mergle_Skip,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Mergle_Skip,"BackgroundColor3",Color3_White)
+		SetProperty(Mergle_Skip,"BorderSizePixel",0)
+		SetProperty(Mergle_Skip,"FontFace",Font_)
+		--SetProperty(JSON,"Name","JSON")
+		SetProperty(Mergle_Skip,"Position",CacheArray[2])
+		SetProperty(Mergle_Skip,"Size",Ok_Size)
+		SetProperty(Mergle_Skip,"Text","Skip")
+		SetProperty(Mergle_Skip,"TextColor3",Color3_Black)
+		SetProperty(Mergle_Skip,"TextSize",50)
+		SetProperty(Mergle_Skip,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Mergle_Skip,"ZIndex",10)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Mergle_Skip,"Parent",Window)
+	end
+	Connect(GetProperty(Mergle_Skip,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=true
+		SetProperty(SelectionStroke,"Parent",Mergle_Skip)
+	end)
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	--}
+	local MergeOrReplace = Instance.new("ImageButton") do
+		SetProperty(MergeOrReplace,"AnchorPoint",Vector2_Half_One)
+		SetProperty(MergeOrReplace,"BackgroundTransparency",1)
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		--SetProperty(MergeOrReplace,"Name","MergeOrReplace")
+		SetProperty(MergeOrReplace,"Position",Ok_Pos)
+		SetProperty(MergeOrReplace,"Size",CacheArray[5])
+		SetProperty(MergeOrReplace,"Parent",Window)
+	end
+	Connect(GetProperty(MergeOrReplace,"MouseButton1Click"),function():()
+		local _Merge = not Merge
+		Merge=_Merge
+		if _Merge then
+			SetProperty(MergeOrReplace,"Image","rbxassetid://95977477286688")
+			SetProperty(Merge_Overide,"Visible",true)
+			SetProperty(Mergle_Skip,"Visible",true)
+			SetProperty(Icon_real,"Visible",false)
+			SetProperty(Text_Label,"Visible",false)
+			return
+		end
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Icon_real,"Visible",true)
+		SetProperty(Text_Label,"Visible",true)
+	end)
+	local ParseImport = function(str:string):()
+		local Destroy = Destroy
+		Selected_Color_Key = nil
+		Selected_Color_Window = nil
+		SetProperty(Actions_SavedCode,"Text","")
+		if string.sub(str,1,4)=="KLUv" then
+			--valid ZSTD format
+			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
+			if buffer.readu32(buff,0)~=0xFD2FB528 then
+				local Window,Bar = CreateWindow("Import Binary Layout")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Invalid binary!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			buff = DecompressBuffer(EncodingService,buff,Enum.CompressionAlgorithm.Zstd)
+			if buffer.readu32(buff,0)~=0x4C425359 then
+				local Window,Bar = CreateWindow("Import Binary Layout")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Only accepts .YSBL!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			PlaySound("rbxassetid://18256020821",2)
+			--[[{Binary Layout: number of them:  Name lengh,string;number of Keys:
+			Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}
+			[U16][U8][String][U8][String][U8][U8][String][U8][String]]
+
+			local EntryPtr = 6
+			local n = buffer.readu16(buff,4)
+			local i = 0--slots completed
+
+			for i,v in LiveBinaryFields do
+				Destroy(v)
+				LiveBinaryFields[i]=nil
+			end
+			SetProperty(KeyCount,"Text","0")
+			SelectedBinaryField_Index=nil
+			SelectedBinaryField_Window=nil
+			table.clear(IndexChangedSignal)
+			table.clear(ByteConsumptionFields)
+			Selected_Color_Key_BinaryLayout=nil
+			SetProperty(Actions_BanaryLayout,"Text","")
+
+			if not Merge then
+				--clean up current ones
+				table.clear(Registered_BinaryLayout)
+				Stack_BinaryLayout = 0
+				for i,v in BinaryLayout_ForSearch do
+					Destroy(v)
+					BinaryLayout_ForSearch[i]=nil
+				end
+
+				while i < n do
+					i+=1
+					--repeat while not all slots loaded
+					local temp1 = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Name = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					local i_i = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Layout = table.create(i_i)::{[number]:buffer}
+					local n_n = 0
+
+					while n_n < i_i do
+						n_n+=1
+						local KeySize = buffer.readu8(buff,EntryPtr)
+						local Entry_Copy = EntryPtr
+						EntryPtr+=1
+						--local Key = buffer.readstring(PluginData,EntryPtr,KeySize)--Key
+						EntryPtr+=KeySize
+						local DataType_len = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						--local DataType = buffer.readstring(PluginData,EntryPtr,DataType_len)
+						EntryPtr+=DataType_len
+						temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						--local DefaultValue = buffer.readstring(PluginData,EntryPtr,temp1)
+
+						local KeySize_DataType_len_2 = KeySize+DataType_len+2
+
+						local buff2 = buffer.create(KeySize_DataType_len_2+temp1)
+						buffer.copy(buff2,0,buff,Entry_Copy,KeySize_DataType_len_2)
+						buffer.copy(buff2,KeySize_DataType_len_2,buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						--buffer.writestring(buff,KeySize_DataType_len_2,DefaultValue)
+						Layout[n_n]=buff2
+					end
+					RegisterBinaryLayout(Name,Layout)
+				end
+
+			else
+				if SkipMerge_Conflict then
+					while i < n do
+						i+=1
+						--repeat while not all slots loaded
+						local temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Name = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						local i_i = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Layout = table.create(i_i)::{[number]:buffer}
+						local n_n = 0
+						while n_n < i_i do
+							n_n+=1
+							local KeySize = buffer.readu8(buff,EntryPtr)
+							local Entry_Copy = EntryPtr
+							EntryPtr+=1
+							--local Key = buffer.readstring(PluginData,EntryPtr,KeySize)--Key
+							EntryPtr+=KeySize
+							local DataType_len = buffer.readu8(buff,EntryPtr)
+							EntryPtr+=1
+							--local DataType = buffer.readstring(PluginData,EntryPtr,DataType_len)
+							EntryPtr+=DataType_len
+							temp1 = buffer.readu8(buff,EntryPtr)
+							EntryPtr+=1
+							--local DefaultValue = buffer.readstring(PluginData,EntryPtr,temp1)
+
+							local KeySize_DataType_len_2 = KeySize+DataType_len+2
+
+							local buff2 = buffer.create(KeySize_DataType_len_2+temp1)
+							buffer.copy(buff2,0,buff,Entry_Copy,KeySize_DataType_len_2)
+							buffer.copy(buff2,KeySize_DataType_len_2,buff,EntryPtr,temp1)
+							EntryPtr+=temp1
+							--buffer.writestring(buff,KeySize_DataType_len_2,DefaultValue)
+							Layout[n_n]=buff2
+						end
+						if Registered_BinaryLayout[Name] or BinaryLayout_ForSearch[string.lower(Name)] then continue end
+						RegisterBinaryLayout(Name,Layout)
+					end
+				else--Override
+					while i < n do
+						i+=1
+						--repeat while not all slots loaded
+						local temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Name = buffer.readstring(buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						local i_i = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						local Layout = table.create(i_i)::{[number]:buffer}
+						local n_n = 0
+						while n_n < i_i do
+							n_n+=1
+							local KeySize = buffer.readu8(buff,EntryPtr)
+							local Entry_Copy = EntryPtr
+							EntryPtr+=1
+							--local Key = buffer.readstring(PluginData,EntryPtr,KeySize)--Key
+							EntryPtr+=KeySize
+							local DataType_len = buffer.readu8(buff,EntryPtr)
+							EntryPtr+=1
+							--local DataType = buffer.readstring(PluginData,EntryPtr,DataType_len)
+							EntryPtr+=DataType_len
+							temp1 = buffer.readu8(buff,EntryPtr)
+							EntryPtr+=1
+							--local DefaultValue = buffer.readstring(PluginData,EntryPtr,temp1)
+
+							local KeySize_DataType_len_2 = KeySize+DataType_len+2
+
+							local buff2 = buffer.create(KeySize_DataType_len_2+temp1)
+							buffer.copy(buff2,0,buff,Entry_Copy,KeySize_DataType_len_2)
+							buffer.copy(buff2,KeySize_DataType_len_2,buff,EntryPtr,temp1)
+							EntryPtr+=temp1
+							--buffer.writestring(buff,KeySize_DataType_len_2,DefaultValue)
+							Layout[n_n]=buff2
+						end
+						if Registered_BinaryLayout[Name] or BinaryLayout_ForSearch[string.lower(Name)] then 
+							Registered_BinaryLayout[Name] = Layout
+							continue
+						end
+						RegisterBinaryLayout(Name,Layout)
+					end
+				end
+			end
+
+		else--assume json
+			local try,res = pcall(JSONDecode,HttpService,str)
+			if not try then
+				local Window,Bar = CreateWindow("Import Binary Layout")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Can not parse JSON!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			PlaySound("rbxassetid://18256020821",2)
+			for i,v in LiveBinaryFields do
+				Destroy(v)
+				LiveBinaryFields[i]=nil
+			end
+			SetProperty(KeyCount,"Text","0")
+			SelectedBinaryField_Index=nil
+			SelectedBinaryField_Window=nil
+			table.clear(IndexChangedSignal)
+			table.clear(ByteConsumptionFields)
+			Selected_Color_Key_BinaryLayout=nil
+			SetProperty(Actions_BanaryLayout,"Text","")
+			type JSON_BinaryLayout = {
+				[number]:{Key:string,DataType:string;DefaultValue:string}
+			}
+
+			if not Merge then
+				--clean up current ones
+				table.clear(Registered_BinaryLayout)
+				Stack_BinaryLayout = 0
+				for i,v in BinaryLayout_ForSearch do
+					Destroy(v)
+					BinaryLayout_ForSearch[i]=nil
+				end
+
+				for Name,List_Layout in res::{[string]:JSON_BinaryLayout} do
+					local SafeIndex = 0
+					local Layout = {}::{[number]:buffer}
+					for _,v in List_Layout do
+						SafeIndex+=1
+						local Key = v.Key
+						Key = string.sub(Key,1,255)
+						local KeySize = #Key
+						local DataType = v.DataType
+						DataType = string.sub(DataType,1,255)
+						local DataType_len = #DataType
+						local DefaultValue = v.DefaultValue
+						DefaultValue = string.sub(DefaultValue,1,255)
+						local DefaultValue_len = #DefaultValue
+						local EntryPtr = KeySize+1
+
+						local buff = buffer.create(KeySize+DataType_len+2+DefaultValue_len)
+						buffer.writeu8(buff,0,KeySize)
+						buffer.writestring(buff,1,Key)
+						buffer.writeu8(buff,EntryPtr,DataType_len)
+						EntryPtr+=1
+						buffer.writestring(buff,EntryPtr,DataType)
+						buffer.writestring(buff,EntryPtr+DataType_len,DefaultValue)
+
+						Layout[SafeIndex]=buff
+					end
+					RegisterBinaryLayout(Name,Layout)
+				end
+			else
+				if SkipMerge_Conflict then
+					for Name,List_Layout in res::{[string]:JSON_BinaryLayout} do
+						if Registered_BinaryLayout[Name] or BinaryLayout_ForSearch[string.lower(Name)] then continue end
+						local SafeIndex = 0
+						local Layout = {}::{[number]:buffer}
+						for _,v in List_Layout do
+							SafeIndex+=1
+							local Key = v.Key
+							Key = string.sub(Key,1,255)
+							local KeySize = #Key
+							local DataType = v.DataType
+							DataType = string.sub(DataType,1,255)
+							local DataType_len = #DataType
+							local DefaultValue = v.DefaultValue
+							DefaultValue = string.sub(DefaultValue,1,255)
+							local DefaultValue_len = #DefaultValue
+							local EntryPtr = KeySize+1
+
+							local buff = buffer.create(KeySize+DataType_len+2+DefaultValue_len)
+							buffer.writeu8(buff,0,KeySize)
+							buffer.writestring(buff,1,Key)
+							buffer.writeu8(buff,EntryPtr,DataType_len)
+							EntryPtr+=1
+							buffer.writestring(buff,EntryPtr,DataType)
+							buffer.writestring(buff,EntryPtr+DataType_len,DefaultValue)
+
+							Layout[SafeIndex]=buff
+						end
+						RegisterBinaryLayout(Name,Layout)
+					end
+				else--Override
+					for Name,List_Layout in res::{[string]:JSON_BinaryLayout} do
+						local SafeIndex = 0
+						local Layout = {}::{[number]:buffer}
+						for _,v in List_Layout do
+							SafeIndex+=1
+							local Key = v.Key
+							Key = string.sub(Key,1,255)
+							local KeySize = #Key
+							local DataType = v.DataType
+							DataType = string.sub(DataType,1,255)
+							local DataType_len = #DataType
+							local DefaultValue = v.DefaultValue
+							DefaultValue = string.sub(DefaultValue,1,255)
+							local DefaultValue_len = #DefaultValue
+							local EntryPtr = KeySize+1
+
+							local buff = buffer.create(KeySize+DataType_len+2+DefaultValue_len)
+							buffer.writeu8(buff,0,KeySize)
+							buffer.writestring(buff,1,Key)
+							buffer.writeu8(buff,EntryPtr,DataType_len)
+							EntryPtr+=1
+							buffer.writestring(buff,EntryPtr,DataType)
+							buffer.writestring(buff,EntryPtr+DataType_len,DefaultValue)
+
+							Layout[SafeIndex]=buff
+						end
+						if Registered_BinaryLayout[Name] or BinaryLayout_ForSearch[string.lower(Name)] then
+							Registered_BinaryLayout[Name] = Layout
+							continue
+						end
+						RegisterBinaryLayout(Name,Layout)
+					end
+				end
+			end
+		end
+		Destroy(Bar)
+		local Window,Bar = CreateWindow("Import Binary Layout")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		PlaySound("rbxassetid://118264684563077",1)
+	end
+
+	--YSBL
+	Connect(GetProperty(Paste,"MouseButton1Click"),function():()
+		local script = Instance.new("Script")
+		SetProperty(script,"Archivable",false)
+		SetProperty(script,"RunContext",Enum.RunContext.Plugin)
+		SetProperty(script,"Enabled",false)
+		SetProperty(script,"Name","Binary Layout Import_"..UserName)
+		SetProperty(script,"Parent",game)
+		UpdateSourceAsync(ScriptEditorService,script,CacheArray[15])
+		OpenScriptDocumentAsync(ScriptEditorService,script)
+		local document = (CacheArray[12]::(ScriptEditorService,LuaSourceContainer)->ScriptDocument)(ScriptEditorService,script)
+		if not document then Destroy(script)
+			local Window,Bar = CreateWindow("Import Binary Layout")
+			SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+			local Ok = CreateWarningWindow(Window,"Import Failed: Unable to retrieve a script document!","rbxassetid://101266206703626")
+			Once(GetProperty(Ok,"MouseButton1Click"),function():()
+				PlaySound("rbxassetid://135757009748193",1)
+				Destroy(Bar)
+			end)
+			PlaySound("rbxassetid://134189051248016",2)
+			task.delay(5,Destroy,Bar)
+			return
+		end
+		(CacheArray[13]::(documet:ScriptDocument,cursorLine:number, cursorCharacter:number, anchorLine:number?, anchorCharacter:number?)->())(document,2,1)
+		Once(GetProperty(document,"SelectionChanged"),function()
+			local src = string.sub(GetEditorSource(ScriptEditorService,script),46)
+			Destroy(script)
+			ParseImport(src)
+		end)
+	end)
+	Connect(GetProperty(Browse,"MouseButton1Click"),function():()
+		local file = PromptImportFileAsync(StudioService,CacheArray[8])
+		if not file then
+			Destroy(Bar)
+			return
+		end
+		local str = (CacheArray[10]::(File)->string)(file)
+		ParseImport(str)
+	end)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
@@ -6533,7 +7178,559 @@ end
 ExportImport_Button_Hover(temp4)
 Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	print("Import All")
+	local Font_ = Font_
+	local SkipMerge_Conflict = false--If false then override existing matches
+	local Merge = false
+
+	local Window,Bar = CreateWindow("Import Entire Save")
+	local Paste = Instance.new("TextButton") do
+		SetProperty(Paste,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Paste,"BackgroundColor3",Color3_White)
+		SetProperty(Paste,"BorderSizePixel",0)
+		SetProperty(Paste,"FontFace",Font_)
+		SetProperty(Paste,"Position",UDim2.fromScale(0.25,0.966))
+		SetProperty(Paste,"Size",Ok_Size)
+		SetProperty(Paste,"Text","Paste")
+		SetProperty(Paste,"TextColor3",Color3_Black)
+		SetProperty(Paste,"TextSize",50)
+		SetProperty(Paste,"ZIndex",10)
+		SetProperty(Paste,"Parent",Window)
+	end
+	--[Children] {
+	local temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Paste)
+	end
+
+	local Browse = Instance.new("TextButton") do
+		SetProperty(Browse,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Browse,"BackgroundColor3",Color3_White)
+		SetProperty(Browse,"BorderSizePixel",0)
+		SetProperty(Browse,"FontFace",Font_)
+		SetProperty(Browse,"Position",UDim2.fromScale(0.75,0.966))
+		SetProperty(Browse,"Size",Ok_Size)
+		SetProperty(Browse,"Text","Browse")
+		SetProperty(Browse,"TextColor3",Color3_Black)
+		SetProperty(Browse,"TextSize",50)
+		SetProperty(Browse,"ZIndex",10)
+		SetProperty(Browse,"Parent",Window)
+	end
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Browse)
+	end
+	local Text_Label  = Instance.new("TextLabel") do
+		SetProperty(Text_Label,"AnchorPoint",Vector2_Half_Zero)
+		SetProperty(Text_Label,"BackgroundTransparency",1)
+		SetProperty(Text_Label,"FontFace",Font_)
+		SetProperty(Text_Label,"Position",AreYouSure_Pos)
+		SetProperty(Text_Label,"Size",AreYouSure_Size)
+		SetProperty(Text_Label,"Text","Select or Paste Save")
+		SetProperty(Text_Label,"TextColor3",Color3_Black)
+		SetProperty(Text_Label,"TextSize",40)
+		SetProperty(Text_Label,"ZIndex",10)
+		SetProperty(Text_Label,"Parent",Window)
+	end
+	local Icon_real = Instance.new("ImageLabel") do
+		SetProperty(Icon_real,"AnchorPoint",Vector2_Half)
+		SetProperty(Icon_real,"BackgroundTransparency",1)
+		SetProperty(Icon_real,"Image","rbxassetid://116737068396089")
+		SetProperty(Icon_real,"Position",Warning_Pos)
+		SetProperty(Icon_real,"Size",Warning_Size)
+		SetProperty(Icon_real,"ZIndex",10)
+		SetProperty(Icon_real,"Parent",Window)
+	end
+	local Merge_Overide = Instance.new("TextButton") do
+		SetProperty(Merge_Overide,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Merge_Overide,"BackgroundColor3",Color3_White)
+		SetProperty(Merge_Overide,"BorderSizePixel",0)
+		SetProperty(Merge_Overide,"FontFace",Font_)
+		--SetProperty(Binary,"Name","Binary")
+		SetProperty(Merge_Overide,"Position",CacheArray[1])
+		SetProperty(Merge_Overide,"Size",Ok_Size)
+		SetProperty(Merge_Overide,"Text","Override")
+		SetProperty(Merge_Overide,"TextColor3",Color3_Black)
+		SetProperty(Merge_Overide,"TextSize",50)
+		SetProperty(Merge_Overide,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Merge_Overide,"ZIndex",10)
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Merge_Overide,"Parent",Window)
+	end
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Merge_Overide)
+	end
+	local SelectionStroke = Instance.new("UIStroke") do
+		SetProperty(SelectionStroke,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(SelectionStroke,"Color",SelectionColor)
+		--SetProperty(SelectionStroke,"Name","SelectionStroke")
+		SetProperty(SelectionStroke,"Thickness",2)
+		SetProperty(SelectionStroke,"ZIndex",10)
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
+	end
+	--}
+	Connect(GetProperty(Merge_Overide,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=false
+		SetProperty(SelectionStroke,"Parent",Merge_Overide)
+	end)
+
+	local Mergle_Skip = Instance.new("TextButton") do
+		SetProperty(Mergle_Skip,"AnchorPoint",Vector2_Half_One)
+		SetProperty(Mergle_Skip,"BackgroundColor3",Color3_White)
+		SetProperty(Mergle_Skip,"BorderSizePixel",0)
+		SetProperty(Mergle_Skip,"FontFace",Font_)
+		--SetProperty(JSON,"Name","JSON")
+		SetProperty(Mergle_Skip,"Position",CacheArray[2])
+		SetProperty(Mergle_Skip,"Size",Ok_Size)
+		SetProperty(Mergle_Skip,"Text","Skip")
+		SetProperty(Mergle_Skip,"TextColor3",Color3_Black)
+		SetProperty(Mergle_Skip,"TextSize",50)
+		SetProperty(Mergle_Skip,"TextTruncate",Enum.TextTruncate.SplitWord)
+		SetProperty(Mergle_Skip,"ZIndex",10)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Mergle_Skip,"Parent",Window)
+	end
+	Connect(GetProperty(Mergle_Skip,"MouseButton1Click"),function():()
+		SkipMerge_Conflict=true
+		SetProperty(SelectionStroke,"Parent",Mergle_Skip)
+	end)
+	--[Children] {
+	temp = Instance.new("UIGradient") do
+		SetProperty(temp,"Color",Window_Gradient)
+		SetProperty(temp,"Rotation",-90)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_2)
+		SetProperty(temp,"Transparency",0.9)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_1)
+		SetProperty(temp,"Transparency",0.75)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"Transparency",0.5)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	temp = Instance.new("UIStroke") do
+		SetProperty(temp,"ApplyStrokeMode",Enum.ApplyStrokeMode.Border)
+		SetProperty(temp,"BorderOffset",UDim_new_0_3)
+		SetProperty(temp,"Transparency",0.95)
+		SetProperty(temp,"ZIndex",9)
+		SetProperty(temp,"Parent",Mergle_Skip)
+	end
+	--}
+	local MergeOrReplace = Instance.new("ImageButton") do
+		SetProperty(MergeOrReplace,"AnchorPoint",Vector2_Half_One)
+		SetProperty(MergeOrReplace,"BackgroundTransparency",1)
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		--SetProperty(MergeOrReplace,"Name","MergeOrReplace")
+		SetProperty(MergeOrReplace,"Position",Ok_Pos)
+		SetProperty(MergeOrReplace,"Size",CacheArray[5])
+		SetProperty(MergeOrReplace,"Parent",Window)
+	end
+	Connect(GetProperty(MergeOrReplace,"MouseButton1Click"),function():()
+		local _Merge = not Merge
+		Merge=_Merge
+		if _Merge then
+			SetProperty(MergeOrReplace,"Image","rbxassetid://95977477286688")
+			SetProperty(Merge_Overide,"Visible",true)
+			SetProperty(Mergle_Skip,"Visible",true)
+			SetProperty(Icon_real,"Visible",false)
+			SetProperty(Text_Label,"Visible",false)
+			return
+		end
+		SetProperty(MergeOrReplace,"Image","rbxassetid://93215350369553")
+		SetProperty(Merge_Overide,"Visible",false)
+		SetProperty(Mergle_Skip,"Visible",false)
+		SetProperty(Icon_real,"Visible",true)
+		SetProperty(Text_Label,"Visible",true)
+	end)
+	local ParseImport = function(str:string):()
+		local Destroy = Destroy
+		Selected_Color_Key = nil
+		Selected_Color_Window = nil
+		SetProperty(Actions_SavedCode,"Text","")
+		if string.sub(str,1,4)=="KLUv" then
+			--valid ZSTD format
+			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
+			if buffer.readu32(buff,0)~=0xFD2FB528 then
+				local Window,Bar = CreateWindow("Import Entire Save")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Invalid binary!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			buff = DecompressBuffer(EncodingService,buff,Enum.CompressionAlgorithm.Zstd)
+			if buffer.readu32(buff,0)~=0x52505359 then
+				local Window,Bar = CreateWindow("Import Entire Save")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Only accepts .YSBL!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			PlaySound("rbxassetid://18256020821",2)
+			--{} is a comment of bytes while [] is an actual byte sequence
+			--{Custom datatype callbacks}[U32][String]
+			--{Code saves: number of them: Name lengh, string; Code lengh, string}[U16][U8][String][U32][String]
+			--{Binary Layout: number of them:  Name lengh,string;number of Keys: Key lengh,string; Datatype: lengh,string; Default Value: lengh,string}[U16][U8][String][U8][String][U8][U8][String][U8][String]
+			--{Assembler Source}[U32][String]
+			--{Current Assembler Key}[U8][String]
+			--{Emitter Source}[U32][String]
+			--{Current Emitter Key}[U8][String]
+			--{ByteCode consumption Source}[U32][String]
+			--{Last byte #4: Code/BinaryLayout vs Editor bar}[U8]
+			--{Last byte #3: Auto Save Delay (minutes)}[U8]
+			--{Last byte #2: Volume}[U8]
+			--{Last byte #1: bitpack AutoSave?Icons?Volume Enabled?}[U8]
+			local ScriptEditorService = ScriptEditorService
+			local RegisterCodeSave = RegisterCodeSave
+			local RegisterBinaryLayout = RegisterBinaryLayout
+
+			local n = buffer.readu32(buff,4)
+			local EntryPtr = n+8
+			local i = 0--slots completed
+
+
+			for i,v in LiveBinaryFields do
+				Destroy(v)
+				LiveBinaryFields[i]=nil
+			end
+			SetProperty(KeyCount,"Text","0")
+			SelectedBinaryField_Index=nil
+			SelectedBinaryField_Window=nil
+			table.clear(IndexChangedSignal)
+			table.clear(ByteConsumptionFields)
+			Selected_Color_Key_BinaryLayout=nil
+			SetProperty(Actions_BanaryLayout,"Text","")
+
+
+			local Source = buffer.readstring(buff,8,n)
+			local CompileScriptVar = Instance.new("ModuleScript")
+			UpdateSourceAsync(ScriptEditorService,CompileScriptVar,function():string
+				return Source
+			end)
+
+
+			if not Merge then
+				local try,res = pcall(require,CompileScriptVar)
+				if not try or type(res)~="table" then
+					warn("[PrePack]: Callbacks cannot be compiled:\n",res)
+				else
+					local _gc_Custom_Datatypes_Inserted = gc_Custom_Datatypes_Inserted
+					Datatypes__len-=#_gc_Custom_Datatypes_Inserted
+					for i,v in _gc_Custom_Datatypes_Inserted do
+						local big = Datatypes_Lower_All[v]
+						Datatypes_Lower_All[v]=nil
+						Datatypes_Func_List[big]=nil
+						ByteConsumption_LabelText[big]=nil
+						BinaryLayout_LabelText[big]=nil
+						_gc_Custom_Datatypes_Inserted[i]=nil
+					end
+
+					local gc_Custom = {}::{string}--Lower
+					local _i=0
+					for i,v in res do
+						if type(i)~="string" then warn("[PrePack]: Callback key is not a string") continue end
+						i = string.sub(i,1,255)
+						local _lower = string.lower(i)
+						if Datatypes_Lower_All[_lower] then warn("[PrePack]: Key already exists:",i) continue end
+						if type(v)~="table" then warn("[PrePack]: Callback value is not a table") continue end
+						local func = v[1]
+						if type(func)~="function" then func = null_buffer_func warn("[PrePack]: Callback table[1] is not a function, skipping.") end
+						Datatypes_Lower_All[_lower]=i
+						_i+=1
+						gc_Custom[_i]=_lower
+						Datatypes_Func_List[i]=func::DataType_Function_Callback
+						ByteConsumption_LabelText[i]=tostring(v[2] or "?")
+						BinaryLayout_LabelText[i]=tostring(v[3] or "?")
+					end
+					Datatypes__len+=_i
+					gc_Custom_Datatypes_Inserted=gc_Custom
+				end
+				Destroy(CompileScriptVar)
+				
+				--clean up current ones
+				table.clear(Registered_CodeSaves)
+				for i,v in CodeSave_liveEdits do
+					Destroy(v)
+					CodeSave_liveEdits[i]=nil
+				end
+				table.clear(CodeSave_compiled)
+				for i,v in CodeSave_ForSearch do
+					Destroy(v)
+					CodeSave_ForSearch[i]=nil
+				end
+				SetProperty(Actions_SavedCode,"Text","")
+				n = buffer.readu16(buff,EntryPtr)
+				EntryPtr+=2
+				while i < n do
+					i+=1
+					--repeat while not all slots loaded
+					local temp1 = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Name = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					temp1 = buffer.readu32(buff,EntryPtr)
+					EntryPtr+=4
+					local Code = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					RegisterCodeSave(Name,Code)
+				end
+				i=0
+				n = buffer.readu16(buff,EntryPtr)
+				EntryPtr+=2
+				--clean up current ones
+				table.clear(Registered_BinaryLayout)
+				Stack_BinaryLayout = 0
+				for i,v in BinaryLayout_ForSearch do
+					Destroy(v)
+					BinaryLayout_ForSearch[i]=nil
+				end
+
+				while i < n do
+					i+=1
+					--repeat while not all slots loaded
+					local temp1 = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Name = buffer.readstring(buff,EntryPtr,temp1)
+					EntryPtr+=temp1
+					local i_i = buffer.readu8(buff,EntryPtr)
+					EntryPtr+=1
+					local Layout = table.create(i_i)::{[number]:buffer}
+					local n_n = 0
+
+					while n_n < i_i do
+						n_n+=1
+						local KeySize = buffer.readu8(buff,EntryPtr)
+						local Entry_Copy = EntryPtr
+						EntryPtr+=1
+						--local Key = buffer.readstring(PluginData,EntryPtr,KeySize)--Key
+						EntryPtr+=KeySize
+						local DataType_len = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						--local DataType = buffer.readstring(PluginData,EntryPtr,DataType_len)
+						EntryPtr+=DataType_len
+						temp1 = buffer.readu8(buff,EntryPtr)
+						EntryPtr+=1
+						--local DefaultValue = buffer.readstring(PluginData,EntryPtr,temp1)
+
+						local KeySize_DataType_len_2 = KeySize+DataType_len+2
+
+						local buff2 = buffer.create(KeySize_DataType_len_2+temp1)
+						buffer.copy(buff2,0,buff,Entry_Copy,KeySize_DataType_len_2)
+						buffer.copy(buff2,KeySize_DataType_len_2,buff,EntryPtr,temp1)
+						EntryPtr+=temp1
+						--buffer.writestring(buff,KeySize_DataType_len_2,DefaultValue)
+						Layout[n_n]=buff2
+					end
+					RegisterBinaryLayout(Name,Layout)
+				end
+
+			else
+				if SkipMerge_Conflict then
+					
+				else--Override
+					
+					
+				end
+			end
+
+		else--assume json
+			local try,res = pcall(JSONDecode,HttpService,str)
+			if not try then
+				local Window,Bar = CreateWindow("Import Entire Save")
+				SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+				local Ok = CreateWarningWindow(Window,"Import Failed: Can not parse JSON!","rbxassetid://101266206703626")
+				Once(GetProperty(Ok,"MouseButton1Click"),function():()
+					PlaySound("rbxassetid://135757009748193",1)
+					Destroy(Bar)
+				end)
+				PlaySound("rbxassetid://134189051248016",2)
+				task.delay(5,Destroy,Bar)
+				return
+			end
+			PlaySound("rbxassetid://18256020821",2)
+			for i,v in LiveBinaryFields do
+				Destroy(v)
+				LiveBinaryFields[i]=nil
+			end
+			SetProperty(KeyCount,"Text","0")
+			SelectedBinaryField_Index=nil
+			SelectedBinaryField_Window=nil
+			table.clear(IndexChangedSignal)
+			table.clear(ByteConsumptionFields)
+			Selected_Color_Key_BinaryLayout=nil
+			SetProperty(Actions_BanaryLayout,"Text","")
+			type JSON_BinaryLayout = {
+				[number]:{Key:string,DataType:string;DefaultValue:string}
+			}
+
+			if not Merge then
+				
+			else
+				if SkipMerge_Conflict then
+					
+				else--Override
+					
+				end
+			end
+		end
+		Destroy(Bar)
+		local Window,Bar = CreateWindow("Import Entire Save")
+		SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+		local Ok = CreateWarningWindow(Window,"Success!","rbxassetid://116737068396089")
+		Once(GetProperty(Ok,"MouseButton1Click"),function():()
+			PlaySound("rbxassetid://135757009748193",1)
+			Destroy(Bar)
+		end)
+		task.delay(5,Destroy,Bar)
+		PlaySound("rbxassetid://118264684563077",1)
+	end
+
+	--YSPR
+	Connect(GetProperty(Paste,"MouseButton1Click"),function():()
+		local script = Instance.new("Script")
+		SetProperty(script,"Archivable",false)
+		SetProperty(script,"RunContext",Enum.RunContext.Plugin)
+		SetProperty(script,"Enabled",false)
+		SetProperty(script,"Name","Entire Save Import_"..UserName)
+		SetProperty(script,"Parent",game)
+		UpdateSourceAsync(ScriptEditorService,script,CacheArray[16])
+		OpenScriptDocumentAsync(ScriptEditorService,script)
+		local document = (CacheArray[12]::(ScriptEditorService,LuaSourceContainer)->ScriptDocument)(ScriptEditorService,script)
+		if not document then Destroy(script)
+			local Window,Bar = CreateWindow("Import Entire Save")
+			SetProperty(Bar,"ZIndex",ZIndex_Focus+1)
+			local Ok = CreateWarningWindow(Window,"Import Failed: Unable to retrieve a script document!","rbxassetid://101266206703626")
+			Once(GetProperty(Ok,"MouseButton1Click"),function():()
+				PlaySound("rbxassetid://135757009748193",1)
+				Destroy(Bar)
+			end)
+			PlaySound("rbxassetid://134189051248016",2)
+			task.delay(5,Destroy,Bar)
+			return
+		end
+		(CacheArray[13]::(documet:ScriptDocument,cursorLine:number, cursorCharacter:number, anchorLine:number?, anchorCharacter:number?)->())(document,2,1)
+		Once(GetProperty(document,"SelectionChanged"),function()
+			local src = string.sub(GetEditorSource(ScriptEditorService,script),36)
+			Destroy(script)
+			ParseImport(src)
+		end)
+	end)
+	Connect(GetProperty(Browse,"MouseButton1Click"),function():()
+		local file = PromptImportFileAsync(StudioService,CacheArray[8])
+		if not file then
+			Destroy(Bar)
+			return
+		end
+		local str = (CacheArray[10]::(File)->string)(file)
+		ParseImport(str)
+	end)
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
