@@ -276,7 +276,7 @@ CacheArray[11] = task.delay(15,function():()
 	Once(GetProperty(CancelButton,"MouseButton1Click"),function():()
 		Destroy(ErrorFrame)
 	end)
-	
+
 	Once(GetProperty(ResetButton,"MouseButton1Click"),function():()
 		Destroy(ErrorFrame)
 		local x = Instance.new("ImageLabel") do
@@ -602,7 +602,7 @@ if temp then
 	PluginData = Base64Decode(EncodingService,PluginData)
 	PluginData = DecompressBuffer(EncodingService,PluginData,Enum.CompressionAlgorithm.Zstd)
 else
-	PluginData = buffer.fromstring("?\x04\x00\x00--[[\nCustom datatype callback contract:\n\nfunction(data:any, default:string, buff:buffer, pos:number, rep:number, old:string?):buffer\n\nArguments:\n\tdata    -> initial value (can be nil)\n\tdefault -> raw string from \"Default Value\" UI field (parse however you want, e.g. tonumber)\n\tbuff    -> target buffer (use only if you need manual control over writing)\n\tpos     -> write offset (byte index)\n\trep     -> number of consecutive values handled in this call\n\told     -> Previous Datatype\n\nReturn:\n\tbuffer -> REQUIRED; primary output and will be merged into buff at pos\n\nNotes:\n\t- returning buffer.create(0) is valid and results in no write (silent return)\n\t- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitpack)\nDeclaration:\n\tArray with 3 fields:\n\t\tï [1] = DataType callback function\n\t\tï [2] = Byte Consumption string\n\t\tï [3] = Binary Layout (? button hint)\n]]\n\z
+	PluginData = buffer.fromstring("?\x04\x00\x00--[[\nCustom datatype callback contract:\n\nfunction(data:any, default:string, buff:buffer, pos:number, rep:number, old:string?):buffer\n\nArguments:\n\tdata    -> initial value (can be nil)\n\tdefault -> raw string from \"Default Value\" UI field (parse however you want, e.g. tonumber)\n\tbuff    -> target buffer (use only if you need manual control over writing)\n\tpos     -> write offset (byte index)\n\trep     -> number of consecutive values handled in this call\n\told     -> Previous Datatype\n\nReturn:\n\tbuffer -> REQUIRED; primary output and will be merged into buff at pos\n\nNotes:\n\t- returning buffer.create(0) is valid and results in no write (silent return)\n\t- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitpack)\nDeclaration:\n\tArray with 3 fields:\n\t\t¬ï [1] = DataType callback function\n\t\t¬ï [2] = Byte Consumption string\n\t\t¬ï [3] = Binary Layout (? button hint)\n]]\n\z
 local null = buffer.create(0)\n\z
 return {\n\z
 \t[\"test\"] = {\n\z
@@ -617,7 +617,7 @@ return {\n\z
 \t\tAge = 67\n\z
 \t}\n\z
 }\x01\x00\x04List\x02\x04Name\tU8 String\x00\x03Age\x02U8\x00\z
-\xED\x0E\x00\x00--[[\nAssembler contract:\n\nfunction(Data:{[number]:any}, Layout:Layout, Datatypes_Func_List:{[string]:(...any)->buffer}): (buffer, number)\n\nPurpose:\n\tExecutes the compilation pipeline by transforming structured input data into a binary buffer.\n\tThe assembler drives datatype handlers and controls write order, memory, and sequencing.\n\nArguments:\n\tData   -> array of entries; each entry is a table of key-value pairs\n\tLayout -> array of buffers describing structure; each buffer encodes:\n\t           [U8][String] (Key)\n\t           [U8][String] (Datatype)\n\t           [String]     (Default Value)\n\tDatatypes_Func_List -> dictionary mapping datatype keys to handler functions\n\nBehavior:\n\t- Iterates over each entry in Data (outer loop)\n\t- For each entry, iterates Layout in order (inner loop)\n\t- For every layout field:\n\t\tï reads Key, Datatype, Default Value from Layout buffer\n\t\tï Indexes value from Data using Key\n\t\tï looks up datatype handler from Datatypes_Func_List\n\t\tï tracks repetition (rep) of consecutive identical datatypes\n\t\tï calls datatype handler with:\n\t\t\t(data, default, buff, pos, rep, previousDatatype)\n\nDatatype Handling:\n\t- DataType callback handler MUST return a buffer\n\t- Missing datatype falls back to null handler\n\t- Default Value is always passed as raw string\n\nBuffer Management:\n\t- Maintains EntryPtr as write offset\n\t- Appends returned buffers sequentially\n\t- Automatically resizes output buffer when needed\n\t- Uses buffer.copy for efficient writes\n\nState Tracking:\n\tEntryPtr           -> current write position\n\trep                -> count of consecutive identical datatypes\n\tPreviousDataType   -> last datatype key processed\n\nReturn:\n\tbuffer -> final assembled binary data\n\tnumber -> total bytes written (EntryPtr)\n\nNotes:\n\t- Layout strictly defines output structure\n\t- Assembler does not interpret data, only manages memory; all encoding logic is DataType callbacks\n]]\n\n\z
+\xED\x0E\x00\x00--[[\nAssembler contract:\n\nfunction(Data:{[number]:any}, Layout:Layout, Datatypes_Func_List:{[string]:(...any)->buffer}): (buffer, number)\n\nPurpose:\n\tExecutes the compilation pipeline by transforming structured input data into a binary buffer.\n\tThe assembler drives datatype handlers and controls write order, memory, and sequencing.\n\nArguments:\n\tData   -> array of entries; each entry is a table of key-value pairs\n\tLayout -> array of buffers describing structure; each buffer encodes:\n\t           [U8][String] (Key)\n\t           [U8][String] (Datatype)\n\t           [String]     (Default Value)\n\tDatatypes_Func_List -> dictionary mapping datatype keys to handler functions\n\nBehavior:\n\t- Iterates over each entry in Data (outer loop)\n\t- For each entry, iterates Layout in order (inner loop)\n\t- For every layout field:\n\t\t¬ï reads Key, Datatype, Default Value from Layout buffer\n\t\t¬ï Indexes value from Data using Key\n\t\t¬ï looks up datatype handler from Datatypes_Func_List\n\t\t¬ï tracks repetition (rep) of consecutive identical datatypes\n\t\t¬ï calls datatype handler with:\n\t\t\t(data, default, buff, pos, rep, previousDatatype)\n\nDatatype Handling:\n\t- DataType callback handler MUST return a buffer\n\t- Missing datatype falls back to null handler\n\t- Default Value is always passed as raw string\n\nBuffer Management:\n\t- Maintains EntryPtr as write offset\n\t- Appends returned buffers sequentially\n\t- Automatically resizes output buffer when needed\n\t- Uses buffer.copy for efficient writes\n\nState Tracking:\n\tEntryPtr           -> current write position\n\trep                -> count of consecutive identical datatypes\n\tPreviousDataType   -> last datatype key processed\n\nReturn:\n\tbuffer -> final assembled binary data\n\tnumber -> total bytes written (EntryPtr)\n\nNotes:\n\t- Layout strictly defines output structure\n\t- Assembler does not interpret data, only manages memory; all encoding logic is DataType callbacks\n]]\n\n\z
 local null_buffer = buffer.create(0)\n\z
 local null_buffer_func = function():buffer\n\z
 \treturn null_buffer\n\z
@@ -673,7 +673,7 @@ local Assemblers:{[string]:(Data:{[number]:any},Layout:Layout,Datatypes_Func_Lis
 }\n\z
 return Assemblers\z
 \nIntegrated\z
-\x8A\f\x00\x00--[[\nEmitter contract:\n\nfunction(buff:buffer, len:number): string\n\nPurpose:\n\tTransforms assembled binary data into a final output format.\n\tEmitters define how the raw buffer is represented externally (code, text, etc).\n\nArguments:\n\tbuff -> source buffer containing assembled binary data\n\tlen  -> number of valid bytes in buffer (write boundary)\n\nBehavior:\n\t- Reads buffer sequentially from 0 to len\n\t- Converts binary data into a chosen representation\n\t- Produces a string output (typically Luau source or encoded text)\n\t- May perform encoding (UTF-8 validation, escaping, hex formatting, etc)\n\nCommon Strategies:\n\t- UTF-8 emitters:\n\t\tï attempt to decode valid UTF-8 sequences\n\t\tï escape special characters (\\\", \\\\, \\n, etc)\n\t\tï fallback to hex (\\xXX) for invalid bytes\n\n\t- Hex emitters:\n\t\tï represent every byte as \\xXX\n\t\tï fully deterministic, no encoding assumptions\n\nOutput Format:\n\t- Usually returns executable Luau source:\n\t\tï creates buffer of size `len`\n\t\tï writes encoded string into it via buffer.writestring\n\t- Can be adapted to return other formats (Base64, raw string, etc)\n\nReturn:\n\tstring -> final emitted representation of buffer\n\nNotes:\n\t- Emitter does NOT modify original buffer\n\t- len must be respected; buffer may contain extra unused space\n\t- Output must preserve exact byte data when decoded back\n\t- Escaping is required to maintain valid Luau string syntax\n\t- UTF-8 emitters are more compact but may fallback to hex for safety\n\t- Hex emitter is largest but guarantees correctness\n\nDesign Role:\n\tAssembler -> produces binary\n\tEmitter   -> decides how that binary is exposed\n\nPipeline:\n\tInput > Assembler > buffer > Emitter > final output\n]]\n\z
+\x8A\f\x00\x00--[[\nEmitter contract:\n\nfunction(buff:buffer, len:number): string\n\nPurpose:\n\tTransforms assembled binary data into a final output format.\n\tEmitters define how the raw buffer is represented externally (code, text, etc).\n\nArguments:\n\tbuff -> source buffer containing assembled binary data\n\tlen  -> number of valid bytes in buffer (write boundary)\n\nBehavior:\n\t- Reads buffer sequentially from 0 to len\n\t- Converts binary data into a chosen representation\n\t- Produces a string output (typically Luau source or encoded text)\n\t- May perform encoding (UTF-8 validation, escaping, hex formatting, etc)\n\nCommon Strategies:\n\t- UTF-8 emitters:\n\t\t¬ï attempt to decode valid UTF-8 sequences\n\t\t¬ï escape special characters (\\\", \\\\, \\n, etc)\n\t\t¬ï fallback to hex (\\xXX) for invalid bytes\n\n\t- Hex emitters:\n\t\t¬ï represent every byte as \\xXX\n\t\t¬ï fully deterministic, no encoding assumptions\n\nOutput Format:\n\t- Usually returns executable Luau source:\n\t\t¬ï creates buffer of size `len`\n\t\t¬ï writes encoded string into it via buffer.writestring\n\t- Can be adapted to return other formats (Base64, raw string, etc)\n\nReturn:\n\tstring -> final emitted representation of buffer\n\nNotes:\n\t- Emitter does NOT modify original buffer\n\t- len must be respected; buffer may contain extra unused space\n\t- Output must preserve exact byte data when decoded back\n\t- Escaping is required to maintain valid Luau string syntax\n\t- UTF-8 emitters are more compact but may fallback to hex for safety\n\t- Hex emitter is largest but guarantees correctness\n\nDesign Role:\n\tAssembler -> produces binary\n\tEmitter   -> decides how that binary is exposed\n\nPipeline:\n\tInput > Assembler > buffer > Emitter > final output\n]]\n\z
 local Emitters = {\n\z
 \t[\"Test\"] = function(b:buffer,len:number): string\n\z
 \t\tlocal out = table.create(len+2)\n\z
@@ -743,7 +743,7 @@ buffer.writestring(buff,0,\\n\\z\n\z
 }\n\z
 return Emitters\z
 \x05UTF-8\z
->\f\x00\x00--[[\nByte Consumption callback contract:\n\nfunction(Layout:Layout, ByteConsumptionFields:{[number]:TextLabel}): ()\n\nPurpose:\n\tProvides dynamic, per-field byte consumption visualization.\n\tOverrides static byte labels when data size depends on context.\n\nArguments:\n\tLayout -> array of buffers describing structure; each buffer encodes:\n\t           [U8][String] (Key)\n\t           [U8][String] (Datatype)\n\t           [String]     (Default Value)\n\n\tByteConsumptionFields -> array of TextLabels corresponding to each Layout entry\n\nBehavior:\n\t- Iterates Layout in order\n\t- For each entry:\n\t\tï extracts Datatype from buffer\n\t\tï computes byte usage dynamically based on context (position, repetition, grouping, etc.)\n\t\tï updates corresponding TextLabel\n\nUse Cases:\n\t- Bit-packing (grouped fields sharing same storage unit)\n\t- Variable-length data (strings, compressed fields)\n\t- Context-dependent formats (alignment, headers, batching)\n\nState Handling:\n\t- Callback is responsible for tracking any required state\n\t  (e.g. repetition counters, previous datatype, grouping windows)\n\t- Layout itself is read-only; all logic is derived externally\n\nOverride Rules:\n\t- Custom callback replaces the active callback:\n\t\tCallback_OrderChange\n\n\t- If the module script:\n\t\tï returns nil\n\t\tï errors during require\n\t  then the system falls back to:\n\t\tIntegratedCallback_OrderChange\n\nOutput Format:\n\t- Text is fully user-defined\n\t- Can include markers, symbols, or annotations\n\t\tExample:\n\t\t\t\"1\"      -> fixed byte\n\t\t\t\"4+\"     -> variable length\n\t\t\t\"??2\"     -> new allocation (start of group)\n\t\t\t\"??3\"     -> grouped/packed index\n\nNotes:\n\t- This system is purely visual; it does NOT affect actual compilation\n\t- Designed for editor feedback, not runtime logic\n\t- Should be fast: avoid heavy allocations or unnecessary string work\n]]\n\z
+>\f\x00\x00--[[\nByte Consumption callback contract:\n\nfunction(Layout:Layout, ByteConsumptionFields:{[number]:TextLabel}): ()\n\nPurpose:\n\tProvides dynamic, per-field byte consumption visualization.\n\tOverrides static byte labels when data size depends on context.\n\nArguments:\n\tLayout -> array of buffers describing structure; each buffer encodes:\n\t           [U8][String] (Key)\n\t           [U8][String] (Datatype)\n\t           [String]     (Default Value)\n\n\tByteConsumptionFields -> array of TextLabels corresponding to each Layout entry\n\nBehavior:\n\t- Iterates Layout in order\n\t- For each entry:\n\t\t¬ï extracts Datatype from buffer\n\t\t¬ï computes byte usage dynamically based on context (position, repetition, grouping, etc.)\n\t\t¬ï updates corresponding TextLabel\n\nUse Cases:\n\t- Bit-packing (grouped fields sharing same storage unit)\n\t- Variable-length data (strings, compressed fields)\n\t- Context-dependent formats (alignment, headers, batching)\n\nState Handling:\n\t- Callback is responsible for tracking any required state\n\t  (e.g. repetition counters, previous datatype, grouping windows)\n\t- Layout itself is read-only; all logic is derived externally\n\nOverride Rules:\n\t- Custom callback replaces the active callback:\n\t\tCallback_OrderChange\n\n\t- If the module script:\n\t\t¬ï returns nil\n\t\t¬ï errors during require\n\t  then the system falls back to:\n\t\tIntegratedCallback_OrderChange\n\nOutput Format:\n\t- Text is fully user-defined\n\t- Can include markers, symbols, or annotations\n\t\tExample:\n\t\t\t\"1\"      -> fixed byte\n\t\t\t\"4+\"     -> variable length\n\t\t\t\"üëë2\"     -> new allocation (start of group)\n\t\t\t\"üß∫3\"     -> grouped/packed index\n\nNotes:\n\t- This system is purely visual; it does NOT affect actual compilation\n\t- Designed for editor feedback, not runtime logic\n\t- Should be fast: avoid heavy allocations or unnecessary string work\n]]\n\z
 local SetProperty:(ins:Instance,prop:string,val:any)->()\n\z
 local GetProperty:(ins:Instance,prop:string)->any\n\z
 \n\z
@@ -774,15 +774,15 @@ return function(Layout:Layout,ByteConsumptionFields:{[number]:TextLabel}):()\n\z
 \t\tend\n\z
 \t\tif DataType==\"U8 BitPack\" then\n\z
 \t\t\tlocal rep = rep % 8\n\z
-\t\t\tlocal str = if rep==0 then \"??1\" else \"??\"..tostring(rep)\n\z
+\t\t\tlocal str = if rep==0 then \"üëë1\" else \"üß∫\"..tostring(rep)\n\z
 \t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
 \t\telseif DataType==\"U16 BitPack\" then\n\z
 \t\t\tlocal rep = rep % 16\n\z
-\t\t\tlocal str = if rep==0 then \"??2\" else \"??\"..tostring(rep)\n\z
+\t\t\tlocal str = if rep==0 then \"üëë2\" else \"üß∫\"..tostring(rep)\n\z
 \t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
 \t\telseif DataType==\"U32 BitPack\" then\n\z
 \t\t\tlocal rep = rep % 32\n\z
-\t\t\tlocal str = if rep==0 then \"??4\" else \"??\"..tostring(rep)\n\z
+\t\t\tlocal str = if rep==0 then \"üëë4\" else \"üß∫\"..tostring(rep)\n\z
 \t\t\tSetProperty(ByteConsumptionFields[i],\"Text\",str)\n\z
 \t\tend\n\z
 \n\z
@@ -2291,7 +2291,7 @@ local Search_Code = Instance.new("TextBox") do
 	SetProperty(Search_Code,"BackgroundTransparency",1)
 	SetProperty(Search_Code,"FontFace",Font_)
 	--SetProperty(Search_Code,"Name","Search_Code")
-	SetProperty(Search_Code,"PlaceholderText","Search ??")
+	SetProperty(Search_Code,"PlaceholderText","Search üîç")
 	SetProperty(Search_Code,"Position",CacheArray[24])
 	SetProperty(Search_Code,"Size",CacheArray[51])
 	SetProperty(Search_Code,"Text","")
@@ -2792,15 +2792,15 @@ local IntegratedCallback_OrderChange = function(Layout:Layout,ByteConsumptionFie
 		end
 		if DataType=="U8 BitPack" then
 			local rep = rep % 8
-			local str = if rep==0 then "??1" else "??"..tostring(rep)
+			local str = if rep==0 then "üëë1" else "üß∫"..tostring(rep)
 			SetProperty(ByteConsumptionFields[i],"Text",str)
 		elseif DataType=="U16 BitPack" then
 			local rep = rep % 16
-			local str = if rep==0 then "??2" else "??"..tostring(rep)
+			local str = if rep==0 then "üëë2" else "üß∫"..tostring(rep)
 			SetProperty(ByteConsumptionFields[i],"Text",str)
 		elseif DataType=="U32 BitPack" then
 			local rep = rep % 32
-			local str = if rep==0 then "??4" else "??"..tostring(rep)
+			local str = if rep==0 then "üëë4" else "üß∫"..tostring(rep)
 			SetProperty(ByteConsumptionFields[i],"Text",str)
 		end
 
@@ -2896,7 +2896,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		--SetProperty(Up,"Name","Up")
 		SetProperty(temp,"Position",CacheArray[32])
 		SetProperty(temp,"Size",cache_UDim2_fromScale_0_25__0_5)
-		SetProperty(temp,"Text","??")
+		SetProperty(temp,"Text","‚¨Ü")
 		SetProperty(temp,"TextScaled",true)
 		SetProperty(temp,"ZIndex",-2)
 		SetProperty(temp,"Parent",temp1)
@@ -2946,7 +2946,7 @@ local CreateLayoutField = function(Index:number,Key:string,DataType:string,Defau
 		--SetProperty(Down,"Name","Down")
 		SetProperty(temp,"Position",CacheArray[77])
 		SetProperty(temp,"Size",cache_UDim2_fromScale_0_25__0_5)
-		SetProperty(temp,"Text","??")
+		SetProperty(temp,"Text","‚¨á")
 		SetProperty(temp,"TextScaled",true)
 		SetProperty(temp,"ZIndex",-2)
 		SetProperty(temp,"Parent",temp1)
@@ -3451,7 +3451,7 @@ local Search_Layout = Instance.new("TextBox") do
 	SetProperty(Search_Layout,"BackgroundTransparency",1)
 	SetProperty(Search_Layout,"FontFace",Font_)
 	--SetProperty(Search_Layout,"Name","Search_Layout")
-	SetProperty(Search_Layout,"PlaceholderText","Search ??")
+	SetProperty(Search_Layout,"PlaceholderText","Search üîç")
 	SetProperty(Search_Layout,"Position",CacheArray[24])
 	SetProperty(Search_Layout,"Size",CacheArray[51])
 	SetProperty(Search_Layout,"Text","")
@@ -7824,7 +7824,7 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 						EntryPtr+=4
 						local Code = buffer.readstring(buff,EntryPtr,temp1)
 						EntryPtr+=temp1
-						if Registered_CodeSaves[Name] or CodeSave_ForSearch[string.lower(Name)] then continue end
+						if CodeSave_ForSearch[string.lower(Name)] then continue end
 						RegisterCodeSave(Name,Code)
 					end
 					i=0
@@ -7973,8 +7973,24 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 						EntryPtr+=4
 						local Code = buffer.readstring(buff,EntryPtr,temp1)
 						EntryPtr+=temp1
-						if Registered_CodeSaves[Name] or CodeSave_ForSearch[string.lower(Name)] then
+						local lower = string.lower(Name)
+						local test = CodeSave_ForSearch[lower]
+						if test then
 							--Replacing
+							for i in Registered_CodeSaves do
+								local key = string.lower(i)
+								if key~=lower then continue end
+								CodeSave_ForSearch[lower]=nil
+								CodeSave_ForSearch[Name]=test
+								Registered_CodeSaves[i]=nil
+								test = CodeSave_compiled[i]
+								CodeSave_compiled[i]=nil
+								CodeSave_compiled[Name] = test
+								test = CodeSave_liveEdits[i]
+								CodeSave_liveEdits[i]=nil
+								CodeSave_liveEdits[Name] = test
+								break
+							end
 							Registered_CodeSaves[Name]=Code
 							task.spawn(__RegisterCodeSave_Deffered_Compile,Name,Code)
 							continue
@@ -8021,7 +8037,20 @@ Connect(GetProperty(temp4,"MouseButton1Click"),function():()
 							--buffer.writestring(buff,KeySize_DataType_len_2,DefaultValue)
 							Layout[n_n]=buff2
 						end
-						if Registered_BinaryLayout[Name] or BinaryLayout_ForSearch[string.lower(Name)] then
+						local lower = string.lower(Name)
+						local test = BinaryLayout_ForSearch[lower]
+						if test then
+							for i in Registered_BinaryLayout do
+								local key = string.lower(i)
+								if key~=lower then continue end
+								Registered_BinaryLayout[i]=nil
+								BinaryLayout_ForSearch[i]=nil
+								BinaryLayout_ForSearch[Name]=test
+								test = BinaryLayout_LabelText[i]
+								BinaryLayout_LabelText[i]=nil
+								BinaryLayout_LabelText[Name]=test
+								break
+							end
 							Registered_BinaryLayout[Name] = Layout
 							continue
 						end
