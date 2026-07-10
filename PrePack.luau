@@ -4547,7 +4547,7 @@ temp4 = Instance.new("TextButton") do
 	--SetProperty(Exit,"Name","Exit")
 	SetProperty(temp4,"Position",UDim2.fromScale(1,0))--Single use, no need caching
 	SetProperty(temp4,"Size",CacheArray[5])
-	SetProperty(temp4,"Text","?")
+	SetProperty(temp4,"Text","➡")
 	SetProperty(temp4,"TextColor3",BrightText)
 	table.insert(Array_BrightText,temp4)
 	SetProperty(temp4,"TextSize",50)
