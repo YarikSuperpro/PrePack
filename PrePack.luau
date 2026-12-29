@@ -81,12 +81,12 @@ CacheArray[16] = function():string
 end
 CacheArray[17] = UDim2.fromScale(0.5,1)
 CacheArray[18] = UDim2.fromOffset(0,10)
-CacheArray[19] = UDim2.fromOffset(0,115)
+CacheArray[19] = UDim2.fromOffset(0,100)
 CacheArray[20] = UDim.new(0.25,0)
-CacheArray[21] = UDim2.fromOffset(0,60)
+CacheArray[21] = UDim2.fromOffset(0,0)
 CacheArray[22] = UDim2.fromOffset(14,14)
-CacheArray[23] = UDim2.fromOffset(10,60)
-CacheArray[24] = UDim2.fromOffset(0,90)
+CacheArray[23] = UDim2.fromOffset(8,0)
+CacheArray[24] = UDim2.fromOffset(5,66)
 CacheArray[25] = UDim2.fromOffset(8,8)
 CacheArray[26] = UDim2.fromOffset(25,50)
 CacheArray[27] = UDim2.fromScale(0.7,0.544)
@@ -101,25 +101,24 @@ CacheArray[35] = UDim2.fromScale(0.1,0.8)
 CacheArray[36] = UDim2.fromScale(0.3,1)
 CacheArray[37] = UDim2.fromScale(1,0.25)
 CacheArray[38] = UDim2.fromScale(1,0.35)
-CacheArray[39] = UDim2.fromScale(0.19,0.344)
 CacheArray[40] = UDim2.fromScale(0.1,0.966)
 CacheArray[41] = UDim2.fromScale(0.25,0.966)
 CacheArray[42] = UDim2.fromScale(0.1,0.344)
 CacheArray[43] = UDim2.fromScale(0.75,0.966)
 CacheArray[44] = UDim2.new(1,-50,0,50)
-CacheArray[45] = UDim2.new(1,0,1,-115)
-CacheArray[46] = UDim2.new(1,0,0,30)
+CacheArray[45] = UDim2.new(1,0,1,-100)
+CacheArray[46] = UDim2.new(1,0,0,64)
 CacheArray[47] = UDim2.new(1,-14,0,60)
 CacheArray[48] = UDim2.new(1,0,0,115)
 CacheArray[49] = UDim2.new(1,0,0,129)
 CacheArray[50] = UDim2.new(0,14,1,-143)
-CacheArray[51] = UDim2.new(1,0,0,25)
-CacheArray[52] = UDim2.new(1,0,0,55)
+CacheArray[51] = UDim2.new(1,-10,0,29)
+CacheArray[52] = UDim2.new(1,-3,0,31)
 CacheArray[53] = UDim2.new(0,16,1,0)
-CacheArray[54] = UDim2.new(1,-14,0,50)
-CacheArray[55] = UDim2.new(1,-16,1,-16)
-CacheArray[56] = UDim2.new(1,-8,0.5,0)
-CacheArray[57] = UDim2.new(0.9,-24,1,-16)
+CacheArray[54] = UDim2.new(1,-14,0,44)
+CacheArray[55] = UDim2.new(1,-10,1,-10)
+CacheArray[56] = UDim2.new(1,-4,0.5,0)
+CacheArray[57] = UDim2.new(1,-34,1,-10)
 CacheArray[58] = UDim2.new(0.4,0,0.3,-120)
 CacheArray[59] = UDim2.new(0.167,0,0,25)
 CacheArray[60] = UDim2.new(0.167,-6,0,25)
@@ -168,7 +167,7 @@ local Once = temp.Once::(signal:RBXScriptSignal,func:any)->RBXScriptConnection
 
 
 local Widget = plugin:CreateDockWidgetPluginGuiAsync("PrePack_YS",DockWidgetPluginGuiInfo.new(
-	Enum.InitialDockState.Float,false,false,450,450,120,120
+	Enum.InitialDockState.Float,false,false,528,420,260,198
 	))
 Widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
@@ -298,15 +297,15 @@ local StrokeColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.Mid)
 local SelectionColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScriptSelectionBackground)
 local TabColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.Tab)
 local ButtonColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.Button)
-local ScrollBarBackgroundColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBarBackground)
+
 local ScrollBarColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBar)
-local ScrollBarColor_Hover = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBar,Enum.StudioStyleGuideModifier.Hover)
+
 local InputFieldBackground = GetColor(StudioTheme,Enum.StudioStyleGuideColor.InputFieldBackground)
 local InputFieldBorder = GetColor(StudioTheme,Enum.StudioStyleGuideColor.InputFieldBorder)
 local DimmedText = GetColor(StudioTheme,Enum.StudioStyleGuideColor.DimmedText)
 
 
-local Array_ScrollBarColor = {}::{GuiObject}
+
 local Array_Tab = {}::{GuiObject}
 local Array_ScrollingFrame = {}::{ScrollingFrame|Frame|ImageButton}
 local Array_Stroke = {}::{UIStroke}
@@ -317,7 +316,7 @@ local Array_ColorStroke = {}::{UIStroke}
 --local Array_MainBackground = {}::{GuiObject}
 local Array_InputField = {}::{GuiObject}
 local Array_FieldBorder = {}::{GuiObject}
-local Array_ScrollBarBackgroundColor = table.create(3)::{GuiObject}
+
 
 local Selected_Color_Window:ImageButton?
 local Selected_Color_Window_BinaryLayout:ImageButton?
@@ -353,26 +352,14 @@ local ScaleSlider = Instance.new("ImageButton") do
 	ScaleSlider.Size = UDim2.new(0,12,1,0)
 	ScaleSlider.ZIndex = 5
 end
-
--- The editor keeps its usable layout; small dock widgets scroll in both axes.
-local ContentViewport = Instance.new("ScrollingFrame")
-ContentViewport.Name = "EditorViewport"
-ContentViewport.BackgroundTransparency = 1
-ContentViewport.BorderSizePixel = 0
-ContentViewport.Size = UDim2.fromScale(1,1)
-ContentViewport.CanvasSize = UDim2.fromOffset(700,500)
-ContentViewport.ScrollingDirection = Enum.ScrollingDirection.XY
-ContentViewport.ElasticBehavior = Enum.ElasticBehavior.Never
-ContentViewport.ScrollBarThickness = 6
-ContentViewport.ScrollBarImageColor3 = ScrollBarColor
-ContentViewport.ZIndex = -10
-ContentViewport.Parent = Widget
+--Keep only the active library visible in a narrow dock.
 
 local Main = Instance.new("Frame") do
 	Main.BackgroundColor3 = GetColor(StudioTheme,Enum.StudioStyleGuideColor.MainBackground)
 	Main.BorderSizePixel = 0
-	Main.Size = CacheArray[7]
+	Main.Size = UDim2.fromScale(1,1)
 	Main.ZIndex = -10
+	Main.ClipsDescendants = true
 end
 
 
@@ -380,13 +367,13 @@ local ThemeChanged_Connection = Connect(temp,function():()
 	local StudioTheme = StudioSettings.Theme::StudioTheme
 	--local MainBackground = GetColor(StudioTheme,Enum.StudioStyleGuideColor.MainBackground)
 	local _SelectionColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScriptSelectionBackground)
-	local ButtonColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.Button)
-	local ScrollBarBackgroundColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBarBackground)
-	local ScrollBarColor = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBar)
+
+
+
 	local InputFieldBackground = GetColor(StudioTheme,Enum.StudioStyleGuideColor.InputFieldBackground)
 	local InputFieldBorder = GetColor(StudioTheme,Enum.StudioStyleGuideColor.InputFieldBorder)
 	DimmedText = GetColor(StudioTheme,Enum.StudioStyleGuideColor.DimmedText)
-	ScrollBarColor_Hover = GetColor(StudioTheme,Enum.StudioStyleGuideColor.ScrollBar,Enum.StudioStyleGuideModifier.Hover)
+
 
 	SelectionColor=_SelectionColor
 
@@ -394,12 +381,7 @@ local ThemeChanged_Connection = Connect(temp,function():()
 	TabColor=_TabColor
 	Main.BackgroundColor3 = GetColor(StudioTheme,Enum.StudioStyleGuideColor.MainBackground)
 
-	for i,v in Array_ScrollBarBackgroundColor do
-		v.BackgroundColor3 = ScrollBarBackgroundColor
-	end
-	for i,v in Array_ScrollBarColor do
-		v.BackgroundColor3 = ScrollBarColor
-	end
+
 	for i,v in Array_Tab do
 		v.BackgroundColor3 = _TabColor
 	end
@@ -613,9 +595,9 @@ Notes:
 	- buff exists for advanced/manual control; primary path is returning a buffer (example would be bitpack)
 Declaration:
 	Array with 3 fields:
-		 [1] = DataType callback function
-		 [2] = Byte Consumption string
-		 [3] = Binary Layout (? button hint)
+		В• [1] = DataType callback function
+		В• [2] = Byte Consumption string
+		В• [3] = Binary Layout (? button hint)
 ]]
 local null = buffer.create(0)
 return {
@@ -664,11 +646,11 @@ Behavior:
 	- Iterates over each entry in Data (outer loop)
 	- For each entry, iterates Layout in order (inner loop)
 	- For every layout field:
-		 reads Key, Datatype, Default Value from Layout buffer
-		 Indexes value from Data using Key
-		 looks up datatype handler from Datatypes_Func_List
-		 tracks repetition (rep) of consecutive identical datatypes
-		 calls datatype handler with:
+		В• reads Key, Datatype, Default Value from Layout buffer
+		В• Indexes value from Data using Key
+		В• looks up datatype handler from Datatypes_Func_List
+		В• tracks repetition (rep) of consecutive identical datatypes
+		В• calls datatype handler with:
 			(data, default, buff, pos, rep, previousDatatype)
 
 Datatype Handling:
@@ -774,18 +756,18 @@ Behavior:
 
 Common Strategies:
 	- UTF-8 emitters:
-		 attempt to decode valid UTF-8 sequences
-		 escape special characters (\", \\, \n, etc)
-		 fallback to hex (\xXX) for invalid bytes
+		В• attempt to decode valid UTF-8 sequences
+		В• escape special characters (\", \\, \n, etc)
+		В• fallback to hex (\xXX) for invalid bytes
 
 	- Hex emitters:
-		 represent every byte as \xXX
-		 fully deterministic, no encoding assumptions
+		В• represent every byte as \xXX
+		В• fully deterministic, no encoding assumptions
 
 Output Format:
 	- Usually returns executable Luau source:
-		 creates buffer of size `len`
-		 writes encoded string into it via buffer.writestring
+		В• creates buffer of size `len`
+		В• writes encoded string into it via buffer.writestring
 	- Can be adapted to return other formats (Base64, raw string, etc)
 
 Return:
@@ -895,9 +877,9 @@ Arguments:
 Behavior:
 	- Iterates Layout in order
 	- For each entry:
-		 extracts Datatype from buffer
-		 computes byte usage dynamically based on context (position, repetition, grouping, etc.)
-		 updates corresponding TextLabel
+		В• extracts Datatype from buffer
+		В• computes byte usage dynamically based on context (position, repetition, grouping, etc.)
+		В• updates corresponding TextLabel
 
 Use Cases:
 	- Bit-packing (grouped fields sharing same storage unit)
@@ -914,8 +896,8 @@ Override Rules:
 		Callback_OrderChange
 
 	- If the module script:
-		 returns nil
-		 errors during require
+		В• returns nil
+		В• errors during require
 	  then the system falls back to:
 		IntegratedCallback_OrderChange
 
@@ -925,8 +907,8 @@ Output Format:
 		Example:
 			"1"      -> fixed byte
 			"4+"     -> variable length
-			"👑2"     -> new allocation (start of group)
-			"🧺3"     -> grouped/packed index
+			"рџ‘‘2"     -> new allocation (start of group)
+			"рџ§є3"     -> grouped/packed index
 
 Notes:
 	- This system is purely visual; it does NOT affect actual compilation
@@ -949,15 +931,15 @@ return function(Layout:Layout,ByteConsumptionFields:{[number]:TextLabel}):()
 		end
 		if DataType=="U8 BitPack" then
 			local rep = rep % 8
-			local str = if rep==0 then "👑1" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘1" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		elseif DataType=="U16 BitPack" then
 			local rep = rep % 16
-			local str = if rep==0 then "👑2" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘2" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		elseif DataType=="U32 BitPack" then
 			local rep = rep % 32
-			local str = if rep==0 then "👑4" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘4" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		end
 
@@ -1296,103 +1278,120 @@ end
 
 
 --Input has to be lower, Dict: {[lower]:original}, alloc: keys in Dict
-local FindBestGuess = function<T>(input:string, Dict:{[string]:T},alloc:number):({T})
+--#header<SearchEntry_struct>
+--[====[[1] number Rank
+[2] ? any Value]====]
+type MatchInfo={any}
+local FindBestGuess:<T>(input:string,Dict:{[string]:T},alloc:number)->{T}
+do
+	--One scratch row per high-water mark. Search is synchronous and never yields.
+	local Matches={}::{MatchInfo}
+	--#live<struct>
+	FindBestGuess = function<T>(input:string, Dict:{[string]:T},alloc:number):({T})
 
-	local Values = table.create(alloc)::{string}
-	local Scores = table.create(alloc)::{[number]:number}
+		local Values = table.create(alloc)::{T}
+		local length=#input
 
-	local count = 0
-
-	local sub = string.sub
-	local find = string.find
-	local abs = math.abs
-	local min = math.min
+		local count = 0
 
 
-	for candidateLower:string, original:string in Dict do
-		count += 1
-		Values[count] = original
 
-		local lenA = #input
-		local lenB = #candidateLower
-		local score:number
+		for candidateLower:string, original:T in Dict do
+			count += 1
 
-		if lenA == 0 then
-			score = lenB
-		elseif lenB == 0 then
-			score = lenA
-		else
-			local d = table.create(lenA + 1)::{[number]:{[number]:number}}
+			local lenA = length
+			local lenB = #candidateLower
+			local score:number
 
-			for i = 1, lenA + 1 do
-				local row = table.create(lenB + 1)::{[number]:number}
-				row[1] = i - 1
-				d[i] = row
-			end
+			if lenA == 0 then
+				score = lenB
+			elseif lenB == 0 then
+				score = lenA
+			else
+				local d = table.create(lenA + 1)::{[number]:{[number]:number}}
 
-			local firstRow = d[1]::{[number]:number}
-			for j = 1, lenB + 1 do
-				firstRow[j] = j - 1
-			end
+				for i = 1, lenA + 1 do
+					local row = table.create(lenB + 1)::{[number]:number}
+					row[1] = i - 1
+					d[i] = row
+				end
 
-			for i = 2, lenA + 1 do
-				local ai = sub(input, i - 1, i - 1)
-				local row = d[i]
-				local prevRow = d[i - 1]
+				local firstRow = d[1]::{[number]:number}
+				for j = 1, lenB + 1 do
+					firstRow[j] = j - 1
+				end
 
-				for j = 2, lenB + 1 do
-					local cost = if ai == sub(candidateLower, j - 1, j - 1) then 0 else 1
+				for i = 2, lenA + 1 do
+					local ai = string.sub(input, i - 1, i - 1)
+					local row = d[i]
+					local prevRow = d[i - 1]
 
-					local deletion = prevRow[j] + 1
-					local insertion = row[j - 1] + 1
-					local substitution = prevRow[j - 1] + cost
+					for j = 2, lenB + 1 do
+						local cost = if ai == string.sub(candidateLower, j - 1, j - 1) then 0 else 1
 
-					local best = min(deletion, insertion, substitution)
+						local deletion = prevRow[j] + 1
+						local insertion = row[j - 1] + 1
+						local substitution = prevRow[j - 1] + cost
 
-					if i > 2 and j > 2
-						and ai == sub(candidateLower, j - 2, j - 2)
-						and sub(input, i - 2, i - 2) == sub(candidateLower, j - 1, j - 1)
-					then
-						local transpose = d[i - 2][j - 2] + 1
-						best = min(best, transpose)
+						local best = math.min(deletion, insertion, substitution)
+
+						if i > 2 and j > 2
+							and ai == string.sub(candidateLower, j - 2, j - 2)
+							and string.sub(input, i - 2, i - 2) == string.sub(candidateLower, j - 1, j - 1)
+						then
+							local transpose = d[i - 2][j - 2] + 1
+							best = math.min(best, transpose)
+						end
+
+						row[j] = best
 					end
+				end
 
-					row[j] = best
+				score = d[lenA + 1][lenB + 1]
+			end
+
+			if string.sub(candidateLower, 1, #input) == input or string.sub(input, 1, #candidateLower) == candidateLower then
+				score -= 2
+			end
+
+			if string.find(candidateLower, input, 1, true) or string.find(input, candidateLower, 1, true) then
+				score -= 1
+			end
+
+			score += math.abs(#candidateLower - #input) * 0.25
+
+			local match--[[SearchEntry]]=Matches[count]
+			if match then
+				match--[[Rank]][1]=score
+				match--[[Value]][2]=original
+			else
+				local candidate--[[SearchEntry]]:MatchInfo={--[[Rank]][1]=score,--[[Value]][2]=original}
+				Matches[count]=candidate
+			end
+		end
+
+		--Only rank occupied slots. Detach the GUI values from scratch storage.
+		for i=1,count do
+			local best=i
+			local candidate--[[SearchEntry]]=Matches[i]
+			local lowest=candidate--[[Rank]][1]::number
+			for j=i+1,count do
+				local other--[[SearchEntry]]=Matches[j]
+				if (other--[[Rank]][1]::number)<lowest then
+					best=j
+					lowest=other--[[Rank]][1]::number
 				end
 			end
-
-			score = d[lenA + 1][lenB + 1]
-		end
-
-		if sub(candidateLower, 1, #input) == input or sub(input, 1, #candidateLower) == candidateLower then
-			score -= 2
-		end
-
-		if find(candidateLower, input, 1, true) or find(input, candidateLower, 1, true) then
-			score -= 1
-		end
-
-		score += abs(#candidateLower - #input) * 0.25
-
-		Scores[count] = score
-	end
-
-	for i = 1, count - 1 do
-		local bestIndex = i
-
-		for j = i + 1, count do
-			if Scores[j] < Scores[bestIndex] then
-				bestIndex = j
+			if best~=i then
+				Matches[i],Matches[best]=Matches[best],Matches[i]
 			end
+			local selected--[[SearchEntry]]=Matches[i]
+			Values[i]=selected--[[Value]][2]::any
+			selected--[[Value]][2]=nil
 		end
-
-		if bestIndex ~= i then
-			Scores[i], Scores[bestIndex] = Scores[bestIndex], Scores[i]
-			Values[i], Values[bestIndex] = Values[bestIndex], Values[i]
-		end
+		return Values
 	end
-
-	return Values
+	--\live
 end
 
 temp = Instance.new("Sound")
@@ -1419,7 +1418,6 @@ local PopupDragOwner:ImageButton?=nil
 local HoveredButton:ImageButton?=nil
 local HoveredColor:Color3=Color3_White
 local Hint = Instance.new("Frame")
-Hint.Name = "Hint"
 Hint.BackgroundColor3 = TabColor
 Hint.BorderColor3 = StrokeColor
 Hint.Visible = false
@@ -1429,8 +1427,8 @@ local Label_Hint = Instance.new("TextLabel")
 Label_Hint.BackgroundTransparency = 1
 Label_Hint.Position = UDim2.fromOffset(3,3)
 Label_Hint.Size = UDim2.new(1,-6,1,-6)
-Label_Hint.Font = Enum.Font.Legacy
-Label_Hint.TextSize = 8
+Label_Hint.Font = Enum.Font.SourceSans
+Label_Hint.TextSize = 14
 Label_Hint.TextColor3 = BrightText
 Label_Hint.TextWrapped = true
 Label_Hint.TextXAlignment = Enum.TextXAlignment.Left
@@ -1450,23 +1448,23 @@ do
 		local pointer = Widget:GetRelativeMousePosition()
 		local size = Widget.AbsoluteSize
 		local width = math.max(1,math.min(320,size.X)-6)
-		local bounds = TextService:GetTextSize(Label_Hint.Text,8,Enum.Font.Legacy,Vector2.new(width,10000))
+		local bounds = TextService:GetTextSize(Label_Hint.Text,14,Enum.Font.SourceSans,Vector2.new(width,10000))
 		local w,h = math.min(size.X,bounds.X+6),math.min(size.Y,bounds.Y+6)
-		local x = if pointer.X>size.X*0.5 then pointer.X-w else pointer.X
+		local x = if pointer.X>size.X*0.5 then pointer.X-w-8 else pointer.X+8
 		local y = pointer.Y+16
 		if y+h>size.Y then y=pointer.Y-h-4 end
 		Hint.Size = UDim2.fromOffset(w,h)
 		Hint.Position = UDim2.fromOffset(math.clamp(x,0,math.max(0,size.X-w)),math.clamp(y,0,math.max(0,size.Y-h)))
 	end
 	Connect(Widget:GetPropertyChangedSignal("AbsoluteSize"),PositionHint)
-	Connect(ContentViewport:GetPropertyChangedSignal("CanvasPosition"),ClearButtonHover)
+	Connect(Main:GetPropertyChangedSignal("AbsoluteSize"),ClearButtonHover)
 	Connect(Widget.WindowFocusReleased,ClearButtonHover)
 	Connect(StudioSettings.ThemeChanged,function():()
 		local theme = StudioSettings.Theme
 		Hint.BackgroundColor3 = GetColor(theme,Enum.StudioStyleGuideColor.Tab)
 		Hint.BorderColor3 = GetColor(theme,Enum.StudioStyleGuideColor.Mid)
 		Label_Hint.TextColor3 = GetColor(theme,Enum.StudioStyleGuideColor.BrightText)
-		ContentViewport.ScrollBarImageColor3 = GetColor(theme,Enum.StudioStyleGuideColor.ScrollBar)
+
 	end)
 	ImageButton_Hover = function(button:ImageButton,HintText:string,NormalColor:Color3?):()
 		Connect(button.MouseEnter,function():()
@@ -1516,7 +1514,7 @@ local TrackDropdown = function(options:ScrollingFrame,field:GuiObject):()
 		local above = math.max(0,pos.Y)
 		local down = below>=math.min(125,above)
 		local height = math.min(125,if down then below else above)
-		local width = math.min(fieldSize.X,size.X)
+		local width = math.min(math.max(154,fieldSize.X),size.X)
 		options.AnchorPoint = Vector2.zero
 		options.Size = UDim2.fromOffset(width,height)
 		options.Position = UDim2.fromOffset(math.clamp(pos.X,0,math.max(0,size.X-width)),if down then pos.Y+fieldSize.Y else pos.Y-height)
@@ -1527,8 +1525,10 @@ local TrackDropdown = function(options:ScrollingFrame,field:GuiObject):()
 end
 
 --[Children] {
+local SwitchPage:(number)->()
 local Templates = Instance.new("Frame") do
 	Templates.BackgroundTransparency = 1
+	Templates.ClipsDescendants = true
 	Templates.Parent = Main
 end
 --[Children] {
@@ -1540,30 +1540,6 @@ local temp6 = Instance.new("Frame") do
 	temp6.Parent = Templates
 end
 --[Children] {
-temp = Instance.new("TextLabel") do
-	temp.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp)
-	temp.BackgroundTransparency = 1
-	temp.FontFace = Font_
-	temp.Position = CacheArray[18]
-	temp.Size = CacheArray[44]
-	temp.Text = "Code"
-	temp.TextSize = 40
-	temp.ClipsDescendants = true
-	temp.TextXAlignment = Enum.TextXAlignment.Left
-	temp.ZIndex = 2
-	temp.Parent = temp6
-end
-
-
-
-
-
-
---[Children] {
-
---}
-
 
 local List = Instance.new("ScrollingFrame") do
 	table.insert(Array_ScrollingFrame,List)
@@ -1573,6 +1549,9 @@ local List = Instance.new("ScrollingFrame") do
 	List.ScrollBarImageTransparency = 1
 	List.ScrollingEnabled = false
 	List.ZIndex = 2
+	List.Active = true
+	List.ClipsDescendants = true
+	List.CanvasSize = UDim2.fromOffset(0,0)
 	List.Parent = temp6
 end
 
@@ -1589,339 +1568,151 @@ table.insert(Array_Tab,temp)
 
 
 
-local GenerateQT_Style_Scrollbar = function(List:ScrollingFrame,ZIndexBackground:number,Arrow_UpperPos:UDim2,Pos:UDim2,Size:UDim2,Parent:Instance,PtrSize:()->number,Arrow_BottomPos:UDim2):()
-	local ArrowSize = CacheArray[22]
-	local List_Background = Instance.new("ImageButton") do
-		List_Background.AnchorPoint = Vector2.xAxis
-		List_Background.BackgroundColor3 = ScrollBarBackgroundColor
-		table.insert(Array_ScrollBarBackgroundColor,List_Background)
-		List_Background.AutoButtonColor = false
-		List_Background.ImageTransparency = 1
-		List_Background.BorderColor3 = StrokeColor
-		List_Background.Position = Pos
-		List_Background.Size = Size
-		List_Background.ZIndex = ZIndexBackground
-		List_Background.Parent = Parent
+--Keep Studio's wheel and touch scrolling. Only the track, arrows and thumb are custom.
+local function AttachScrollbar(List:ScrollingFrame,Parent:GuiObject)
+	List.ScrollingEnabled=true
+	List.ScrollingDirection=Enum.ScrollingDirection.Y
+	List.ElasticBehavior=Enum.ElasticBehavior.Never
+	List.ScrollBarThickness=0
+	List.BorderSizePixel=0
+	Connect(GetPropertyChangedSignal(List,"CanvasPosition"),ClearButtonHover)
+	local scrollbar=Instance.new("Frame")
+	scrollbar.AnchorPoint=Vector2.xAxis
+	scrollbar.BackgroundTransparency=1
+	scrollbar.ClipsDescendants=true
+	scrollbar.ZIndex=6
+	local track=Instance.new("ImageButton")
+	track.AutoButtonColor=false
+	track.BorderSizePixel=1
+	track.BorderMode=Enum.BorderMode.Outline
+	track.ImageTransparency=1
+	track.Position=UDim2.fromOffset(0,14)
+	track.Parent=scrollbar
+	local handle=Instance.new("ImageButton")
+	handle.AutoButtonColor=false
+	handle.BorderSizePixel=1
+	handle.BorderMode=Enum.BorderMode.Middle
+	handle.ImageTransparency=1
+	handle.ZIndex=2
+	handle.Parent=track
+	local top=Instance.new("ImageButton")
+	top.AutoButtonColor=false
+	top.BorderSizePixel=1
+	top.BorderMode=Enum.BorderMode.Middle
+	top.Image="rbxassetid://107323324017183"
+	top.Size=UDim2.fromOffset(14,14)
+	top.Parent=scrollbar
+	local bottom=Instance.new("ImageButton")
+	bottom.AutoButtonColor=false
+	bottom.BorderSizePixel=1
+	bottom.BorderMode=Enum.BorderMode.Middle
+	bottom.Image="rbxassetid://76128775374929"
+	bottom.AnchorPoint=Vector2.one
+	bottom.Position=UDim2.fromScale(1,1)
+	bottom.Size=UDim2.fromOffset(14,14)
+	bottom.Parent=scrollbar
+	local borders={track,handle,top,bottom}
+	local arrows={top,bottom}
+	local normal:Color3
+	local hover:Color3
+	local over=false
+	local dragging=false
+	local heldArrow:ImageButton?=nil
+	local maximum,travel=0,0
+	local frameConnection:RBXScriptConnection?=nil
+	local releaseConnection:RBXScriptConnection?=nil
+	local Stop=function():()
+		if frameConnection then Disconnect(frameConnection);frameConnection=nil end
+		if releaseConnection then Disconnect(releaseConnection);releaseConnection=nil end
+		dragging=false;heldArrow=nil
+		handle.BackgroundColor3=if over then hover else normal
 	end
-	table.insert(Array_ScrollingFrame,List_Background)
-	local List_Y_Up = List_Background.AbsolutePosition.Y
-	local List_Y_Down = List_Y_Up+List_Background.AbsoluteSize.Y
-	local range = List_Y_Down-List_Y_Up
-	local UpdateConstants = function():()
-		local _List_Y_Up = List_Background.AbsolutePosition.Y
-		local _List_Y_Down = _List_Y_Up+List_Background.AbsoluteSize.Y
-		List_Y_Up=_List_Y_Up
-		List_Y_Down=_List_Y_Down
-		range = _List_Y_Down-_List_Y_Up
+	local Set=function(y:number):()
+		local value=math.clamp(y,0,maximum)
+		if value~=List.CanvasPosition.Y then List.CanvasPosition=Vector2.new(0,value) end
 	end
-	Connect(GetPropertyChangedSignal(List_Background,"AbsolutePosition"),UpdateConstants)
-	Connect(GetPropertyChangedSignal(List_Background,"AbsoluteSize"),UpdateConstants)
-	local Scrollbar_Size = 0
-
-	local Handle = Instance.new("ImageButton") do
-		Handle.BackgroundColor3 = ScrollBarColor
-		Handle.AutoButtonColor = false
-		Handle.ImageTransparency = 1
-		Handle.BorderColor3 = StrokeColor
-		Handle.ZIndex = ZIndexBackground+1
-		Handle.Parent = List_Background
+	local Sync=function():()
+		handle.Position=UDim2.fromOffset(0,if maximum>0 then math.clamp(List.CanvasPosition.Y,0,maximum)*travel/maximum else 0)
 	end
-	table.insert(Array_ScrollingFrame,Handle)
-	table.insert(Array_ScrollBarColor,Handle)
-	local TopArrow = Instance.new("ImageButton") do
-		TopArrow.AnchorPoint = Vector2.xAxis
-		TopArrow.BackgroundColor3 = ScrollBarColor
-		TopArrow.BorderColor3 = StrokeColor
-		TopArrow.AutoButtonColor = false
-		TopArrow.Image = "rbxassetid://107323324017183"
-		TopArrow.Position = Arrow_UpperPos
-		TopArrow.Size = ArrowSize
-		TopArrow.ZIndex = ZIndexBackground
-		TopArrow.Parent = Parent
+	local Geometry=function():()
+		local height=List.AbsoluteSize.Y
+		local canvas=List.CanvasSize.Y.Offset
+		maximum=math.max(0,canvas-height)
+		local length=math.max(0,height-28)
+		local thumb=if canvas>0 then math.min(length,math.max(math.min(14,length*0.5),length*height/canvas)) else length
+		travel=math.max(0,length-thumb)
+		scrollbar.Position=UDim2.new(1,0,List.Position.Y.Scale,List.Position.Y.Offset)
+		scrollbar.Size=UDim2.new(0,14,List.Size.Y.Scale,List.Size.Y.Offset)
+		scrollbar.Visible=maximum>0 and height>=28
+		track.Size=UDim2.fromOffset(14,length)
+		handle.Size=UDim2.fromOffset(14,thumb)
+		if not scrollbar.Visible then Stop() end
+		Set(List.CanvasPosition.Y)
+		Sync()
 	end
-	table.insert(Array_ScrollingFrame,TopArrow)
-	table.insert(Array_ScrollBarColor,TopArrow)
-	local BottomArrow = Instance.new("ImageButton") do
-		BottomArrow.AnchorPoint = Vector2.one
-		BottomArrow.BackgroundColor3 = ScrollBarColor
-		BottomArrow.BorderColor3 = StrokeColor
-		BottomArrow.AutoButtonColor = false
-		BottomArrow.Image = "rbxassetid://76128775374929"
-		BottomArrow.Size = ArrowSize
-		BottomArrow.Position = Arrow_BottomPos
-		BottomArrow.ZIndex = ZIndexBackground
-		BottomArrow.Parent = Parent
+	local Theme=function(theme:StudioTheme):()
+		normal=GetColor(theme,Enum.StudioStyleGuideColor.ScrollBar)
+		hover=GetColor(theme,Enum.StudioStyleGuideColor.ScrollBar,Enum.StudioStyleGuideModifier.Hover)
+		track.BackgroundColor3=GetColor(theme,Enum.StudioStyleGuideColor.ScrollBarBackground)
+		for _,control in borders do control.BorderColor3=StrokeColor end
+		handle.BackgroundColor3=if over or dragging then hover else normal
+		for _,arrow in arrows do arrow.BackgroundColor3=normal end
 	end
-	table.insert(Array_ScrollingFrame,BottomArrow)
-	table.insert(Array_ScrollBarColor,BottomArrow)
-
-
-	local Arrow_Step_Up = function(delta:number):()
-		local range = range
-		local max_px = range*(1-Scrollbar_Size)
-
-		local Follow_px = math.clamp(
-			Handle.AbsolutePosition.Y-List_Y_Up,
-			0,
-			max_px
-		)
-
-		Follow_px = math.clamp(Follow_px - 60*delta,0,max_px)
-
-		local normalized = Follow_px/range
-
-		List.CanvasPosition = Vector2.new(0,PtrSize()*normalized)
-		Handle.Position = UDim2.fromScale(0,normalized)
-	end
-	local Arrow_Step_Down = function(delta:number):()
-		local range = range
-		local max_px = range*(1-Scrollbar_Size)
-
-		local Follow_px = math.clamp(
-			Handle.AbsolutePosition.Y-List_Y_Up,
-			0,
-			max_px
-		)
-
-		Follow_px = math.clamp(Follow_px + 60*delta,0,max_px)
-
-		local normalized = Follow_px/range
-
-		List.CanvasPosition = Vector2.new(0,PtrSize()*normalized)
-		Handle.Position = UDim2.fromScale(0,normalized)
-	end
-	local ArrowUp_task:thread?
-	local ArrowUp_Connection:RBXScriptConnection?
-
-	Connect(TopArrow.MouseButton1Down,function():()
-		Arrow_Step_Up(0.5)
-		ArrowUp_task=coroutine.running()
-		task.wait(0.5)
-		ArrowUp_task=nil
-		ArrowUp_Connection=Connect(PreRender,Arrow_Step_Up)
-	end)
-	Connect(TopArrow.MouseButton1Up,function():()
-		if ArrowUp_task then task.cancel(ArrowUp_task) end
-		if ArrowUp_Connection then Disconnect(ArrowUp_Connection) end
-	end)
-	Connect(TopArrow.MouseLeave,function():()
-		if ArrowUp_task then task.cancel(ArrowUp_task) end
-		if ArrowUp_Connection then Disconnect(ArrowUp_Connection) end
-		TopArrow.BackgroundColor3 = ScrollBarColor
-	end)
-	Connect(TopArrow.MouseEnter,function():()
-		TopArrow.BackgroundColor3 = ScrollBarColor_Hover
-	end)
-
-	local ArrowDown_task:thread?
-	local ArrowDown_Connection:RBXScriptConnection?
-
-	Connect(BottomArrow.MouseButton1Down,function():()
-		Arrow_Step_Down(0.5)
-		ArrowDown_task=coroutine.running()
-		task.wait(0.5)
-		ArrowDown_task=nil
-		ArrowDown_Connection=Connect(PreRender,Arrow_Step_Down)
-	end)
-	Connect(BottomArrow.MouseButton1Up,function():()
-		if ArrowDown_task then task.cancel(ArrowDown_task) end
-		if ArrowDown_Connection then Disconnect(ArrowDown_Connection) end
-	end)
-	Connect(BottomArrow.MouseLeave,function():()
-		if ArrowDown_task then task.cancel(ArrowDown_task) end
-		if ArrowDown_Connection then Disconnect(ArrowDown_Connection) end
-		BottomArrow.BackgroundColor3 = ScrollBarColor
-	end)
-	Connect(BottomArrow.MouseEnter,function():()
-		BottomArrow.BackgroundColor3 = ScrollBarColor_Hover
-	end)
-
-	local Scrolling = function(input:InputObject)
-		if input.UserInputType~=Enum.UserInputType.MouseWheel then return end
-		local dir = ((input.Position::any)::vector).z::number
-		local range = range
-		local max_px = range*(1-Scrollbar_Size)
-
-		local Follow_px = math.clamp(
-			Handle.AbsolutePosition.Y-List_Y_Up,
-			0,
-			max_px
-		)
-
-		Follow_px = math.clamp(
-			Follow_px - dir*30,
-			0,
-			max_px
-		)
-
-		local normalized = Follow_px/range
-
-		List.CanvasPosition = Vector2.new(0,PtrSize()*normalized)
-		Handle.Position = UDim2.fromScale(0,normalized)
-
-	end
-
-	Connect(List.InputBegan,Scrolling)
-	Connect(List.InputChanged,Scrolling)
-
-	local UpdateBarHandle = function():()
-		local List_AbsoluteSize_Y = List.AbsoluteSize.Y
-		local Content_Y = PtrSize()
-		if List_AbsoluteSize_Y>=Content_Y then
-			--No scrollbar
-			BottomArrow.Visible = false
-			TopArrow.Visible = false
-			Handle.Visible = false
-			List_Background.Visible = false
-			return
-		end
-		local size = List_AbsoluteSize_Y/Content_Y
-		Scrollbar_Size = size
-		Handle.Size = UDim2.fromScale(1,size)
-
-
-		local absY = Handle.AbsolutePosition.Y
-		local range = range
-
-		local maxY = List_Y_Up + range*(1-size)
-
-		local low = math.min(List_Y_Up,maxY)
-		local high = math.max(List_Y_Up,maxY)
-
-		local scaleY = (math.clamp(absY,low,high)-List_Y_Up)/range
-
-		Handle.Position = UDim2.fromScale(0,scaleY)
-
-
-		BottomArrow.Visible = true
-		TopArrow.Visible = true
-		Handle.Visible = true
-		List_Background.Visible = true
-	end
-	Connect(GetPropertyChangedSignal(List,"AbsoluteSize"),UpdateBarHandle)
-	Connect(List.ChildAdded,UpdateBarHandle)
-	Connect(List.ChildRemoved,UpdateBarHandle)
-	UpdateBarHandle()
-
-	local Background_Click_Connection:RBXScriptConnection
-	local Target_px = 0
-	local Follow_px = 0
-
-	local Background_Click_Step = function(delta:number):()
-		local range = range
-		local max_px = range*(1-Scrollbar_Size)
-		local __Follow_px = Follow_px
-		local Target_px = Target_px
-
-		local diff = Target_px-__Follow_px
-		local speed = 30 + math.abs(diff)*2 -- px per second
-		local step = speed*delta
-
-		local _Follow_px = __Follow_px + math.clamp(diff,-step,step)
-		Follow_px = _Follow_px
-
-		local normalized = _Follow_px/range
-		local CanvasSize = PtrSize()
-		List.CanvasPosition = Vector2.new(0,CanvasSize*normalized)
-		Handle.Position = UDim2.fromScale(0,normalized)
-
-		if diff==0 or math.abs(diff)<=step then
-			normalized = Target_px/range
-			Handle.Position = UDim2.fromScale(0,normalized)
-			List.CanvasPosition = Vector2.new(0,CanvasSize*normalized)
-			Disconnect(Background_Click_Connection)
-		end
-	end
-
-	local InputBeganFunc = function(input:InputObject):()
-		if input.UserInputType~=Enum.UserInputType.MouseButton1 or input.UserInputState~=Enum.UserInputState.Begin then return end
-
-		local range = range
-		local List_Y_Up = List_Y_Up
-		local Scrollbar_Size = Scrollbar_Size
-		local max_px = range*(1-Scrollbar_Size)
-		local y = (Widget:GetRelativeMousePosition()+Widget.AbsolutePosition).Y
-
-		Target_px = math.clamp(
-			(y-List_Y_Up)-((range*Scrollbar_Size)*0.5),
-			0,
-			max_px
-		)
-
-		Follow_px = math.clamp(
-			Handle.AbsolutePosition.Y-List_Y_Up,
-			0,
-			max_px
-		)
-
-		Background_Click_Connection = Connect(PreRender,Background_Click_Step)
-	end
-
-	Connect(List_Background.InputEnded,function(input:InputObject):()
-		if input.UserInputType~=Enum.UserInputType.MouseButton1 or input.UserInputState~=Enum.UserInputState.End then return end
-		Disconnect(Background_Click_Connection)
-	end)
-
-	Connect(List_Background.MouseLeave,function():()
-		if not Background_Click_Connection then return end
-		Disconnect(Background_Click_Connection)
-	end)
-	local Hande_IsHeld = false
-	local Handle_Hover = false
-
-	Connect(Handle.MouseEnter,function()
-		Handle_Hover=true
-		Handle.BackgroundColor3 = ScrollBarColor_Hover
-	end)
-	Connect(Handle.MouseLeave,function()
-		Handle_Hover=false
-		if Hande_IsHeld then return end
-		Handle.BackgroundColor3 = ScrollBarColor
-	end)
-	local Handle_MouseGrab = 0
-	local Handle_Moving_Connection:RBXScriptConnection?
-	local Handle_Release_Connection:RBXScriptConnection?
-	local StopHandleDrag = function():()
-		if Handle_Moving_Connection then Disconnect(Handle_Moving_Connection);Handle_Moving_Connection=nil end
-		if Handle_Release_Connection then Disconnect(Handle_Release_Connection);Handle_Release_Connection=nil end
-		Hande_IsHeld=false
-		Handle.BackgroundColor3 = if Handle_Hover then ScrollBarColor_Hover else ScrollBarColor
-	end
-	local handleFocusConnection = Connect(Widget.WindowFocusReleased,StopHandleDrag)
-	Once(Handle.Destroying,function():()
-		Disconnect(handleFocusConnection)
-		StopHandleDrag()
-	end)
-
-
-
-
-	local Handle_Mouse_Move = function():()
-		local y = (Widget:GetRelativeMousePosition()+Widget.AbsolutePosition).Y
-		local List_Y_Up = List_Y_Up
-		local pos = (y-List_Y_Up-Handle_MouseGrab)/math.max(1,List_Y_Down-List_Y_Up)
-		local clamped_Pos = math.clamp(pos,0,1-Scrollbar_Size)
-		List.CanvasPosition = Vector2.new(0,clamped_Pos*PtrSize())
-
-		Handle.Position = UDim2.fromScale(0,clamped_Pos)
-	end
-	local Hande_InputBegan_Func = function(input:InputObject):()
-		if input.UserInputType~=Enum.UserInputType.MouseButton1 or input.UserInputState~=Enum.UserInputState.Begin then return end
-		StopHandleDrag()
-		Handle_Release_Connection = Connect(input:GetPropertyChangedSignal("UserInputState"),function():()
-			if input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel then StopHandleDrag() end
+	local Capture=function(input:InputObject,step:(number)->()):()
+		releaseConnection=Connect(GetPropertyChangedSignal(input,"UserInputState"),function():()
+			if input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel then Stop() end
 		end)
-		Handle_MouseGrab = (Widget:GetRelativeMousePosition()+Widget.AbsolutePosition).Y-Handle.AbsolutePosition.Y
-		Handle_Moving_Connection = Connect(PreRender,Handle_Mouse_Move)
-		Hande_IsHeld=true
-		Handle.BackgroundColor3 = ScrollBarColor_Hover
+		frameConnection=Connect(PreRender,step)
 	end
-	Connect(Handle.InputEnded,function(input:InputObject):()
-		if input.UserInputType==Enum.UserInputType.MouseButton1 then StopHandleDrag() end
-	end)
-
-	Connect( Handle.InputBegan,Hande_InputBegan_Func)
-	Connect(List_Background.InputBegan,InputBeganFunc)
+	local Begin=function(input:InputObject,center:boolean):()
+		if input.UserInputType~=Enum.UserInputType.MouseButton1 or maximum==0 or travel==0 then return end
+		local y=Widget:GetRelativeMousePosition().Y+Widget.AbsolutePosition.Y-track.AbsolutePosition.Y
+		local thumbY=handle.Position.Y.Offset
+		if center and y>=thumbY and y<=thumbY+handle.Size.Y.Offset then return end
+		Stop()
+		local grab=if center then handle.Size.Y.Offset*0.5 else y-thumbY
+		dragging=true;handle.BackgroundColor3=hover
+		local Move=function():()
+			if travel>0 then Set((Widget:GetRelativeMousePosition().Y+Widget.AbsolutePosition.Y-track.AbsolutePosition.Y-grab)*maximum/travel) end
+		end
+		Move()
+		Capture(input,Move)
+	end
+	Connect(handle.InputBegan,function(input:InputObject):() Begin(input,false) end)
+	Connect(track.InputBegan,function(input:InputObject):() Begin(input,true) end)
+	Connect(handle.MouseEnter,function():() over=true;handle.BackgroundColor3=hover end)
+	Connect(handle.MouseLeave,function():() over=false;if not dragging then handle.BackgroundColor3=normal end end)
+	local function BindArrow(arrow:ImageButton,amount:number):()
+		Connect(arrow.MouseEnter,function():() arrow.BackgroundColor3=hover end)
+		Connect(arrow.MouseLeave,function():()
+			arrow.BackgroundColor3=normal
+			if heldArrow==arrow then Stop() end
+		end)
+		Connect(arrow.InputBegan,function(input:InputObject):()
+			if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+			Stop()
+			heldArrow=arrow
+			Set(List.CanvasPosition.Y+amount)
+			local elapsed=-0.25
+			Capture(input,function(delta:number):()
+				elapsed+=delta
+				if elapsed>=0.07 then
+					elapsed%=0.07
+					Set(List.CanvasPosition.Y+amount)
+				end
+			end)
+		end)
+	end
+	BindArrow(top,-30)
+	BindArrow(bottom,30)
+	Connect(GetPropertyChangedSignal(List,"AbsoluteSize"),Geometry)
+	Connect(GetPropertyChangedSignal(List,"CanvasSize"),Geometry)
+	Connect(GetPropertyChangedSignal(List,"CanvasPosition"),Sync)
+	Connect(Widget.WindowFocusReleased,Stop)
+	Connect(StudioSettings.ThemeChanged,function():() Theme(StudioSettings.Theme) end)
+	Once(scrollbar.Destroying,Stop)
+	scrollbar.Parent=Parent
+	Theme(StudioTheme);Geometry()
 end
 
 
@@ -1936,22 +1727,22 @@ temp = Instance.new("UIListLayout") do
 	temp.Parent = List
 end
 
-local Window_Bar_Size = UDim2.new(0.35,0,0,25)
-local WIndow_Bar_Color = Color3.new(0.573,0.906,1)
-local X_Button_Pos = UDim2.new(1,-2,0,2)
-local X_Button_Size = UDim2.fromOffset(21,21)
-local Window_Font = Font.new("rbxasset://fonts/families/JosefinSans.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal)
-local Window_Size = UDim2.new(1,0,0,150)
-local Window_Pos = UDim2.fromScale(0,1)
+
+
+
+
+
+
+
 local UDim_new_0_2 = UDim.new(0,2)
 local UDim_new_0_1 = UDim.new(0,1)
 local UDim_new_0_3 = UDim.new(0,3)
 local Window_Gradient = ColorSequence.new({ColorSequenceKeypoint.new(0,Color3_White);ColorSequenceKeypoint.new(0.424,Color3.new(0.867,0.867,0.867));ColorSequenceKeypoint.new(1,Color3_White);})
 local Window_Bar_Gradient = ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.new(0.616,0.616,0.616));ColorSequenceKeypoint.new(0.561,Color3.new(0.475,0.475,0.475));ColorSequenceKeypoint.new(1,Color3_White);})
-local UDim2_fromOffset_10_0 = UDim2.fromOffset(10,0)
-local Window_Title_Size = UDim2.new(1,-37,1,0)
 
-local ZIndex_Focus = 9
+
+
+local ZIndex_Focus = 1000
 
 --Create a floating window inside a widget that can be dragged, returns frame and destructor
 local CreateWindow = function(Title_Text:string):(Frame,ImageButton)
@@ -1961,11 +1752,11 @@ local CreateWindow = function(Title_Text:string):(Frame,ImageButton)
 	bar.Active=true
 	bar.ClipsDescendants=false
 	bar.AutoButtonColor=false
-	bar.BackgroundColor3=WIndow_Bar_Color
+	bar.BackgroundColor3=Color3.new(0.573,0.906,1)
 	bar.BackgroundTransparency=0
 	bar.BorderSizePixel=0
 	bar.Size=UDim2.fromOffset(420,25)
-	bar.Position=UDim2.fromOffset(math.max(0,(Widget.AbsoluteSize.X-420)*0.5),math.min(50,math.max(0,Widget.AbsoluteSize.Y-25)))
+	bar.Position=UDim2.fromOffset(math.max(0,(Widget.AbsoluteSize.X-420)*0.5),math.max(0,(Widget.AbsoluteSize.Y-175)*0.5))
 	bar.ZIndex=ZIndex_Focus
 	local scroll=Instance.new("ScrollingFrame")
 	scroll.Active=true
@@ -1975,7 +1766,7 @@ local CreateWindow = function(Title_Text:string):(Frame,ImageButton)
 	scroll.Position=UDim2.fromOffset(0,25)
 	scroll.Size=UDim2.fromOffset(420,150)
 	scroll.CanvasSize=UDim2.fromOffset(420,150)
-	scroll.ScrollingDirection=Enum.ScrollingDirection.XY
+	scroll.ScrollingDirection=Enum.ScrollingDirection.Y
 	scroll.ScrollBarThickness=6
 	scroll.ScrollBarImageColor3=Color3_Black
 	scroll.Parent=bar
@@ -2051,10 +1842,10 @@ local CreateWindow = function(Title_Text:string):(Frame,ImageButton)
 	end
 	local title=Instance.new("TextLabel")
 	title.BackgroundTransparency=1
-	title.FontFace=Window_Font
+	title.FontFace=Font.new("rbxasset://fonts/families/JosefinSans.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal)
 	title.Text=Title_Text
 	title.TextColor3=BrightText
-	title.TextSize=25
+	title.TextSize=17
 	title.ClipsDescendants=true
 	title.TextXAlignment=Enum.TextXAlignment.Left
 	title.TextTruncate=Enum.TextTruncate.SplitWord
@@ -2081,11 +1872,11 @@ local CreateWindow = function(Title_Text:string):(Frame,ImageButton)
 		local size=Widget.AbsoluteSize
 		local width=math.min(420,size.X)
 		maxX=math.max(0,size.X-width)
-		maxY=math.max(0,size.Y-25)
+		maxY=math.max(0,size.Y-window.Size.Y.Offset-25)
 		x=math.clamp(x,0,maxX)
 		y=math.clamp(y,0,maxY)
 		local height=window.Size.Y.Offset
-		local canvasSize=UDim2.fromOffset(420,height)
+		local canvasSize=UDim2.fromOffset(width,height)
 		content.Size=canvasSize
 		scroll.CanvasSize=canvasSize
 		bar.Size=UDim2.fromOffset(width,25)
@@ -2142,27 +1933,39 @@ local CodeSave_liveEdits = {}::{[string]:LuaSourceContainer}
 local CodeSave_ForSearch = {}::{[string]:ImageButton}--Lower case
 local CodeSave_compiled = {}::{[string]:{[number]:any}}
 
-local UDim2_new_1_i12_0_30 = UDim2.new(1,-14,0,30)
-local UDim2_new_1_i10_1_0 = UDim2.new(1,-10,1,0)
+
+
 local Stack_CodeSave = 0
 local Ok_Pos = UDim2.fromScale(0.5,0.966)
-local Ok_Size = UDim2.fromScale(0.3,0.344)
-local AreYouSure_Size = UDim2.fromScale(0.7,0.344)
-local AreYouSure_Pos = UDim2.fromScale(0.5,0.034)
-local Warning_Pos = UDim2.fromScale(0.081,0.199)
-local Warning_Size = UDim2.fromScale(0.128,0.344)
+local Ok_Size = UDim2.new(0.31,0,0,36)
+local AreYouSure_Size = UDim2.new(1,-68,0,52)
+local AreYouSure_Pos = UDim2.new(0.5,22,0,6)
+local Warning_Pos = UDim2.fromOffset(26,32)
+local Warning_Size = UDim2.fromOffset(34,34)
 
 
 local CreateWarningWindow = function(Window:Frame,Text:string,Icon:string):TextButton
 	local Warning_Text = Instance.new("TextLabel") do
 		Warning_Text.AnchorPoint = Vector2_Half_Zero
 		Warning_Text.BackgroundTransparency = 1
-		Warning_Text.FontFace = Font_
 		Warning_Text.Position = AreYouSure_Pos
-		Warning_Text.Size = AreYouSure_Size
 		Warning_Text.Text = Text
 		Warning_Text.TextColor3 = Color3_Black
-		Warning_Text.TextScaled = true
+		Warning_Text.Font=Enum.Font.SourceSans
+		Warning_Text.TextSize=18
+		Warning_Text.TextWrapped=true
+		local measure=game:GetService("TextService")
+		local function MeasureWarning()
+			local width=math.min(420,Widget.AbsoluteSize.X)
+			if width<=0 then return end
+			local bounds=measure:GetTextSize(Text,18,Enum.Font.SourceSans,Vector2.new(math.max(1,width-76),100000))
+			local height=math.max(52,bounds.Y+8)
+			Warning_Text.Size=UDim2.new(1,-68,0,height)
+			Window.Size=UDim2.new(1,0,0,height+76)
+		end
+		local sizing=Connect(GetPropertyChangedSignal(Widget,"AbsoluteSize"),MeasureWarning)
+		Once(Window.Destroying,function():() Disconnect(sizing) end)
+		MeasureWarning()
 		Warning_Text.ZIndex = 10
 		Warning_Text.Parent = Window
 	end
@@ -2179,7 +1982,7 @@ local CreateWarningWindow = function(Window:Frame,Text:string,Icon:string):TextB
 		UISizeConstraint.MaxSize = CacheArray[2]
 		UISizeConstraint.Parent = Warning
 	end
-	local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint",Warning)
+	Instance.new("UIAspectRatioConstraint",Warning)
 	--}
 	Warning.Parent = Window
 
@@ -2192,7 +1995,7 @@ local CreateWarningWindow = function(Window:Frame,Text:string,Icon:string):TextB
 		Ok.Size = Ok_Size
 		Ok.Text = "Ok"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 	end
 	--[Children] {
@@ -2236,14 +2039,15 @@ end
 local Actions_SavedCode = Instance.new("TextLabel") do
 	Actions_SavedCode.BackgroundTransparency = 1
 	Actions_SavedCode.FontFace = Font_
-	Actions_SavedCode.Position = CacheArray[23]
-	Actions_SavedCode.Size = UDim2.new(1,-114,0,30)
+	Actions_SavedCode.Position = UDim2.fromOffset(7,34)
+	Actions_SavedCode.Size = UDim2.new(1,-43,0,30)
+	Actions_SavedCode.TextTruncate = Enum.TextTruncate.AtEnd
 	Actions_SavedCode.TextColor3 = BrightText
-	Actions_SavedCode.TextSize = 30
+	Actions_SavedCode.TextSize = 16
 	Actions_SavedCode.ClipsDescendants = true
 	Actions_SavedCode.TextXAlignment = Enum.TextXAlignment.Left
-	Actions_SavedCode.TextTruncate = Enum.TextTruncate.SplitWord
-	Actions_SavedCode.Text = ""
+
+	Actions_SavedCode.Text = "No code selected"
 	Actions_SavedCode.ZIndex = 4
 	Actions_SavedCode.Parent = temp6
 end
@@ -2269,9 +2073,37 @@ local __RegisterCodeSave_Deffered_Compile = function(Key:string,Source:string):(
 end
 
 
+local function SelectCodeEntry(Name:string,OptionCode:ImageButton)
+	local _Selected_Color_Window = Selected_Color_Window
+	if _Selected_Color_Window then
+		_Selected_Color_Window.BackgroundColor3 = TabColor
+	end
+	OptionCode.BackgroundColor3 = SelectionColor
+	Selected_Color_Window=OptionCode
+	Selected_Color_Key=Name
+	Actions_SavedCode.Text = Name
+	SwitchPage(1)
+end
+
+--Rows receive explicit ranks both at registration and after fuzzy searches.
+--Removing a row closes its rank, even when the removed item is not selected.
+local function PreviousEntry<T>(items:{[string]:ImageButton},entries:{[string]:T},removed:ImageButton):(string?,ImageButton?)
+	local rank=removed.LayoutOrder
+	local nearest:ImageButton?=nil
+	local previous=if rank>1 then rank-1 else 2
+	for _,button in items do
+		local current=button.LayoutOrder
+		if current==previous then nearest=button end
+		if current>rank then button.LayoutOrder=current-1 end
+	end
+	if nearest then
+		for name in entries do
+			if items[string.lower(name)]==nearest then return name,nearest end
+		end
+	end
+	return nil,nil
+end
 local RegisterCodeSave = function(Name:string,Code:string,Compiled:{any}?):()
-	local Connect = Connect
-	local Once = Once
 	Registered_CodeSaves[Name]=Code
 	local sizeStack = Stack_CodeSave+1
 	Stack_CodeSave=sizeStack
@@ -2280,19 +2112,13 @@ local RegisterCodeSave = function(Name:string,Code:string,Compiled:{any}?):()
 	local OptionCode = Instance.new("ImageButton") do
 		OptionCode.BackgroundColor3 = TabColor
 		OptionCode.BorderSizePixel = 0
-		OptionCode.Size = UDim2_new_1_i12_0_30
+		OptionCode.Size = UDim2.new(1,-14,0,30)
+		OptionCode.AutoButtonColor = false
 		OptionCode.ZIndex = 3
 	end
+	OptionCode.LayoutOrder=sizeStack
 	Connect(OptionCode.MouseButton1Click,function():()
-		local _Selected_Color_Window = Selected_Color_Window
-		if _Selected_Color_Window then
-			_Selected_Color_Window.BackgroundColor3 = TabColor
-		end
-		OptionCode.BackgroundColor3 = SelectionColor
-		Selected_Color_Window=OptionCode
-		local Name = Name
-		Selected_Color_Key=Name
-		Actions_SavedCode.Text = Name
+		SelectCodeEntry(Name,OptionCode)
 	end)
 	table.insert(Array_Tab,OptionCode)
 	local Name_lower = string.lower(Name)
@@ -2310,12 +2136,13 @@ local RegisterCodeSave = function(Name:string,Code:string,Compiled:{any}?):()
 	local Title = Instance.new("TextLabel") do
 		Title.BackgroundTransparency = 1
 		Title.FontFace = Font_
-		Title.Position = UDim2_fromOffset_10_0
-		Title.Size = UDim2_new_1_i10_1_0
+		Title.Position = UDim2.fromOffset(10,0)
+		Title.Size = UDim2.new(1,-10,1,0)
 		Title.TextColor3 = BrightText
 		Title.ClipsDescendants = true
-		Title.TextSize = 30
-		Title.TextTruncate = Enum.TextTruncate.SplitWord
+		Title.TextSize = 17
+		Title.TextTruncate = Enum.TextTruncate.AtEnd
+		ImageButton_Hover(OptionCode,Name)
 		Title.Text = Name
 		Title.TextXAlignment = Enum.TextXAlignment.Left
 		Title.ZIndex = 4
@@ -2351,13 +2178,15 @@ temp2 = Instance.new("ImageButton") do
 	temp2.AnchorPoint = Vector2.xAxis
 	temp2.BackgroundTransparency = 1
 	temp2.Image = "rbxassetid://90311334043956"
-	temp2.Position = CacheArray[47]
-	temp2.Size = temp5
+	temp2.Position = UDim2.new(1,-4,0,36)
+	temp2.Size = UDim2.fromOffset(26,26)
+	temp2.ZIndex = 5
 	temp2.ZIndex = 4
 	ImageButton_Hover(temp2,"Delete selected code save")
 	temp2.Parent = temp6
 end
 Connect(temp2.MouseButton1Click,function():()
+	ClearButtonHover()
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
 		local Window,Bar = CreateWindow("Deletion Request")
@@ -2386,6 +2215,7 @@ Connect(temp2.MouseButton1Click,function():()
 		local sizeStack = Stack_CodeSave-1
 		Stack_CodeSave=sizeStack
 		List.CanvasSize = UDim2.fromOffset(0,sizeStack*30)
+		local prior,option=PreviousEntry(CodeSave_ForSearch,Registered_CodeSaves,_Selected_Color_Window::ImageButton)
 		Destroy(_Selected_Color_Window::ImageButton)
 		local _Selected_Color_Key = _Selected_Color_Key::string
 		Registered_CodeSaves[_Selected_Color_Key]=nil
@@ -2394,7 +2224,8 @@ Connect(temp2.MouseButton1Click,function():()
 		if Selected_Color_Key==_Selected_Color_Key then
 			Selected_Color_Window=nil
 			Selected_Color_Key=nil
-			Actions_SavedCode.Text = ""
+			Actions_SavedCode.Text = "No code selected"
+			if prior and option then SelectCodeEntry(prior,option) end
 		end
 		local script = CodeSave_liveEdits[_Selected_Color_Key::string]::LuaSourceContainer?
 		if script then
@@ -2410,13 +2241,15 @@ temp2 = Instance.new("ImageButton") do
 	temp2.AnchorPoint = Vector2.xAxis
 	temp2.BackgroundTransparency = 1
 	temp2.Image = "rbxassetid://114795859731835"
-	temp2.Position = UDim2.new(1,-74,0,60)
-	temp2.Size = temp5
+	temp2.Position = UDim2.new(1,-36,0,4)
+	temp2.Size = UDim2.fromOffset(26,26)
+	temp2.ZIndex = 5
 	temp2.ZIndex = 4
 	ImageButton_Hover(temp2,"Save changes to the selected code save")
 	temp2.Parent = temp6
 end
 Connect(temp2.MouseButton1Click,function():()
+	ClearButtonHover()
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
 		local Window,Bar = CreateWindow("Script Save")
@@ -2479,13 +2312,15 @@ temp2 = Instance.new("ImageButton") do
 	temp2.AnchorPoint = Vector2.xAxis
 	temp2.BackgroundTransparency = 1
 	temp2.Image = "rbxassetid://133096250636992"
-	temp2.Position = UDim2.new(1,-44,0,60)
-	temp2.Size = temp5
+	temp2.Position = UDim2.new(1,-4,0,4)
+	temp2.Size = UDim2.fromOffset(26,26)
+	temp2.ZIndex = 5
 	temp2.ZIndex = 4
 	ImageButton_Hover(temp2,"Open the selected code save")
 	temp2.Parent = temp6
 end
 Connect(temp2.MouseButton1Click,function():()
+	ClearButtonHover()
 	local _Selected_Color_Key = Selected_Color_Key
 	if not _Selected_Color_Key then
 		local Window,Bar = CreateWindow("Script Open")
@@ -2544,9 +2379,7 @@ while temp2 < temp do
 	RegisterCodeSave(Name,Code)
 end
 
-GenerateQT_Style_Scrollbar(List,1,CacheArray[48],CacheArray[49],CacheArray[50],temp6,function():number
-	return Stack_CodeSave*30
-end,CacheArray[7]::UDim2)
+AttachScrollbar(List,temp6)
 
 
 
@@ -2554,23 +2387,35 @@ temp = Instance.new("UIStroke",temp6)
 temp.Color = StrokeColor
 table.insert(Array_Stroke,temp)
 local Search_Code = Instance.new("TextBox") do
-	Search_Code.BackgroundTransparency = 1
+	Search_Code.BackgroundTransparency = 0
 	Search_Code.FontFace = Font_
-	Search_Code.PlaceholderText = "Search 🔍"
+	Search_Code.PlaceholderText = "Search code"
 	Search_Code.Position = CacheArray[24]
 	Search_Code.Size = CacheArray[51]
 	Search_Code.Text = ""
 	Search_Code.TextColor3 = BrightText
-	Search_Code.TextSize = 25
+	Search_Code.TextXAlignment = Enum.TextXAlignment.Left
+	Search_Code.TextSize = 16
+	local inset=Instance.new("UIPadding")
+	inset.PaddingLeft=UDim.new(0,6)
+	inset.PaddingRight=UDim.new(0,6)
+	inset.Parent=Search_Code
 	Search_Code.ClipsDescendants = true
 	table.insert(Array_BrightText,Search_Code)
 
 	Search_Code.ZIndex = 3
+	Search_Code.BackgroundColor3=InputFieldBackground
+	Search_Code.BorderColor3=InputFieldBorder
+	Search_Code.ClearTextOnFocus=false
+	table.insert(Array_InputField,Search_Code)
+	table.insert(Array_FieldBorder,Search_Code)
 	Search_Code.Parent = temp6
 end
 --}
 Connect(GetPropertyChangedSignal(Search_Code,"Text"),function():()
+	List.CanvasPosition = Vector2.zero
 	local text = string.lower(Search_Code.Text)
+	List.CanvasPosition=Vector2.zero
 	for i,v in FindBestGuess(text,CodeSave_ForSearch,Stack_CodeSave) do
 		v.LayoutOrder = i
 	end
@@ -2586,13 +2431,13 @@ temp = Instance.new("TextButton") do
 	table.insert(Array_Tab,temp)
 	temp.BorderSizePixel = 0
 	temp.FontFace = Font_
-	temp.Position = CacheArray[52]
-	temp.Size = CacheArray[5]
+	temp.Position = UDim2.new(1,-68,0,31)
+	temp.Size = UDim2.fromOffset(29,28)
 	temp.Text = "+"
 	temp.TextColor3 = BrightText
 	table.insert(Array_BrightText,temp)
-	temp.TextSize = 50
-	temp.ZIndex = 2
+	temp.TextSize = 24
+	temp.ZIndex = 5
 	temp.Parent = temp6
 end
 temp2 = Instance.new("UICorner") do
@@ -2607,7 +2452,6 @@ temp2 = Instance.new("UIStroke") do
 end
 
 Connect(temp.MouseButton1Click,function():()
-	local Connect = Connect
 	local Window,Bar = CreateWindow("Create Code Save")
 	Bar.ZIndex = ZIndex_Focus+1
 
@@ -2620,7 +2464,7 @@ Connect(temp.MouseButton1Click,function():()
 		Ok.Size = Ok_Size
 		Ok.Text = "Ok"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 	end
 	--[Children] {
@@ -2663,12 +2507,12 @@ Connect(temp.MouseButton1Click,function():()
 		InputField.BackgroundColor3 = Color3_White
 		InputField.BorderSizePixel = 0
 		InputField.FontFace = Font_
-		InputField.PlaceholderText = "Type Name here"
-		InputField.Position = AreYouSure_Pos
-		InputField.Size = CacheArray[27]
+		InputField.PlaceholderText = "Name"
+		InputField.Position = UDim2.new(0.5,0,0,18)
+		InputField.Size = UDim2.new(1,-30,0,36)
 		InputField.Text = ""
 		InputField.TextColor3 = Color3_Black
-		InputField.TextSize = 40
+		InputField.TextSize = 18
 		InputField.ClipsDescendants = true
 		InputField.ClearTextOnFocus = false
 		InputField.ZIndex = 10
@@ -2736,6 +2580,7 @@ end)
 --SavedBinaryLayout
 local temp7 = Instance.new("Frame") do
 	temp7.BackgroundTransparency = 1
+	temp7.ClipsDescendants = true
 	temp7.Position = CacheArray[28]
 	temp7.Size = CacheArray[17]
 	temp7.Parent = Templates
@@ -2752,14 +2597,15 @@ table.insert(Array_Tab,temp)
 local Actions_BanaryLayout = Instance.new("TextLabel") do
 	Actions_BanaryLayout.BackgroundTransparency = 1
 	Actions_BanaryLayout.FontFace = Font_
-	Actions_BanaryLayout.Position = CacheArray[23]
-	Actions_BanaryLayout.Size = UDim2.new(1,-54,0,30)
+	Actions_BanaryLayout.Position = UDim2.fromOffset(7,34)
+	Actions_BanaryLayout.Size = UDim2.new(1,-43,0,30)
+	Actions_BanaryLayout.TextTruncate = Enum.TextTruncate.AtEnd
 	Actions_BanaryLayout.TextColor3 = BrightText
-	Actions_BanaryLayout.TextSize = 30
+	Actions_BanaryLayout.TextSize = 16
 	Actions_BanaryLayout.ClipsDescendants = true
 	Actions_BanaryLayout.TextXAlignment = Enum.TextXAlignment.Left
-	Actions_BanaryLayout.TextTruncate = Enum.TextTruncate.SplitWord
-	Actions_BanaryLayout.Text = ""
+
+	Actions_BanaryLayout.Text = "No layout selected"
 	Actions_BanaryLayout.ZIndex = 4
 	Actions_BanaryLayout.Parent = temp7
 end
@@ -2774,6 +2620,9 @@ local List_1 = Instance.new("ScrollingFrame") do
 	List_1.ScrollingEnabled = false
 	List_1.Size = CacheArray[45]
 	List_1.ZIndex = 2
+	List_1.Active = true
+	List_1.ClipsDescendants = true
+	List_1.CanvasSize = UDim2.fromOffset(0,0)
 	List_1.Parent = temp7
 end
 --[Children] {
@@ -2792,31 +2641,10 @@ temp.Color = StrokeColor
 table.insert(Array_Stroke,temp)
 temp.Parent = temp7
 --BinaryLayout
-temp = Instance.new("TextLabel") do
-	temp.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp)
-	temp.BackgroundTransparency = 1
-	temp.FontFace = Font_
-	temp.Position = CacheArray[18]
-	temp.Size = CacheArray[44]
-	temp.Text = "Binary Layout"
-	temp.TextColor3 = BrightText
-	temp.TextSize = 40
-	temp.ClipsDescendants = true
-	table.insert(Array_BrightText,temp)
-
-	temp.TextXAlignment = Enum.TextXAlignment.Left
-	temp.ZIndex = 2
-	temp.Parent = temp7
-end
-
-
-
-
-
 
 local LayoutEditor = Instance.new("Frame") do
 	LayoutEditor.BackgroundTransparency = 1
+	LayoutEditor.ClipsDescendants = true
 	LayoutEditor.ZIndex = -6
 	LayoutEditor.Parent = Main
 end
@@ -2826,11 +2654,14 @@ local List_2 = Instance.new("ScrollingFrame") do
 	List_2.Active = true
 	List_2.BackgroundTransparency = 1
 	List_2.CanvasSize = CacheArray[6]
-	List_2.Position = CacheArray[19]
-	List_2.Size = CacheArray[29]
+	List_2.Position = UDim2.fromOffset(0,58)
+	List_2.Size = UDim2.new(1,0,1,-58)
 	List_2.ScrollBarImageTransparency = 1
 	List_2.ScrollingEnabled = false
 	List_2.ZIndex = -4
+	List_2.Active = true
+	List_2.ClipsDescendants = true
+	List_2.CanvasSize = UDim2.fromOffset(0,0)
 	List_2.Parent = LayoutEditor
 end
 --[Children] {
@@ -2846,173 +2677,40 @@ end
 
 
 
-temp = Instance.new("TextLabel") do
-	temp.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp)
-	temp.BackgroundTransparency = 1
-	temp.FontFace = Font_
-	temp.Position = CacheArray[18]
-	temp.Size = UDim2.new(1,-100,0,50)
-	temp.Text = "Layout Editor"
-	temp.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp)
-	temp.TextSize = 40
-	temp.ClipsDescendants = true
-	temp.TextXAlignment = Enum.TextXAlignment.Left
-	temp.ZIndex = -5
-	temp.Parent = LayoutEditor
-end
+local FieldHeight=44
 
-
-
---Separator
-temp2 = Instance.new("Frame") do
-	temp2.BackgroundColor3 = TabColor
-	temp2.BorderColor3 = StrokeColor
-	table.insert(Array_Tab,temp2)
-	table.insert(Array_ScrollingFrame,temp2)
-	temp2.Position = CacheArray[21]
-	temp2.Size = CacheArray[52]
-	temp2.ZIndex = -5
-	temp2.Parent = LayoutEditor
+local ResizeEditor:()->()
+local FieldTitle=Instance.new("TextLabel") do
+	FieldTitle.BackgroundTransparency=1
+	FieldTitle.FontFace=Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.SemiBold)
+	FieldTitle.TextColor3=BrightText
+	FieldTitle.TextSize=16
+	FieldTitle.TextXAlignment=Enum.TextXAlignment.Left
+	FieldTitle.TextTruncate=Enum.TextTruncate.AtEnd
+	FieldTitle.Position=UDim2.fromOffset(8,0)
+	FieldTitle.Size=UDim2.new(1,-80,0,34)
+	FieldTitle.ZIndex=2
+	FieldTitle.Parent=LayoutEditor
+	table.insert(Array_BrightText,FieldTitle)
 end
---[Children] {
---FormatLabel
-temp = Instance.new("Frame") do
-	temp.BackgroundTransparency = 1
-	temp.Size = UDim2.new(1,-14,1,0)
-	temp.ZIndex = -4
-	temp.Parent = temp2
+local function SetFieldColumns(bytes:GuiObject,key:GuiObject,kind:GuiObject,fallback:GuiObject)
+	bytes.Size=UDim2.new(0,74,1,0)
+	if FieldHeight==72 then
+		key.Position=UDim2.fromOffset(74,0)
+		key.Size=UDim2.new(1,-74,0,36)
+		kind.Position=UDim2.fromOffset(74,36)
+		kind.Size=UDim2.new(0.56,-41,0,36)
+		fallback.Position=UDim2.new(0.56,33,0,36)
+		fallback.Size=UDim2.new(0.44,-33,0,36)
+	else
+		key.Position=UDim2.fromOffset(74,0)
+		key.Size=UDim2.new(0.34,-27,1,0)
+		kind.Position=UDim2.new(0.34,47,0,0)
+		kind.Size=UDim2.new(0.36,-17,1,0)
+		fallback.Position=UDim2.new(0.7,30,0,0)
+		fallback.Size=UDim2.new(0.3,-30,1,0)
+	end
 end
---[Children] {
-temp2 = Instance.new("UIListLayout") do
-	temp2.FillDirection = Enum.FillDirection.Horizontal
-	temp2.SortOrder = Enum.SortOrder.LayoutOrder
-	temp2.Parent = temp
-end
-local temp4 = UDim2.new(0,5,0.8,0)
-local KeyCount = Instance.new("TextLabel") do
-	KeyCount.TextColor3 = BrightText
-	table.insert(Array_BrightText,KeyCount)
-	KeyCount.BackgroundTransparency = 1
-	KeyCount.Size = CacheArray[30]
-	KeyCount.Text = "0"
-	KeyCount.TextScaled = true
-	KeyCount.ZIndex = -3
-	KeyCount.Parent = temp
-end
-temp3 = Instance.new("Frame") do
-	temp3.BackgroundTransparency = 1
-	temp3.Size = UDim2.new(0,8,1,0)
-	temp3.Parent = temp
-end
---[Children] {
-temp2 = Instance.new("Frame") do
-	temp2.BackgroundColor3 = BrightText
-	temp2.BorderSizePixel = 0
-	table.insert(Array_ColorFrame,temp2)
-	temp2.AnchorPoint = Vector2_Half
-	temp2.Position = CacheArray[9]
-	temp2.Size = temp4
-	temp2.ZIndex = -2
-	temp2.Parent = temp3
-end
---}
-temp2 = Instance.new("TextLabel") do
-	temp2.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp2)
-	temp2.BackgroundTransparency = 1
-	temp2.FontFace = Font_
-	temp2.Size = UDim2.new(0.2,-16,1,0)
-	temp2.Text = "Key"
-	temp2.TextScaled = true
-	temp2.ZIndex = -3
-	temp2.Parent = temp
-end
-
-temp3 = Instance.new("Frame") do
-	temp3.BackgroundTransparency = 1
-	temp3.Size = CacheArray[53]
-	temp3.Parent = temp
-end
---[Children] {
-temp2 = Instance.new("Frame") do
-	temp2.BackgroundColor3 = BrightText
-	temp2.BorderSizePixel = 0
-	table.insert(Array_ColorFrame,temp2)
-	temp2.AnchorPoint = Vector2_Half
-	temp2.Position = CacheArray[9]
-	temp2.Size = temp4
-	temp2.ZIndex = -2
-	temp2.Parent = temp3
-end
---}
-temp3 = Instance.new("TextLabel") do
-	temp3.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp3)
-	temp3.BackgroundTransparency = 1
-	temp3.FontFace = Font_
-	temp3.Size = UDim2.new(0.4,-16,1,0)
-	temp3.Text = "Data Type"
-	temp3.TextScaled = true
-	temp3.ZIndex = -3
-	temp3.Parent = temp
-end
-temp3 = Instance.new("Frame") do
-	temp3.BackgroundTransparency = 1
-	temp3.Size = CacheArray[53]
-	temp3.Parent = temp
-end
---[Children] {
-temp2 = Instance.new("Frame") do
-	temp2.BackgroundColor3 = BrightText
-	temp2.BorderSizePixel = 0
-	table.insert(Array_ColorFrame,temp2)
-	temp2.AnchorPoint = Vector2_Half
-	temp2.Position = CacheArray[9]
-	temp2.Size = temp4
-	temp2.ZIndex = -2
-	temp2.Parent = temp3
-end
---}
-temp3 = Instance.new("TextLabel") do
-	temp3.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp3)
-	temp3.BackgroundTransparency = 1
-	temp3.FontFace = Font_
-	temp3.Size = UDim2.new(0.3,-16,1,0)
-	temp3.Text = "Default Value"
-	temp3.TextScaled = true
-	temp3.ZIndex = -3
-	temp3.Parent = temp
-end
-temp3 = Instance.new("Frame") do
-	temp3.BackgroundTransparency = 1
-	temp3.Size = CacheArray[53]
-	temp3.Parent = temp
-end
---[Children] {
-temp2 = Instance.new("Frame") do
-	temp2.BackgroundColor3 = BrightText
-	temp2.BorderSizePixel = 0
-	table.insert(Array_ColorFrame,temp2)
-	temp2.AnchorPoint = Vector2_Half
-	temp2.Position = CacheArray[9]
-	temp2.Size = temp4
-	temp2.ZIndex = -2
-	temp2.Parent = temp3
-end
---}
-
---}
---}
-
-
-
-
-
-
-
 
 type Layout = {[number]:buffer}
 
@@ -3020,9 +2718,17 @@ local Registered_BinaryLayout = {}::{[string]:Layout}
 local Stack_BinaryLayout = 0
 local Selected_Color_Key_BinaryLayout:string?
 local BinaryLayout_ForSearch = {}::{[string]:ImageButton}--Lower case
-local LiveBinaryFields = {}::{[number]:ImageButton}
+--#header<FieldEntry_struct>
+--[====[[1] number Order
+[2] ImageButton Button
+[3] Frame Bytes
+[4] Frame Key
+[5] Frame Kind
+[6] Frame Default]====]
+type FieldInfo={number|ImageButton|Frame}
+local LiveBinaryFields={}::{FieldInfo}
+--Ordered labels are the existing byte consumption callback's public argument.
 local ByteConsumptionFields = {}::{[number]:TextLabel}
-local IndexChangedSignal = {}::{[number]:(number)->()}
 
 local SelectedBinaryField_Index:number?=nil
 
@@ -3039,15 +2745,15 @@ local IntegratedCallback_OrderChange = function(Layout:Layout,ByteConsumptionFie
 		end
 		if DataType=="U8 BitPack" then
 			local rep = rep % 8
-			local str = if rep==0 then "👑1" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘1" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		elseif DataType=="U16 BitPack" then
 			local rep = rep % 16
-			local str = if rep==0 then "👑2" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘2" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		elseif DataType=="U32 BitPack" then
 			local rep = rep % 32
-			local str = if rep==0 then "👑4" else "🧺"..tostring(rep)
+			local str = if rep==0 then "рџ‘‘4" else "рџ§є"..tostring(rep)
 			ByteConsumptionFields[i].Text = str
 		end
 
@@ -3057,456 +2763,533 @@ end
 local Callback_OrderChange:typeof(IntegratedCallback_OrderChange)=IntegratedCallback_OrderChange
 
 local Stack_LayoutFields = 0
+local function UpdateFieldTitle()
+	local name=Selected_Color_Key_BinaryLayout
+	FieldTitle.Text=if not name then "Select a layout" else name.."  /  "..Stack_LayoutFields
+end
+Connect(GetPropertyChangedSignal(Actions_BanaryLayout,"Text"),UpdateFieldTitle)
+UpdateFieldTitle()
 
-local CreateLayoutField = function(Index:number,Key:string,DataType:string,DefaultValue:string,Layout:Layout):()
-	local Font_ = Font_
-	local CacheArray = CacheArray
-
-	local cache_UDim2_fromScale_0_25__0_5 = CacheArray[1]
-
-	local RecompileStruct = function():()
-		local Key = Key
-		local DataType = DataType
-		local DefaultValue = DefaultValue
-
-		local Key_len = #Key
-		local DataType_len = #DataType
-		local Offset = Key_len + 2
-		local Offset_2 = Offset + DataType_len
-
-		local buff = buffer.create(Offset_2 + #DefaultValue)
-
-		buffer.writeu8(buff, 0, Key_len)
-		buffer.writestring(buff, 1, Key)
-		buffer.writeu8(buff, Key_len + 1, DataType_len)
-		buffer.writestring(buff, Offset, DataType)
-		buffer.writestring(buff, Offset_2, DefaultValue)
-
-		Layout[Index]=buff
-	end
-
-	local LayoutField = Instance.new("ImageButton") do
-		LayoutField.BackgroundColor3 = TabColor
-		LayoutField.AutoButtonColor = false
-		LayoutField.LayoutOrder = Index
-		LayoutField.BorderColor3 = StrokeColor
-		LayoutField.Size = CacheArray[54]
-		LayoutField.ZIndex = -4
-		table.insert(Array_Tab,LayoutField)
-		table.insert(Array_ScrollingFrame,LayoutField)
-	end
-	LiveBinaryFields[Index]=LayoutField
-	Connect(LayoutField.MouseButton1Click,function():()
-		local _SelectedBinaryField_Window = SelectedBinaryField_Window
-		if _SelectedBinaryField_Window then
-			_SelectedBinaryField_Window.BackgroundColor3 = TabColor
+local CreateLayoutField:(number,string,string,string,Layout)->()
+do
+	--#live<struct>
+	local function MoveField(layout:Layout,from:number,to:number)
+		if from==to or not LiveBinaryFields[to] then return end
+		table.insert(layout,to,table.remove(layout,from)::buffer)
+		table.insert(LiveBinaryFields,to,table.remove(LiveBinaryFields,from)::FieldInfo)
+		table.insert(ByteConsumptionFields,to,table.remove(ByteConsumptionFields,from)::TextLabel)
+		for i=math.min(from,to),math.max(from,to) do
+			local entry--[[FieldEntry]]=LiveBinaryFields[i]
+			entry--[[Order]][1]=i
+			local button=entry--[[Button]][2]::ImageButton
+			button.LayoutOrder=2*i
 		end
-		LayoutField.BackgroundColor3 = SelectionColor
-		SelectedBinaryField_Window=LayoutField
-		SelectedBinaryField_Index=Index
-	end)
-
-	--[Children] {
-	local temp = Instance.new("UIListLayout") do
-		temp.FillDirection = Enum.FillDirection.Horizontal
-		temp.SortOrder = Enum.SortOrder.LayoutOrder
-		temp.Parent = LayoutField
-	end
-	local temp1 = Instance.new("Frame") do
-		temp1.BackgroundTransparency = 1
-		temp1.Size = CacheArray[30]
-		temp1.ZIndex = -3
-		temp1.Parent = LayoutField
-	end
-	--[Children] {
-	local ByteConsumption = Instance.new("TextLabel") do
-		ByteConsumption.BackgroundTransparency = 1
-		ByteConsumption.FontFace = Font_
-		ByteConsumption.Size = CacheArray[31]
-		ByteConsumption.Text = ByteConsumption_LabelText[DataType] or "?"
-		ByteConsumption.TextColor3 = BrightText
-		table.insert(Array_BrightText,ByteConsumption)
-		ByteConsumptionFields[Index]=ByteConsumption
-		ByteConsumption.TextScaled = true
-		ByteConsumption.ZIndex = -2
-		ByteConsumption.Parent = temp1
-	end
-	--Up
-	temp = Instance.new("TextButton") do
-		temp.BackgroundTransparency = 1
-
-		temp.FontFace = Font_
-		temp.Position = CacheArray[32]
-		temp.Size = cache_UDim2_fromScale_0_25__0_5
-		temp.Text = "⬆️"
-		temp.TextScaled = true
-		temp.ZIndex = -2
-		temp.Parent = temp1
-	end
-	local func = function(new_index:number):()
-		Index=new_index
-	end
-	IndexChangedSignal[Index]=func
-
-	Connect(temp.MouseButton1Click,function():()
-		--Up
-		local Layout = Layout
-		local Index=Index
-		local Up = Index-1
-		local Peek = LiveBinaryFields[Up]
-		if not Peek then return end
-		local _SelectedBinaryField_Index = SelectedBinaryField_Index
-		if _SelectedBinaryField_Index==Index then
-			SelectedBinaryField_Index=Up
+		local selected=SelectedBinaryField_Index
+		if selected==from then
+			SelectedBinaryField_Index=to
+		elseif selected and selected>=math.min(from,to) and selected<=math.max(from,to) then
+			SelectedBinaryField_Index=selected+(if from<to then -1 else 1)
 		end
-
-		LayoutField.LayoutOrder = Up
-		Peek.LayoutOrder = Index
-		LiveBinaryFields[Up]=LayoutField
-		LiveBinaryFields[Index]=Peek
-
-		Peek = ByteConsumptionFields[Up]
-		ByteConsumptionFields[Index]=Peek
-		ByteConsumptionFields[Up]=ByteConsumption
-
-		Peek = Layout[Up]
-		Layout[Up]=Layout[Index]
-		Layout[Index]=Peek
-
-		--calling
-		Peek = IndexChangedSignal[Up]
-		IndexChangedSignal[Up]=func
-		IndexChangedSignal[Index]=Peek
-		Peek(Index)
-		func(Up)
-		Callback_OrderChange(Layout,ByteConsumptionFields)
-	end)
-	temp = Instance.new("TextButton") do
-		temp.BackgroundTransparency = 1
-
-		temp.FontFace = Font_
-		temp.Position = CacheArray[77]
-		temp.Size = cache_UDim2_fromScale_0_25__0_5
-		temp.Text = "⬇️"
-		temp.TextScaled = true
-		temp.ZIndex = -2
-		temp.Parent = temp1
+		Callback_OrderChange(layout,ByteConsumptionFields)
 	end
-	Connect(temp.MouseButton1Click,function():()
-		--Down
-		local Layout = Layout
-		local Index=Index
-		local Down = Index+1
-		local Peek = LiveBinaryFields[Down]
-		if not Peek then return end
-		local _SelectedBinaryField_Index = SelectedBinaryField_Index
-		if _SelectedBinaryField_Index==Index then
-			SelectedBinaryField_Index=Down
+
+	--A single vacant row moves through the list. The dragged controls float
+	--above it until release. The schema and all field indices stay intact.
+	local function DragField(input:InputObject,layout:Layout,source:number,button:ImageButton)
+		if input.UserInputType~=Enum.UserInputType.MouseButton1 or Stack_LayoutFields<2 then return end
+		local start=Widget:GetRelativeMousePosition().Y
+		local grab=start+Widget.AbsolutePosition.Y-button.AbsolutePosition.Y
+		local height=FieldHeight
+		local count=Stack_LayoutFields
+		local target=source
+		local buttonDestroyed=false
+		local gap:Frame?=nil
+		local overlay:Frame?=nil
+		local drag:RBXScriptConnection?
+		local release:RBXScriptConnection?
+		local blur:RBXScriptConnection?
+		local closing:RBXScriptConnection?
+		local function Finish(drop:boolean)
+			if not drag then return end
+			Disconnect(drag)
+			drag=nil
+			if release then Disconnect(release) end
+			if blur then Disconnect(blur) end
+			if closing then Disconnect(closing) end
+			if not gap or not overlay then return end
+			local valid=not buttonDestroyed and button.Parent==overlay and Stack_LayoutFields==count
+			if not buttonDestroyed and button.Parent==overlay then
+				button.Position=UDim2.fromOffset(0,0)
+				button.Parent=List_2
+			end
+			Destroy(gap)
+			Destroy(overlay::Frame)
+			if drop and valid then MoveField(layout,source,target) end
 		end
-		LayoutField.LayoutOrder = Down
-		Peek.LayoutOrder = Index
-		LiveBinaryFields[Down]=LayoutField
-		LiveBinaryFields[Index]=Peek
-
-		Peek = ByteConsumptionFields[Down]
-		ByteConsumptionFields[Index]=Peek
-		ByteConsumptionFields[Down]=ByteConsumption
-
-		Peek = Layout[Down]
-		Layout[Down]=Layout[Index]
-		Layout[Index]=Peek
-
-		--calling
-		Peek = IndexChangedSignal[Down]
-		IndexChangedSignal[Down]=func
-		IndexChangedSignal[Index]=Peek
-		Peek(Index)
-		func(Down)
-		Callback_OrderChange(Layout,ByteConsumptionFields)
-	end)
-	--}
-	temp1 = Instance.new("Frame") do
-		temp1.BackgroundTransparency = 1
-		temp1.Size = CacheArray[33]
-		temp1.ZIndex = -3
-		temp1.Parent = LayoutField
-	end
-	local UDim2_new_1__i16__1__i16 = CacheArray[55]
-	--[Children] {
-	local FieldName = Instance.new("TextBox") do
-		FieldName.AnchorPoint = Vector2_Half
-		FieldName.BackgroundColor3 = InputFieldBackground
-		FieldName.BorderColor3 = InputFieldBorder
-		table.insert(Array_InputField,FieldName)
-		table.insert(Array_FieldBorder,FieldName)
-		FieldName.FontFace = Font_
-		FieldName.PlaceholderText = "Field Name"
-		FieldName.Position = CacheArray[9]
-		FieldName.Size = UDim2_new_1__i16__1__i16
-		FieldName.ClearTextOnFocus = false
-		FieldName.TextXAlignment = Enum.TextXAlignment.Left
-		FieldName.Text = Key
-		FieldName.TextColor3 = BrightText
-		table.insert(Array_BrightText,FieldName)
-		FieldName.TextScaled = true
-		FieldName.ZIndex = -2
-		FieldName.Parent = temp1
-	end
-	--}
-	Connect(FieldName.FocusLost,function():()
-		local text = string.sub(FieldName.Text,0,255)
-		FieldName.Text = text
-		Key = text
-		RecompileStruct()
-	end)
-
-	local temp2 = Instance.new("Frame") do
-		temp2.BackgroundTransparency = 1
-		temp2.Size = CacheArray[34]
-		temp2.ZIndex = -3
-		temp2.Parent = LayoutField
-	end
-	--[Children] {
-	temp = Instance.new("TextButton") do
-		temp.AnchorPoint = CacheArray[4]
-		temp.BackgroundColor3 = Color3_Blue
-		temp.BorderSizePixel = 0
-		temp.FontFace = Font_
-		temp.Position = CacheArray[56]
-		temp.Size = CacheArray[35]
-		temp.Text = "?"
-		temp.TextColor3 = Color3_White
-		temp.TextScaled = true
-		temp.ZIndex = -2
-		temp.Parent = temp2
-	end
-	Connect(temp.MouseButton1Click,function():()
-		local Window,Bar = CreateWindow("Binary Layout Information")
-		Bar.ZIndex = ZIndex_Focus+1
-		local Ok = CreateWarningWindow(Window,BinaryLayout_LabelText[DataType] or "?","rbxassetid://133096250636992")
-		Once(Ok.MouseButton1Click,function():()
-			PlaySound("rbxassetid://135757009748193",1)
-			Destroy(Bar)
+		local function Preview(dt:number)
+			if not Widget.Enabled or not Main.Visible or not LayoutEditor.Visible or count~=Stack_LayoutFields or height~=FieldHeight then
+				Finish(false)
+				return
+			end
+			local pointer=Widget:GetRelativeMousePosition()
+			if not gap then
+				if math.abs(pointer.Y-start)<4 then return end
+				local placeholder=Instance.new("Frame")
+				placeholder.BackgroundColor3=SelectionColor
+				placeholder.BackgroundTransparency=0.55
+				placeholder.BorderSizePixel=0
+				placeholder.Size=button.Size
+				placeholder.LayoutOrder=source*2
+				placeholder.Parent=List_2
+				gap=placeholder
+				local layer=Instance.new("Frame")
+				layer.BackgroundTransparency=1
+				layer.ClipsDescendants=true
+				layer.Position=List_2.Position
+				layer.Size=List_2.Size
+				layer.ZIndex=7
+				layer.Parent=LayoutEditor
+				overlay=layer
+				button.Parent=layer
+				ClearButtonHover()
+			end
+			local y=pointer.Y+Widget.AbsolutePosition.Y-List_2.AbsolutePosition.Y
+			local view=List_2.AbsoluteSize.Y
+			local scroll=List_2.CanvasPosition.Y
+			local edge=math.min(24,view/3)
+			if y<edge or y>view-edge then
+				local speed=if y<edge then y-edge else y-view+edge
+				local nextY=math.clamp(scroll+math.clamp(speed,-24,24)*dt*18,0,math.max(0,count*height-view))
+				if nextY~=scroll then List_2.CanvasPosition=Vector2.new(0,nextY);scroll=nextY end
+			end
+			local top=math.clamp(y-grab,0,math.max(0,view-height))
+			if button.Position.Y.Offset~=math.round(top) then button.Position=UDim2.fromOffset(0,top) end
+			local position=math.clamp(math.round((y-grab+scroll)/height)+1,1,count)
+			if position~=target then
+				target=position
+				local placeholder=gap::Frame
+				placeholder.LayoutOrder=target*2+math.sign(target-source)
+			end
+		end
+		drag=Connect(PreRender,Preview)
+		release=Connect(GetPropertyChangedSignal(input,"UserInputState"),function():()
+			if input.UserInputState==Enum.UserInputState.End then
+				Preview(0)
+				Finish(true)
+			elseif input.UserInputState==Enum.UserInputState.Cancel then Finish(false) end
 		end)
-	end)
-	--[Children] {
-	temp1 = Instance.new("UICorner") do
-		temp1.CornerRadius = UDim_new_1_0
-		temp1.Parent = temp
+		blur=Connect(Widget.WindowFocusReleased,function():() Finish(false) end)
+		closing=Once(button.Destroying,function():() buttonDestroyed=true;Finish(false) end)
 	end
-	temp1 = Instance.new("UIStroke") do
-		temp1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		temp1.Color = Color3_Blue_Click
-		temp1.StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize
-		temp1.Thickness = 0.1
-		temp1.Parent = temp
-	end
-	Instance.new("UIAspectRatioConstraint",temp)
-	--}
-	local UDim2_fromOffset_8_8 = CacheArray[25]
-	local UDim2_new_0_9__i24__1__i16 = CacheArray[57]
-	local DatatypeInput = Instance.new("TextBox") do
-		DatatypeInput.BackgroundTransparency = 1
-		DatatypeInput.ClearTextOnFocus = false
-		DatatypeInput.FontFace = Font_
-		DatatypeInput.Position = UDim2_fromOffset_8_8
-		DatatypeInput.Size = UDim2_new_0_9__i24__1__i16
-		DatatypeInput.Text = ""
-		DatatypeInput.TextColor3 = Color3_Red
-		DatatypeInput.TextScaled = true
-		DatatypeInput.TextXAlignment = Enum.TextXAlignment.Left
-		DatatypeInput.ZIndex = -1
-		DatatypeInput.Parent = temp2
-	end
+	CreateLayoutField = function(Index:number,Key:string,DataType:string,DefaultValue:string,Layout:Layout):()
 
-	local Datatype_Label = Instance.new("TextLabel") do
-		Datatype_Label.BackgroundColor3 = InputFieldBackground
-		Datatype_Label.BorderColor3 = InputFieldBorder
-		table.insert(Array_InputField,Datatype_Label)
-		table.insert(Array_FieldBorder,Datatype_Label)
-		table.insert(Array_BrightText,Datatype_Label)
-		Datatype_Label.FontFace = Font_
-		Datatype_Label.Position = UDim2_fromOffset_8_8
-		Datatype_Label.Size = UDim2_new_0_9__i24__1__i16
-		Datatype_Label.Text = DataType
-		Datatype_Label.TextColor3 = BrightText
-		Datatype_Label.TextScaled = true
-		Datatype_Label.TextXAlignment = Enum.TextXAlignment.Left
-		Datatype_Label.ZIndex = -2
-		Datatype_Label.Parent = temp2
-	end
+		local cache_UDim2_fromScale_0_25__0_5 = UDim2.new(0,22,0.5,0)
+
+		local row--[[FieldEntry]]:FieldInfo
+		local RecompileStruct = function():()
+			local Key = Key
+			local DataType = DataType
+			local DefaultValue = DefaultValue
+
+			local Key_len = #Key
+			local DataType_len = #DataType
+			local Offset = Key_len + 2
+			local Offset_2 = Offset + DataType_len
+
+			local buff = buffer.create(Offset_2 + #DefaultValue)
+
+			buffer.writeu8(buff, 0, Key_len)
+			buffer.writestring(buff, 1, Key)
+			buffer.writeu8(buff, Key_len + 1, DataType_len)
+			buffer.writestring(buff, Offset, DataType)
+			buffer.writestring(buff, Offset_2, DefaultValue)
+
+			Layout[row--[[Order]][1]::number]=buff
+		end
+
+		local LayoutField = Instance.new("ImageButton") do
+			LayoutField.BackgroundColor3 = TabColor
+			LayoutField.AutoButtonColor = false
+			LayoutField.LayoutOrder = Index*2
+			LayoutField.BorderColor3 = StrokeColor
+			LayoutField.Size = UDim2.new(1,-14,0,FieldHeight)
+			LayoutField.ZIndex = -4
+			table.insert(Array_Tab,LayoutField)
+			table.insert(Array_ScrollingFrame,LayoutField)
+		end
+		local function SelectField():()
+			local _SelectedBinaryField_Window = SelectedBinaryField_Window
+			if _SelectedBinaryField_Window then
+				_SelectedBinaryField_Window.BackgroundColor3 = TabColor
+			end
+			LayoutField.BackgroundColor3 = SelectionColor
+			SelectedBinaryField_Window=LayoutField
+			SelectedBinaryField_Index=row--[[Order]][1]::number
+			SwitchPage(3)
+		end
+		Connect(LayoutField.MouseButton1Click,SelectField)
+
+		--[Children] {
+
+		local temp1 = Instance.new("Frame") do
+			temp1.BackgroundTransparency = 1
+			temp1.Size = CacheArray[30]
+			temp1.ZIndex = -3
+			temp1.Parent = LayoutField
+		end
+		--[Children] {
+		local ByteConsumption = Instance.new("TextLabel") do
+			ByteConsumption.BackgroundTransparency = 1
+			ByteConsumption.FontFace = Font_
+			ByteConsumption.Size = UDim2.new(1,-22,1,0)
+			ByteConsumption.Text = ByteConsumption_LabelText[DataType] or "?"
+			ByteConsumption.TextColor3 = BrightText
+			table.insert(Array_BrightText,ByteConsumption)
+			ByteConsumptionFields[Index]=ByteConsumption
+			ByteConsumption.TextSize = 19
+			ByteConsumption.Active = true
+			ByteConsumption.TextWrapped = true
+			ByteConsumption.ZIndex = -2
+			ByteConsumption.Parent = temp1
+		end
+		--Up
+		temp = Instance.new("TextButton") do
+			temp.BackgroundTransparency = 1
+
+			temp.FontFace = Font_
+			temp.Position = UDim2.new(1,-22,0,0)
+			temp.Size = cache_UDim2_fromScale_0_25__0_5
+			temp.Text = "⬆️"
+			temp.TextSize = 16
+			temp.ZIndex = -2
+			temp.Parent = temp1
+		end
+		Connect(temp.MouseButton1Click,function():()
+			MoveField(Layout,row--[[Order]][1]::number,row--[[Order]][1]::number-1)
+		end)
+		temp = Instance.new("TextButton") do
+			temp.BackgroundTransparency = 1
+
+			temp.FontFace = Font_
+			temp.Position = UDim2.new(1,-22,0.5,0)
+			temp.Size = cache_UDim2_fromScale_0_25__0_5
+			temp.Text = "⬇️"
+			temp.TextSize = 16
+			temp.ZIndex = -2
+			temp.Parent = temp1
+		end
+		Connect(temp.MouseButton1Click,function():()
+			MoveField(Layout,row--[[Order]][1]::number,row--[[Order]][1]::number+1)
+		end)
+		--}
+		local bytes=temp1
+		temp1 = Instance.new("Frame") do
+			temp1.BackgroundTransparency = 1
+			temp1.Size = CacheArray[33]
+			temp1.ZIndex = -3
+			temp1.Parent = LayoutField
+		end
+		local UDim2_new_1__i16__1__i16 = CacheArray[55]::UDim2
+		--[Children] {
+		local FieldName = Instance.new("TextBox") do
+			FieldName.AnchorPoint = Vector2_Half
+			FieldName.BackgroundColor3 = InputFieldBackground
+			FieldName.BorderColor3 = InputFieldBorder
+			table.insert(Array_InputField,FieldName)
+			table.insert(Array_FieldBorder,FieldName)
+			FieldName.FontFace = Font_
+			FieldName.PlaceholderText = "Key"
+			FieldName.Position = CacheArray[9]
+			FieldName.Size = UDim2_new_1__i16__1__i16
+			FieldName.ClearTextOnFocus = false
+			FieldName.TextXAlignment = Enum.TextXAlignment.Left
+			FieldName.Text = Key
+			FieldName.TextColor3 = BrightText
+			table.insert(Array_BrightText,FieldName)
+			FieldName.TextSize = 16
+			FieldName.TextTruncate = Enum.TextTruncate.AtEnd
+
+			FieldName.ZIndex = -2
+			FieldName.Parent = temp1
+		end
+		--}
+		Connect(FieldName.FocusLost,function():()
+			local text = string.sub(FieldName.Text,0,255)
+			FieldName.Text = text
+			Key = text
+			RecompileStruct()
+		end)
+
+		local keyCell=temp1
+		local temp2 = Instance.new("Frame") do
+			temp2.BackgroundTransparency = 1
+			temp2.Size = CacheArray[34]
+			temp2.ZIndex = -3
+			temp2.Parent = LayoutField
+		end
+		--[Children] {
+		temp = Instance.new("TextButton") do
+			temp.AnchorPoint = CacheArray[4]
+			temp.BackgroundColor3 = Color3_Blue
+			temp.BorderSizePixel = 0
+			temp.FontFace = Font_
+			temp.Position = CacheArray[56]
+			temp.Size = UDim2.fromOffset(23,23)
+			temp.Text = "?"
+			temp.TextColor3 = Color3_White
+			temp.TextSize = 17
+			temp.ZIndex = -2
+			temp.Parent = temp2
+		end
+		Connect(temp.MouseButton1Click,function():()
+			local Window,Bar = CreateWindow("Binary Layout Information")
+			Bar.ZIndex = ZIndex_Focus+1
+			local Ok = CreateWarningWindow(Window,BinaryLayout_LabelText[DataType] or "?","rbxassetid://133096250636992")
+			Once(Ok.MouseButton1Click,function():()
+				PlaySound("rbxassetid://135757009748193",1)
+				Destroy(Bar)
+			end)
+		end)
+		--[Children] {
+		temp1 = Instance.new("UICorner") do
+			temp1.CornerRadius = UDim_new_1_0
+			temp1.Parent = temp
+		end
+		temp1 = Instance.new("UIStroke") do
+			temp1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			temp1.Color = Color3_Blue_Click
+			temp1.StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize
+			temp1.Thickness = 0.1
+			temp1.Parent = temp
+		end
+		Instance.new("UIAspectRatioConstraint",temp)
+		--}
+		local UDim2_fromOffset_8_8 = UDim2.fromOffset(5,5)
+		local UDim2_new_0_9__i24__1__i16 = UDim2.new(1,-36,1,-10)
+		local DatatypeInput = Instance.new("TextBox") do
+			DatatypeInput.BackgroundTransparency = 1
+			DatatypeInput.ClearTextOnFocus = false
+			DatatypeInput.FontFace = Font_
+			DatatypeInput.Position = UDim2_fromOffset_8_8
+			DatatypeInput.Size = UDim2_new_0_9__i24__1__i16
+			DatatypeInput.Text = ""
+			DatatypeInput.TextColor3 = Color3_Red
+			DatatypeInput.TextSize = 16
+			DatatypeInput.TextTruncate = Enum.TextTruncate.AtEnd
+
+			DatatypeInput.TextXAlignment = Enum.TextXAlignment.Left
+			DatatypeInput.ZIndex = -1
+			DatatypeInput.Parent = temp2
+		end
+
+		local Datatype_Label = Instance.new("TextLabel") do
+			Datatype_Label.BackgroundColor3 = InputFieldBackground
+			Datatype_Label.BorderColor3 = InputFieldBorder
+			table.insert(Array_InputField,Datatype_Label)
+			table.insert(Array_FieldBorder,Datatype_Label)
+			table.insert(Array_BrightText,Datatype_Label)
+			Datatype_Label.FontFace = Font_
+			Datatype_Label.Position = UDim2_fromOffset_8_8
+			Datatype_Label.Size = UDim2_new_0_9__i24__1__i16
+			Datatype_Label.Text = DataType
+			Datatype_Label.TextColor3 = BrightText
+			Datatype_Label.TextSize = 16
+			Datatype_Label.TextTruncate = Enum.TextTruncate.AtEnd
+			Datatype_Label.TextXAlignment = Enum.TextXAlignment.Left
+			Datatype_Label.ZIndex = -2
+			Datatype_Label.Parent = temp2
+		end
 
 
 
-	local List_Options = {}::{[string]:TextButton}
-	local _Options:ScrollingFrame
+		local List_Options = {}::{[string]:TextButton}
+		local _Options:ScrollingFrame
 
-	Connect(DatatypeInput.FocusLost,function(enter:boolean):()
-		Datatype_Label.TextTransparency = 0
-		RecompileStruct()
-		ByteConsumption.Text = ByteConsumption_LabelText[DataType] or "?"
-		Callback_OrderChange(Layout,ByteConsumptionFields)
-		if enter then
-			Destroy(_Options)
+		Connect(DatatypeInput.FocusLost,function(enter:boolean):()
+			Datatype_Label.TextTransparency = 0
+			RecompileStruct()
+			ByteConsumption.Text = ByteConsumption_LabelText[DataType] or "?"
+			Callback_OrderChange(Layout,ByteConsumptionFields)
+			if enter then
+				Destroy(_Options)
+				table.clear(List_Options)
+				DatatypeInput.Text = ""
+				return
+			end
+			task.delay(0.25,Destroy,_Options)
 			table.clear(List_Options)
 			DatatypeInput.Text = ""
-			return
-		end
-		task.delay(0.25,Destroy,_Options)
-		table.clear(List_Options)
-		DatatypeInput.Text = ""
-	end)
+		end)
 
-	Connect(DatatypeInput.Focused,function():()
-		local DatatypeInput = DatatypeInput
-		Datatype_Label.TextTransparency = 0.75
-		local size = CacheArray[51]
-		local ButtonColor = ButtonColor
-		local BrightText = BrightText
-		local Once = Once
-		local RecompileStruct = RecompileStruct
+		Connect(DatatypeInput.Focused,function():()
+			local DatatypeInput = DatatypeInput
+			Datatype_Label.TextTransparency = 0.75
+			local size = CacheArray[51]
+			local ButtonColor = ButtonColor
+			local BrightText = BrightText
+			local RecompileStruct = RecompileStruct
 
-		local mouse_Y = (Widget:GetRelativeMousePosition()).Y::number
-		local mid = Main.AbsoluteSize.Y*0.5
-		local AbsolutePos = DatatypeInput.AbsolutePosition::Vector2
-		local AbsoluteSize = DatatypeInput.AbsoluteSize::Vector2
-		local AbsoluteSize_Y = AbsoluteSize.Y::number
+			local mouse_Y = (Widget:GetRelativeMousePosition()).Y::number
+			local mid = Main.AbsoluteSize.Y*0.5
+			local AbsolutePos = DatatypeInput.AbsolutePosition::Vector2
+			local AbsoluteSize = DatatypeInput.AbsoluteSize::Vector2
+			local AbsoluteSize_Y = AbsoluteSize.Y::number
 
-		DatatypeInput.Text = DataType
+			DatatypeInput.Text = DataType
 
-		local Options = Instance.new("ScrollingFrame") do
-			_Options=Options
-			Options.Active = true
-			Options.BackgroundTransparency = 1
-			Options.ScrollBarImageTransparency = 1
-			Options.Size = UDim2.fromOffset(AbsoluteSize.X,125)
-			Options.ZIndex = 999
-			Options.CanvasSize = UDim2.fromOffset(0,Datatypes__len*25)
-		end
-
-
-		--end)
-
-		if mouse_Y < mid then
-			Options.Position = UDim2.fromOffset(AbsolutePos.X,AbsolutePos.Y+AbsoluteSize_Y)
-		else
-			Options.Position = UDim2.fromOffset(AbsolutePos.X,AbsolutePos.Y)
-			Options.AnchorPoint = Vector2.yAxis
-		end
-		--local UIListLayout = Instance.new("UIListLayout") do
-		--end
-
-		local __Index = 0
-		for i in Datatypes_Func_List do
-			local Option = Instance.new("TextButton") do
-				Option.BackgroundColor3 = ButtonColor
-				Option.BorderSizePixel = 0
-				Option.FontFace = Font_
-				Option.Size = size
-				Option.Position = UDim2.fromOffset(0,__Index*25)
-				Option.TextColor3 = BrightText
-				Option.Text = i
-				Option.ClipsDescendants = true
-				Option.TextSize = 20
+			local Options = Instance.new("ScrollingFrame") do
+				_Options=Options
+				Options.Active = true
+				Options.BackgroundTransparency = 1
+				Options.ScrollBarImageTransparency = 1
+				Options.Size = UDim2.fromOffset(AbsoluteSize.X,125)
+				Options.ZIndex = 999
+				Options.CanvasSize = UDim2.fromOffset(0,Datatypes__len*25)
 			end
-			Once(Option.MouseButton1Click,function():()
-				local i = i
-				Destroy(Options)
-				DataType=i
-				Datatype_Label.Text = i
-				RecompileStruct()
-				ByteConsumption.Text = ByteConsumption_LabelText[i] or "?"
-				Callback_OrderChange(Layout,ByteConsumptionFields)
-			end)
-			List_Options[i]=Option
-			Option.Parent = Options
-			__Index+=1
+
+
+			--end)
+
+			if mouse_Y < mid then
+				Options.Position = UDim2.fromOffset(AbsolutePos.X,AbsolutePos.Y+AbsoluteSize_Y)
+			else
+				Options.Position = UDim2.fromOffset(AbsolutePos.X,AbsolutePos.Y)
+				Options.AnchorPoint = Vector2.yAxis
+			end
+			--local UIListLayout = Instance.new("UIListLayout") do
+			--end
+
+			local __Index = 0
+			for i in Datatypes_Func_List do
+				local Option = Instance.new("TextButton") do
+					Option.BackgroundColor3 = ButtonColor
+					Option.BorderSizePixel = 0
+					Option.FontFace = Font_
+					Option.Size = size
+					Option.Position = UDim2.fromOffset(0,__Index*25)
+					Option.TextColor3 = BrightText
+					Option.Text = i
+					Option.ClipsDescendants = true
+					Option.TextSize = 16
+				end
+				Once(Option.MouseButton1Click,function():()
+					local i = i
+					Destroy(Options)
+					DataType=i
+					Datatype_Label.Text = i
+					RecompileStruct()
+					ByteConsumption.Text = ByteConsumption_LabelText[i] or "?"
+					Callback_OrderChange(Layout,ByteConsumptionFields)
+				end)
+				List_Options[i]=Option
+				Option.Parent = Options
+				__Index+=1
+			end
+
+			Options.Parent = Widget
+			TrackDropdown(Options,DatatypeInput)
+		end)
+		Connect(GetPropertyChangedSignal(DatatypeInput,"Text"),function():()
+			local text = DatatypeInput.Text::string
+			if text=="" then return end
+			local _text = string.lower(text)
+			local Results = FindBestGuess(_text,Datatypes_Lower_All,Datatypes__len)
+			local res = Results[1]::string
+			DataType=res
+			Datatype_Label.Text = res
+			for i,v in Results do
+				List_Options[v].Position = UDim2.fromOffset(0,(i-1)*25)
+			end
+		end)
+
+
+		--}
+		local typeCell=temp2
+		temp2 = Instance.new("Frame") do
+			temp2.BackgroundTransparency = 1
+			temp2.Size = CacheArray[36]
+			temp2.ZIndex = -3
+			temp2.Parent = LayoutField
 		end
+		--[Children] {
+		local Fallback = Instance.new("TextBox") do
+			Fallback.AnchorPoint = Vector2_Half
+			Fallback.BackgroundColor3 = InputFieldBackground
+			Fallback.BorderColor3 = InputFieldBorder
+			table.insert(Array_FieldBorder,Fallback)
+			table.insert(Array_InputField,Fallback)
+			Fallback.FontFace = Font_
+			Fallback.ClearTextOnFocus = false
+			Fallback.PlaceholderText = "Default"
+			Fallback.Position = CacheArray[9]
+			Fallback.Size = UDim2_new_1__i16__1__i16
+			Fallback.Text = DefaultValue
+			Fallback.TextColor3 = BrightText
+			table.insert(Array_BrightText,Fallback)
+			Fallback.TextSize = 16
+			Fallback.TextTruncate = Enum.TextTruncate.AtEnd
 
-		Options.Parent = Widget
-		TrackDropdown(Options,DatatypeInput)
-	end)
-	Connect(GetPropertyChangedSignal(DatatypeInput,"Text"),function():()
-		local text = DatatypeInput.Text::string
-		if text=="" then return end
-		local _text = string.lower(text)
-		local Results = FindBestGuess(_text,Datatypes_Lower_All,Datatypes__len)
-		local res = Results[1]::string
-		DataType=res
-		Datatype_Label.Text = res
-		for i,v in Results do
-			List_Options[v].Position = UDim2.fromOffset(0,(i-1)*25)
+			Fallback.ZIndex = -2
+			Fallback.Parent = temp2
 		end
-	end)
+		local defaultCell=temp2
+		LayoutField.Size = UDim2.new(1,-14,0,FieldHeight)
+		SetFieldColumns(bytes,keyCell,typeCell,defaultCell)
+		row={--[[Order]][1]=Index,--[[Button]][2]=LayoutField,--[[Bytes]][3]=bytes,--[[Key]][4]=keyCell,--[[Kind]][5]=typeCell,--[[Default]][6]=defaultCell}
+		LiveBinaryFields[Index]=row
+		Connect(ByteConsumption.InputBegan,function(input:InputObject)
+			if input.UserInputType==Enum.UserInputType.MouseButton1 then
+				SelectField()
+				DragField(input,Layout,row--[[Order]][1]::number,LayoutField)
+			end
+		end)
+		--}
+		--}
+		Connect(Fallback.FocusLost,function():()
+			local text = string.sub(Fallback.Text,0,255)
+			Fallback.Text = text
+			DefaultValue = text
+			RecompileStruct()
+		end)
 
 
-	--}
-	temp2 = Instance.new("Frame") do
-		temp2.BackgroundTransparency = 1
-		temp2.Size = CacheArray[36]
-		temp2.ZIndex = -3
-		temp2.Parent = LayoutField
+
+
+		Connect(Fallback.Focused,SelectField)
+		Connect(DatatypeInput.Focused,SelectField)
+		Connect(FieldName.Focused,SelectField)
+		Once(LayoutField.Destroying,function():()
+
+
+			local needle = table.find(Array_Tab,LayoutField)::number
+			table.remove(Array_Tab,needle)
+			needle = table.find(Array_ScrollingFrame,LayoutField)::number
+			table.remove(Array_ScrollingFrame,needle)
+			needle = table.find(Array_BrightText,ByteConsumption)::number
+			table.remove(Array_BrightText,needle)
+			needle = table.find(Array_InputField,FieldName)::number
+			table.remove(Array_InputField,needle)
+			needle = table.find(Array_FieldBorder,FieldName)::number
+			table.remove(Array_FieldBorder,needle)
+			needle = table.find(Array_InputField,Datatype_Label)::number
+			table.remove(Array_InputField,needle)
+			needle = table.find(Array_FieldBorder,Datatype_Label)::number
+			table.remove(Array_FieldBorder,needle)
+			needle = table.find(Array_BrightText,Datatype_Label)::number
+			table.remove(Array_BrightText,needle)
+			needle = table.find(Array_BrightText,Fallback)::number
+			table.remove(Array_BrightText,needle)
+			needle = table.find(Array_FieldBorder,Fallback)::number
+			table.remove(Array_FieldBorder,needle)
+			needle = table.find(Array_InputField,Fallback)::number
+			table.remove(Array_InputField,needle)
+			needle = table.find(Array_BrightText,FieldName)
+			table.remove(Array_BrightText,needle)
+
+		end)
+		LayoutField.Parent = List_2
 	end
-	--[Children] {
-	local Fallback = Instance.new("TextBox") do
-		Fallback.AnchorPoint = Vector2_Half
-		Fallback.BackgroundColor3 = InputFieldBackground
-		Fallback.BorderColor3 = InputFieldBorder
-		table.insert(Array_FieldBorder,Fallback)
-		table.insert(Array_InputField,Fallback)
-		Fallback.FontFace = Font_
-		Fallback.ClearTextOnFocus = false
-		Fallback.PlaceholderText = "Fallback Value"
-		Fallback.Position = CacheArray[9]
-		Fallback.Size = UDim2_new_1__i16__1__i16
-		Fallback.Text = DefaultValue
-		Fallback.TextColor3 = BrightText
-		table.insert(Array_BrightText,Fallback)
-		Fallback.TextScaled = true
-		Fallback.ZIndex = -2
-		Fallback.Parent = temp2
-	end
-	--}
-	--}
-	Connect(Fallback.FocusLost,function():()
-		local text = string.sub(Fallback.Text,0,255)
-		Fallback.Text = text
-		DefaultValue = text
-		RecompileStruct()
-	end)
-
-
-
-
-	Once(LayoutField.Destroying,function():()
-
-		local needle = table.find(Array_Tab,LayoutField)::number
-		table.remove(Array_Tab,needle)
-		needle = table.find(Array_ScrollingFrame,LayoutField)::number
-		table.remove(Array_ScrollingFrame,needle)
-		needle = table.find(Array_BrightText,ByteConsumption)::number
-		table.remove(Array_BrightText,needle)
-		needle = table.find(Array_InputField,FieldName)::number
-		table.remove(Array_InputField,needle)
-		needle = table.find(Array_FieldBorder,FieldName)::number
-		table.remove(Array_FieldBorder,needle)
-		needle = table.find(Array_InputField,Datatype_Label)::number
-		table.remove(Array_InputField,needle)
-		needle = table.find(Array_FieldBorder,Datatype_Label)::number
-		table.remove(Array_FieldBorder,needle)
-		needle = table.find(Array_BrightText,Datatype_Label)::number
-		table.remove(Array_BrightText,needle)
-		needle = table.find(Array_BrightText,Fallback)::number
-		table.remove(Array_BrightText,needle)
-		needle = table.find(Array_FieldBorder,Fallback)::number
-		table.remove(Array_FieldBorder,needle)
-		needle = table.find(Array_InputField,Fallback)::number
-		table.remove(Array_InputField,needle)
-		needle = table.find(Array_BrightText,FieldName)
-		table.remove(Array_BrightText,needle)
-
-	end)
-	LayoutField.Parent = List_2
+	--\live
 end
 
 
@@ -3517,9 +3300,48 @@ end
 		[String] (Default Value)
 	}
 }]]
+local function SelectLayoutEntry(Name:string,OptionBinary:ImageButton,Layout:Layout)
+	local _Selected_Color_Window_BinaryLayout = Selected_Color_Window_BinaryLayout
+	if _Selected_Color_Window_BinaryLayout then
+		_Selected_Color_Window_BinaryLayout.BackgroundColor3 = TabColor
+	end
+	OptionBinary.BackgroundColor3 = SelectionColor
+	Selected_Color_Window_BinaryLayout=OptionBinary
+	Selected_Color_Key_BinaryLayout=Name
+	Actions_BanaryLayout.Text = Name
+	List_2.CanvasPosition=Vector2.zero
+	for i,v in LiveBinaryFields do
+		Destroy(v--[[Button]][2]::ImageButton)
+	end
+	table.clear(LiveBinaryFields)
+	local count = #Layout
+	Stack_LayoutFields=count
+	List_2.CanvasSize = UDim2.fromOffset(0,count*FieldHeight)
+	List_2.CanvasPosition=Vector2.new(0,math.min(List_2.CanvasPosition.Y,math.max(0,List_2.CanvasSize.Y.Offset-List_2.AbsoluteSize.Y)))
+	UpdateFieldTitle()
+	SelectedBinaryField_Index=nil
+	SelectedBinaryField_Window=nil
+
+	table.clear(ByteConsumptionFields)
+
+
+
+	for i,v in Layout do
+		local a = buffer.readu8(v,0)
+		local Key = buffer.readstring(v,1,a)
+
+		local b = buffer.readu8(v,a+1)
+		local DataType = buffer.readstring(v,a+2,b)
+
+		local off = a + b + 2
+		local DefaultValue = buffer.readstring(v,off,buffer.len(v)-off)
+		CreateLayoutField(i,Key,DataType,DefaultValue,Layout)
+	end
+	Callback_OrderChange(Layout,ByteConsumptionFields)
+	SwitchPage(3)
+end
+
 local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
-	local Connect = Connect
-	local Once = Once
 	Registered_BinaryLayout[Name]=Layout
 	local sizeStack = Stack_BinaryLayout+1
 	Stack_BinaryLayout=sizeStack
@@ -3528,46 +3350,13 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 	local OptionBinary = Instance.new("ImageButton") do
 		OptionBinary.BackgroundColor3 = TabColor
 		OptionBinary.BorderSizePixel = 0
-		OptionBinary.Size = UDim2_new_1_i12_0_30
+		OptionBinary.Size = UDim2.new(1,-14,0,30)
+		OptionBinary.AutoButtonColor = false
 		OptionBinary.ZIndex = 3
 	end
+	OptionBinary.LayoutOrder=sizeStack
 	Connect(OptionBinary.MouseButton1Click,function():()
-		local _Selected_Color_Window_BinaryLayout = Selected_Color_Window_BinaryLayout
-		if _Selected_Color_Window_BinaryLayout then
-			_Selected_Color_Window_BinaryLayout.BackgroundColor3 = TabColor
-		end
-		OptionBinary.BackgroundColor3 = SelectionColor
-		Selected_Color_Window_BinaryLayout=OptionBinary
-		local Name = Name
-		Selected_Color_Key_BinaryLayout=Name
-		Actions_BanaryLayout.Text = Name
-		for i,v in LiveBinaryFields do
-			Destroy(v)
-		end
-		table.clear(LiveBinaryFields)
-		local count = #Layout
-		Stack_LayoutFields=count
-		List_2.CanvasSize = UDim2.fromOffset(0,count*50)
-		KeyCount.Text = tostring(count)
-		SelectedBinaryField_Index=nil
-		SelectedBinaryField_Window=nil
-		table.clear(IndexChangedSignal)
-		table.clear(ByteConsumptionFields)
-
-
-
-		for i,v in Layout do
-			local a = buffer.readu8(v,0)
-			local Key = buffer.readstring(v,1,a)
-
-			local b = buffer.readu8(v,a+1)
-			local DataType = buffer.readstring(v,a+2,b)
-
-			local off = a + b + 2
-			local DefaultValue = buffer.readstring(v,off,buffer.len(v)-off)
-			CreateLayoutField(i,Key,DataType,DefaultValue,Layout)
-		end
-		Callback_OrderChange(Layout,ByteConsumptionFields)
+		SelectLayoutEntry(Name,OptionBinary,Layout)
 	end)
 	table.insert(Array_Tab,OptionBinary)
 	local Name_lower = string.lower(Name)
@@ -3585,12 +3374,13 @@ local RegisterBinaryLayout = function(Name:string,Layout:Layout):()
 	local Title = Instance.new("TextLabel") do
 		Title.BackgroundTransparency = 1
 		Title.FontFace = Font_
-		Title.Position = UDim2_fromOffset_10_0
-		Title.Size = UDim2_new_1_i10_1_0
+		Title.Position = UDim2.fromOffset(10,0)
+		Title.Size = UDim2.new(1,-10,1,0)
 		Title.TextColor3 = BrightText
 		Title.ClipsDescendants = true
-		Title.TextSize = 30
-		Title.TextTruncate = Enum.TextTruncate.SplitWord
+		Title.TextSize = 17
+		Title.TextTruncate = Enum.TextTruncate.AtEnd
+		ImageButton_Hover(OptionBinary,Name)
 		Title.Text = Name
 		Title.TextXAlignment = Enum.TextXAlignment.Left
 		Title.ZIndex = 4
@@ -3623,7 +3413,7 @@ while temp2 < temp do
 	temp3 = buffer.readu8(PluginData,EntryPtr)
 	EntryPtr+=1
 	local Layout = table.create(temp3::number)::{[number]:buffer}
-	temp4 = 0
+	local temp4 = 0
 	while temp4<temp3 do
 		temp4+=1
 		local KeySize = buffer.readu8(PluginData,EntryPtr)
@@ -3652,34 +3442,42 @@ while temp2 < temp do
 	RegisterBinaryLayout(Name,Layout)
 end
 
-GenerateQT_Style_Scrollbar(List_1,1,CacheArray[48],CacheArray[49],CacheArray[50],temp7,function():number
-	return Stack_BinaryLayout*30
-end,CacheArray[7]::UDim2)
-GenerateQT_Style_Scrollbar(List_2,1,CacheArray[48],CacheArray[49],UDim2.new(0,14,0.7,-28),LayoutEditor,function():number
-	return Stack_LayoutFields*50
-end,UDim2.new(1,0,0.7,115))
+AttachScrollbar(List_1,temp7)
+AttachScrollbar(List_2,LayoutEditor)
 
 
 
 local Search_Layout = Instance.new("TextBox") do
-	Search_Layout.BackgroundTransparency = 1
+	Search_Layout.BackgroundTransparency = 0
 	Search_Layout.FontFace = Font_
-	Search_Layout.PlaceholderText = "Search 🔍"
+	Search_Layout.PlaceholderText = "Search layouts"
 	Search_Layout.Position = CacheArray[24]
 	Search_Layout.Size = CacheArray[51]
 	Search_Layout.Text = ""
 	Search_Layout.TextColor3 = BrightText
-	Search_Layout.TextSize = 25
+	Search_Layout.TextXAlignment = Enum.TextXAlignment.Left
+	Search_Layout.TextSize = 16
+	local inset=Instance.new("UIPadding")
+	inset.PaddingLeft=UDim.new(0,6)
+	inset.PaddingRight=UDim.new(0,6)
+	inset.Parent=Search_Layout
 	Search_Layout.ClipsDescendants = true
 	table.insert(Array_BrightText,Search_Layout)
 
 	Search_Layout.ZIndex = 3
+	Search_Layout.BackgroundColor3=InputFieldBackground
+	Search_Layout.BorderColor3=InputFieldBorder
+	Search_Layout.ClearTextOnFocus=false
+	table.insert(Array_InputField,Search_Layout)
+	table.insert(Array_FieldBorder,Search_Layout)
 	Search_Layout.Parent = temp7
 end
 --}
 --}
+List_1.CanvasPosition = Vector2.zero
 Connect(GetPropertyChangedSignal(Search_Layout,"Text"),function():()
 	local text = string.lower(Search_Layout.Text)
+	List_1.CanvasPosition=Vector2.zero
 	for i,v in FindBestGuess(text,BinaryLayout_ForSearch,Stack_BinaryLayout) do
 		v.LayoutOrder = i
 	end
@@ -3691,13 +3489,15 @@ temp2 = Instance.new("ImageButton") do
 	temp2.AnchorPoint = Vector2.xAxis
 	temp2.BackgroundTransparency = 1
 	temp2.Image = "rbxassetid://90311334043956"
-	temp2.Position = CacheArray[47]
-	temp2.Size = temp5
+	temp2.Position = UDim2.new(1,-4,0,36)
+	temp2.Size = UDim2.fromOffset(26,26)
+	temp2.ZIndex = 5
 	temp2.ZIndex = 4
 	ImageButton_Hover(temp2,"Delete selected binary layout")
 	temp2.Parent = temp7
 end
 Connect(temp2.MouseButton1Click,function():()
+	ClearButtonHover()
 	local Binary_Layout_Key = Selected_Color_Key_BinaryLayout
 	if not Binary_Layout_Key then
 		local Window,Bar = CreateWindow("Deletion Request")
@@ -3727,6 +3527,7 @@ Connect(temp2.MouseButton1Click,function():()
 		local sizeStack = Stack_BinaryLayout-1
 		Stack_BinaryLayout=sizeStack
 		List_1.CanvasSize = UDim2.fromOffset(0,sizeStack*30)
+		local prior,option=PreviousEntry(BinaryLayout_ForSearch,Registered_BinaryLayout,Selected_Window::ImageButton)
 		Destroy(Selected_Window::ImageButton)
 		local Binary_Layout_Key = Binary_Layout_Key
 		Registered_BinaryLayout[Binary_Layout_Key::string]=nil
@@ -3735,17 +3536,18 @@ Connect(temp2.MouseButton1Click,function():()
 			--CLEAR FIELDS TOO!
 			Selected_Color_Window_BinaryLayout=nil
 			Selected_Color_Key_BinaryLayout=nil
-			Actions_BanaryLayout.Text = ""
+			Actions_BanaryLayout.Text = "No layout selected"
 			for i,v in LiveBinaryFields do
-				Destroy(v)
+				Destroy(v--[[Button]][2]::ImageButton)
 			end
 			table.clear(LiveBinaryFields)
 			List_2.CanvasSize = CacheArray[6]
-			KeyCount.Text = "0"
+			UpdateFieldTitle()
 			SelectedBinaryField_Index=nil
 			SelectedBinaryField_Window=nil
-			table.clear(IndexChangedSignal)
+
 			table.clear(ByteConsumptionFields)
+			if prior and option then SelectLayoutEntry(prior,option,Registered_BinaryLayout[prior]) end
 		end
 	end)
 
@@ -3758,12 +3560,12 @@ temp = Instance.new("TextButton") do
 	table.insert(Array_Tab,temp)
 	temp.BorderSizePixel = 0
 	temp.FontFace = Font_
-	temp.Position = CacheArray[52]
-	temp.Size = CacheArray[5]
+	temp.Position = UDim2.new(1,-4,0,31)
+	temp.Size = UDim2.fromOffset(29,28)
 	temp.Text = "+"
 	temp.TextColor3 = BrightText
 	table.insert(Array_BrightText,temp)
-	temp.TextSize = 50
+	temp.TextSize = 24
 
 
 	temp.ZIndex = 2
@@ -3783,7 +3585,6 @@ end
 --}
 --BinaryLayout creation
 Connect(temp.MouseButton1Click,function():()
-	local Connect = Connect
 	local Window,Bar = CreateWindow("Create Binary Layout")
 	Bar.ZIndex = ZIndex_Focus+1
 
@@ -3796,7 +3597,7 @@ Connect(temp.MouseButton1Click,function():()
 		Ok.Size = Ok_Size
 		Ok.Text = "Ok"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 	end
 	--[Children] {
@@ -3839,12 +3640,12 @@ Connect(temp.MouseButton1Click,function():()
 		InputField.BackgroundColor3 = Color3_White
 		InputField.BorderSizePixel = 0
 		InputField.FontFace = Font_
-		InputField.PlaceholderText = "Type Name here"
-		InputField.Position = AreYouSure_Pos
-		InputField.Size = CacheArray[27]
+		InputField.PlaceholderText = "Name"
+		InputField.Position = UDim2.new(0.5,0,0,18)
+		InputField.Size = UDim2.new(1,-30,0,36)
 		InputField.Text = ""
 		InputField.TextColor3 = Color3_Black
-		InputField.TextSize = 40
+		InputField.TextSize = 18
 		InputField.ClipsDescendants = true
 		InputField.ClearTextOnFocus = false
 		InputField.ZIndex = 10
@@ -3917,13 +3718,13 @@ temp3 = Instance.new("TextButton") do
 	table.insert(Array_Tab,temp3)
 	temp3.BorderSizePixel = 0
 	temp3.FontFace = Font_
-	temp3.Position = CacheArray[52]
-	temp3.Size = CacheArray[5]
+	temp3.Position = UDim2.new(1,-4,0,31)
+	temp3.Size = UDim2.fromOffset(29,28)
 	temp3.Text = "+"
 	temp3.TextColor3 = BrightText
 	table.insert(Array_BrightText,temp3)
-	temp3.TextSize = 50
-	temp3.ZIndex = -5
+	temp3.TextSize = 24
+	temp3.ZIndex = 5
 	temp3.Parent = LayoutEditor
 end
 
@@ -3962,14 +3763,16 @@ Connect(temp3.MouseButton1Click,function():()
 	Stack_LayoutFields=Index
 	local Layout = Registered_BinaryLayout[Binary_Layout_Key]::Layout
 
-	List_2.CanvasSize = UDim2.fromOffset(0,Index*50)
-	KeyCount.Text = tostring(Index)
+	List_2.CanvasSize = UDim2.fromOffset(0,Index*FieldHeight)
+	List_2.CanvasPosition=Vector2.new(0,math.min(List_2.CanvasPosition.Y,math.max(0,List_2.CanvasSize.Y.Offset-List_2.AbsoluteSize.Y)))
+	UpdateFieldTitle()
 	local buff = buffer.create(4)
 	buffer.copy(buff,0,Def_Layout_Buff)
 	Layout[Index]=buff
 
 	CreateLayoutField(Index,"","U8","",Layout)
 	Callback_OrderChange(Layout,ByteConsumptionFields)
+	List_2.CanvasPosition=Vector2.new(0,math.max(0,Index*FieldHeight-List_2.AbsoluteSize.Y))
 end)
 
 
@@ -3991,17 +3794,18 @@ temp3 = Instance.new("TextButton") do
 	table.insert(Array_Tab,temp3)
 	temp3.BorderSizePixel = 0
 	temp3.FontFace = Font_
-	temp3.Position = UDim2.new(1,-50,0,55)
-	temp3.Size = CacheArray[5]
+	temp3.Position = UDim2.new(1,-38,0,31)
+	temp3.Size = UDim2.fromOffset(29,28)
 	temp3.Text = "-"
 	temp3.TextColor3 = BrightText
 	table.insert(Array_BrightText,temp3)
-	temp3.TextSize = 50
-	temp3.ZIndex = -5
+	temp3.TextSize = 25
+	temp3.ZIndex = 5
 	temp3.Parent = LayoutEditor
 end
 
 Connect(temp3.MouseButton1Click,function():()
+	ClearButtonHover()
 	local Binary_Layout_Key = Selected_Color_Key_BinaryLayout
 	if not Binary_Layout_Key then
 		local Window,Bar = CreateWindow("New Field")
@@ -4035,28 +3839,34 @@ Connect(temp3.MouseButton1Click,function():()
 	table.remove(LiveBinaryFields,Index)
 	table.remove(ByteConsumptionFields,Index)
 	table.remove(Layout,Index)
-	table.remove(IndexChangedSignal,Index)
-
-	for i,v in LiveBinaryFields do
-		if i<Index then continue end
-		v.LayoutOrder = i
-		IndexChangedSignal[i](i)
+	for i=Index,#LiveBinaryFields do
+		local field=LiveBinaryFields[i]
+		field--[[Order]][1]=i
+		local button=field--[[Button]][2]::ImageButton
+		button.LayoutOrder=i*2
 	end
 	Destroy(SelectedBinaryField_Window::ImageButton)
 
-	local selection_next = LiveBinaryFields[Index]
-	if selection_next then
-		SelectedBinaryField_Window=selection_next
-		--No need to edit SelectedBinaryField_Index
-		selection_next.BackgroundColor3 = SelectionColor
+	local previous=math.max(1,Index-1)
+	local nextField=LiveBinaryFields[previous]
+	if nextField then
+		local button=nextField--[[Button]][2]::ImageButton
+		SelectedBinaryField_Index=previous
+		SelectedBinaryField_Window=button
+		button.BackgroundColor3=SelectionColor
 	else
 		SelectedBinaryField_Window=nil
 		SelectedBinaryField_Index=nil
 	end
 	local count = Stack_LayoutFields-1
 	Stack_LayoutFields=count
-	List_2.CanvasSize = UDim2.fromOffset(0,count*50)
-	KeyCount.Text = tostring(count)
+	List_2.CanvasSize = UDim2.fromOffset(0,count*FieldHeight)
+	List_2.CanvasPosition=Vector2.new(0,math.min(List_2.CanvasPosition.Y,math.max(0,List_2.CanvasSize.Y.Offset-List_2.AbsoluteSize.Y)))
+	if nextField then
+		local y=(previous-1)*FieldHeight
+		List_2.CanvasPosition=Vector2.new(0,math.clamp(List_2.CanvasPosition.Y,math.max(0,y+FieldHeight-List_2.AbsoluteSize.Y),math.max(y,y+FieldHeight-List_2.AbsoluteSize.Y)))
+	end
+	UpdateFieldTitle()
 
 	Callback_OrderChange(Layout,ByteConsumptionFields)
 end)
@@ -4108,40 +3918,151 @@ EntryPtr+=1
 local AutoSaveTimeDelay = buffer.readu8(PluginData,EntryPtr)+1
 EntryPtr+=1
 
-Templates.Size = UDim2.new(ScaleSlider_Procentage,-6,1,0)
-LayoutEditor.Size = UDim2.new(1-ScaleSlider_Procentage,-6,1,0)
-LayoutEditor.Position = UDim2.new(ScaleSlider_Procentage,6,0,0)
 
---Slider_Input
-temp3 = Instance.new("TextBox") do
-	temp3.AnchorPoint = CacheArray[4]
-	temp3.BackgroundColor3 = InputFieldBackground
-	temp3.BorderColor3 = InputFieldBorder
-	table.insert(Array_FieldBorder,temp3)
-	table.insert(Array_InputField,temp3)
-	temp3.ClearTextOnFocus = false
-	temp3.ClipsDescendants = true
-	temp3.Position = UDim2.new(0.5,-10,0.5,25)
-	temp3.Size = CacheArray[5]
-	temp3.Text = tostring(ScaleSlider_Procentage)
-	temp3.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp3)
-	temp3.TextSize = 20
+
+local ShowSplit:(number)->()
+local ShowVolume:(number)->()
+
+--One page for narrow docks, a tabbed library beside the editor at medium
+--widths and independent libraries when both panes have room.
+ScaleSlider.Parent=Main
+do
+	local code,layouts=temp6,temp7
+	local navigation=Instance.new("Frame")
+	navigation.BackgroundTransparency=1
+	navigation.Size=UDim2.new(1,0,0,30)
+	navigation.Parent=Main
+	local tabs={}::{TextButton}
+	local function Page(text:string,index:number)
+		local button=Instance.new("TextButton")
+		button.FontFace=Font_
+		button.Text=text
+		button.TextSize=16
+		button.TextColor3=BrightText
+		button.BorderSizePixel=0
+		button.AutoButtonColor=false
+		button.Parent=navigation
+		table.insert(Array_BrightText,button)
+		tabs[index]=button
+		Connect(button.MouseButton1Click,function():() SwitchPage(index) end)
+	end
+	Page("Code",1)
+	Page("Layouts",2)
+	Page("Fields",3)
+	local function Caption(label:string):TextLabel
+		local title=Instance.new("TextLabel")
+		title.Text=label
+		title.FontFace=Font_
+		title.TextSize=15
+		title.TextColor3=BrightText
+		title.BackgroundColor3=TabColor
+		title.BorderSizePixel=0
+		title.TextTruncate=Enum.TextTruncate.AtEnd
+		title.ZIndex=2
+		table.insert(Array_BrightText,title)
+		table.insert(Array_Tab,title)
+		return title
+	end
+	local codeTitle=Caption("Code")
+	local layoutTitle=Caption("Layouts")
+	codeTitle.Parent=code
+	layoutTitle.Parent=layouts
+	codeTitle.Size=UDim2.new(1,-102,0,34)
+	layoutTitle.Size=UDim2.new(1,-38,0,34)
+	local columns=Instance.new("Frame")
+	columns.Position=UDim2.fromOffset(0,34)
+	columns.Size=UDim2.new(1,-14,0,24)
+	columns.BackgroundTransparency=1
+	columns.Parent=LayoutEditor
+	local bytes=Caption("Bytes")
+	bytes.Parent=columns
+	local key=Caption("Key")
+	local kind=Caption("Data type")
+	local fallback=Caption("Default")
+	key.Parent=columns
+	kind.Parent=columns
+	fallback.Parent=columns
+	local page=1
+	local libraryPage=1
+	local twoPanes=false
+	local bothLists=false
+	local function PaintTabs()
+		local active=if twoPanes then libraryPage else page
+		for i,button in tabs do
+			button.BackgroundColor3=if i==active then SelectionColor else TabColor
+		end
+	end
+	SwitchPage=function(target:number)
+		if target~=0 then
+			if page==target then return end
+			libraryPage=if target==3 then 2 else target
+			page=target
+		end
+		local active=if twoPanes then libraryPage else page
+		code.Visible=bothLists or active==1
+		layouts.Visible=bothLists or active==2
+		LayoutEditor.Visible=twoPanes or page==3
+		Templates.Visible=twoPanes or page~=3
+		PaintTabs()
+		ClearButtonHover()
+	end
+	Connect(StudioSettings.ThemeChanged,PaintTabs)
+	ResizeEditor=function():()
+		local size=Main.AbsoluteSize
+		local width=math.floor(size.X)
+		if width<=0 or size.Y<=0 then return end
+		local height=math.max(0,size.Y-46)
+		twoPanes=width>=620
+		bothLists=width>=852
+		local left=if twoPanes then math.clamp(math.round(width*ScaleSlider_Procentage),if bothLists then 386 else 192,width-420) else width
+		local right=if twoPanes then width-left-10 else width
+		local navWidth=if bothLists then 0 else left
+		local inset=if bothLists then 0 else 32
+		navigation.Visible=not bothLists
+		navigation.Size=UDim2.fromOffset(navWidth,30)
+		local total=if twoPanes then 2 else 3
+		for i,button in tabs do
+			button.Visible=i<=total
+			button.Position=UDim2.new((i-1)/total,0,0,0)
+			button.Size=UDim2.new(1/total,if i==total then 0 else -1,1,0)
+		end
+		Templates.Position=UDim2.fromOffset(0,inset)
+		Templates.Size=UDim2.fromOffset(left,height-inset)
+		local half=if bothLists then (left-2)//2 else left
+		code.Size=UDim2.fromOffset(half,height-inset)
+		layouts.Position=UDim2.fromOffset(if bothLists then half+2 else 0,0)
+		layouts.Size=UDim2.fromOffset(if bothLists then left-half-2 else left,height-inset)
+		codeTitle.Visible=bothLists
+		layoutTitle.Visible=bothLists
+		LayoutEditor.Position=UDim2.fromOffset(if twoPanes then left+10 else 0,if twoPanes then 0 else inset)
+		LayoutEditor.Size=UDim2.fromOffset(right,height-(if twoPanes then 0 else inset))
+		ScaleSlider.Visible=twoPanes
+		ScaleSlider.Size=UDim2.fromOffset(8,height)
+		ScaleSlider.Position=UDim2.fromOffset(left+5,height*0.5)
+		local row=if right<418 then 72 else 44
+		if row~=FieldHeight then
+			FieldHeight=row
+			--#live<struct>
+			for _,record in LiveBinaryFields do
+				local field--[[FieldEntry]]=record
+				local button=field--[[Button]][2]::ImageButton
+				button.Size=UDim2.new(1,-14,0,row)
+				SetFieldColumns(field--[[Bytes]][3]::Frame,field--[[Key]][4]::Frame,field--[[Kind]][5]::Frame,field--[[Default]][6]::Frame)
+			end
+			--\live
+			List_2.CanvasSize=UDim2.fromOffset(0,Stack_LayoutFields*row)
+		end
+		columns.Visible=row==44
+		local top=if row==44 then 58 else 34
+		List_2.Position=UDim2.fromOffset(0,top)
+		List_2.Size=UDim2.new(1,0,1,-top)
+		if row==44 then
+			SetFieldColumns(bytes,key,kind,fallback)
+		end
+		SwitchPage(0)
+	end
+	Connect(GetPropertyChangedSignal(Main,"AbsoluteSize"),ResizeEditor)
 end
-
-ScaleSlider.Position = UDim2.fromScale(ScaleSlider_Procentage,0.5)
-ScaleSlider.Parent = Main
-
-Connect(temp3.FocusLost,function():()
-	local x = tonumber((temp3::TextBox).Text) or 0.4
-	local Procentage = ((math.clamp(x,0,1)*255)//1)/255
-	ScaleSlider_Procentage=Procentage
-	do local propertyTarget = temp3::TextBox; propertyTarget.Text = tostring(Procentage) end
-	Templates.Size = UDim2.new(Procentage,-6,1,0)
-	LayoutEditor.Size = UDim2.new(1-Procentage,-6,1,0)
-	LayoutEditor.Position = UDim2.new(Procentage,6,0,0)
-	ScaleSlider.Position = UDim2.fromScale(Procentage,0.5)
-end)
 
 local PluginMouse = plugin:GetMouse()
 
@@ -4149,14 +4070,11 @@ local PluginMouse = plugin:GetMouse()
 local drag_Connection:RBXScriptConnection?
 local drag_Function = function():()
 	local pointer = Widget:GetRelativeMousePosition()+Widget.AbsolutePosition
-	local fraction = math.clamp((pointer.X-Main.AbsolutePosition.X)/math.max(1,Main.AbsoluteSize.X),0,1)
+	local fraction = math.clamp((pointer.X-Main.AbsolutePosition.X-5)/math.max(1,Main.AbsoluteSize.X),0,1)
 	local Procentage = ((fraction*255+0.5)//1)/255
 	ScaleSlider_Procentage=Procentage
-	do local propertyTarget = temp3::TextBox; propertyTarget.Text = tostring(Procentage) end
-	Templates.Size = UDim2.new(Procentage,-6,1,0)
-	LayoutEditor.Size = UDim2.new(1-Procentage,-6,1,0)
-	LayoutEditor.Position = UDim2.new(Procentage,6,0,0)
-	ScaleSlider.Position = UDim2.fromScale(Procentage,0.5)
+	ShowSplit(Procentage)
+	ResizeEditor()
 end
 local drag_Object:InputObject?
 local drag_Release_Connection:RBXScriptConnection?
@@ -4410,57 +4328,47 @@ local gc_Assemblers = {}::{string}--Lower
 
 
 
-local temp9  = function(Frame:Frame,UpperFrame:Frame,Button:ImageButton,IdleColor:Color3,HoverColor:Color3,ClickColor:Color3):()
-	local _IsEntered = false
-	Connect(Button.MouseEnter,function():()
-		_IsEntered = true
-		Frame.BackgroundColor3 = HoverColor
-		UpperFrame.BackgroundColor3 = HoverColor
-	end)
-	Connect(Button.MouseLeave,function():()
-		_IsEntered = false
-		Frame.BackgroundColor3 = IdleColor
-		UpperFrame.BackgroundColor3 = IdleColor
-	end)
-	Connect(Button.MouseButton1Down,function():()
-		Frame.BackgroundColor3 = ClickColor
-		UpperFrame.BackgroundColor3 = ClickColor
-	end)
-	Connect(Button.MouseButton1Up,function():()
-		local Color = if _IsEntered then HoverColor else IdleColor
-		Frame.BackgroundColor3 = Color
-		UpperFrame.BackgroundColor3 = Color
-	end)
+local temp9=function(caption:string,icon:string,right:boolean):(ImageButton)
+	local button=Instance.new("ImageButton")
+	button.AutoButtonColor=true
+	button.BorderSizePixel=0
+	button.ImageTransparency=1
+	button.AnchorPoint=Vector2.yAxis
+	button.Size=UDim2.new(0.5,-6,0,36)
+	button.Position=UDim2.new(if right then 0.5 else 0,if right then 2 else 4,1,-4)
+	button.BackgroundColor3=if right then Color3_Blue else TabColor
+	if not right then table.insert(Array_Tab,button) end
+	button.ZIndex=7
+	local iconLabel=Instance.new("ImageLabel")
+	iconLabel.BackgroundTransparency=1
+	iconLabel.Image=icon
+	iconLabel.Size=UDim2.fromOffset(26,26)
+	iconLabel.Position=UDim2.fromOffset(7,5)
+	iconLabel.Parent=button
+	table.insert(Icons_List,iconLabel)
+	local label=Instance.new("TextLabel")
+	label.BackgroundTransparency=1
+	label.FontFace=Font_
+	label.TextSize=18
+	label.Text=caption
+	label.TextColor3=if right then Color3_White else BrightText
+	local function Align()
+		local left=if iconLabel.Visible then 34 else 0
+		label.Position=UDim2.fromOffset(left,0)
+		label.Size=UDim2.new(1,-left,1,0)
+	end
+	Connect(GetPropertyChangedSignal(iconLabel,"Visible"),Align)
+	Align()
+	if not right then
+		iconLabel.ImageColor3=BrightText
+		table.insert(Array_Bright_Image,iconLabel)
+		table.insert(Array_BrightText,label)
+	end
+	label.Parent=button
+	button.Parent=Main
+	return button
 end
-local temp8 = Instance.new("Frame") do
-	temp8.AnchorPoint = Vector2_Half_Zero
-	temp8.BackgroundColor3 = Color3_Blue
-	temp8.BorderSizePixel = 0
-	temp8.Position = UDim2.new(0.75,0,0.7,115)
-	temp8.Size = CacheArray[58]
-	temp8.ZIndex = -5
-	temp8.Parent = LayoutEditor
-end
---[Children] {
-temp6 = Instance.new("UICorner") do
-	temp6.CornerRadius = CacheArray[20]
-	temp6.Parent = temp8
-end
-temp4 = Instance.new("Frame") do
-	temp4.BorderSizePixel = 0
-	temp4.BackgroundColor3 = Color3_Blue
-	temp4.Size = CacheArray[37]
-	temp4.ZIndex = -6
-	temp4.Parent = temp8
-end
-temp6 = Instance.new("ImageButton") do
-	temp6.AutoButtonColor = false
-	temp6.ImageTransparency = 1
-	temp6.BackgroundTransparency = 1
-	temp6.Size = CacheArray[7]
-	temp6.ZIndex = -4
-	temp6.Parent = temp8
-end
+local temp6:any=temp9("Compile","rbxassetid://116737068396089",true)
 --Compiler press
 local Compiler_Output:Script?=nil
 Connect(temp6.MouseButton1Click,function():()
@@ -4539,145 +4447,21 @@ Connect(temp6.MouseButton1Click,function():()
 	end)
 	OpenScriptDocumentAsync(ScriptEditorService,script)
 end)
-temp9(temp8,temp4,temp6,Color3_Blue,Color3.new(0.133333, 0.25098, 0.670588),Color3_Blue_Click)
-temp4 = Instance.new("Frame") do
-	temp4.BackgroundTransparency = 1
-	temp4.Size = CacheArray[7]
-	temp4.ZIndex = -5
-	temp4.Parent = temp8
-end
---[Children] {
-temp6 = Instance.new("UIListLayout") do
-	temp6.FillDirection = Enum.FillDirection.Horizontal
-	temp6.SortOrder = Enum.SortOrder.LayoutOrder
-	temp6.Parent = temp4
-end
-temp6 = Instance.new("TextLabel") do
-	temp6.BackgroundTransparency = 1
-	temp6.FontFace = Font_
-	temp6.Size = CacheArray[7]
-	temp6.Text = "Compile"
-	temp6.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp6)
-	temp6.TextScaled = true
-	temp6.Parent = temp4
-end
---[Children] {
-temp5 = Instance.new("UIFlexItem") do
-	temp5.FlexMode = Enum.UIFlexMode.Fill
-	temp5.Parent = temp6
-end
---}
-temp6 = Instance.new("ImageLabel") do
-	temp6.BackgroundTransparency = 1
-	temp6.Image = "rbxassetid://116737068396089"
-	temp6.ImageColor3 = BrightText
-	table.insert(Icons_List,temp6)
-	temp6.Size = CacheArray[7]
-	temp6.Parent = temp4
-end
---[Children] {
-Instance.new("UIAspectRatioConstraint",temp6)
---}
---}
-
---Settings button
-
-local temp11 = Color3.new(0,0.655,0)
-
-temp8 = Instance.new("Frame") do
-	temp8.Active = true
-	temp8.AnchorPoint = Vector2_Half_Zero
-	temp8.BackgroundColor3 = temp11
-	temp8.BorderSizePixel = 0
-	temp8.Position = UDim2.new(0.25,0,0.7,115)
-	temp8.Size = CacheArray[58]
-	temp8.ZIndex = -5
-	temp8.Parent = LayoutEditor
-end
---[Children] {
-temp4 = Instance.new("Frame") do
-	temp4.Active = true
-	temp4.BorderSizePixel = 0
-	temp4.BackgroundColor3 = temp11
-	temp4.Size = CacheArray[37]
-	temp4.ZIndex = -6
-	temp4.Parent = temp8
-end
-temp6 = Instance.new("ImageButton") do
-	temp6.AutoButtonColor = false
-	temp6.BackgroundTransparency = 1
-	temp6.ImageTransparency = 1
-	temp6.Size = CacheArray[7]
-	temp6.ZIndex = -4
-	temp6.Parent = temp8
-end
+temp6=temp9("Settings","rbxassetid://128979304287575",false)
 local Settings_Tab = Instance.new("Frame") do
 	Settings_Tab.BackgroundTransparency = 1
 	Settings_Tab.Size = CacheArray[7]
 	Settings_Tab.Visible = false
-	Settings_Tab.Parent = Main
+	Settings_Tab.Parent = Widget
 end
 --Settings press
 Connect(temp6.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	Templates.Visible = false
-	LayoutEditor.Visible = false
-	ScaleSlider.Visible = false
+	Main.Visible = false
+	ClearButtonHover()
 	Settings_Tab.Visible = true
 end)
 --}
-temp9(temp8,temp4,temp6,temp11,Color3.new(0, 0.34902, 0),Color3.new(0, 0.196078, 0))
-temp6 = Instance.new("UICorner") do
-	temp6.CornerRadius = CacheArray[20]
-	temp6.Parent = temp8
-end
-temp6 = Instance.new("Frame") do
-	temp6.BackgroundTransparency = 1
-	temp6.Size = CacheArray[7]
-	temp6.ZIndex = -5
-	temp6.Parent = temp8
-end
-
---[Children] {
-temp4 = Instance.new("UIListLayout") do
-	temp4.FillDirection = Enum.FillDirection.Horizontal
-	temp4.SortOrder = Enum.SortOrder.LayoutOrder
-	temp4.Parent = temp6
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Size = CacheArray[7]
-	temp4.Text = "Settings"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextScaled = true
-	temp4.ZIndex = -5
-	temp4.Parent = temp6
-end
---[Children] {
-temp5 = Instance.new("UIFlexItem") do
-	temp5.FlexMode = Enum.UIFlexMode.Fill
-	temp5.Parent = temp4
-end
---}
-
-temp4 = Instance.new("ImageLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.Image = "rbxassetid://128979304287575"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	table.insert(Icons_List,temp4)
-	temp4.Size = CacheArray[7]
-	temp4.ZIndex = -5
-	temp4.Parent = temp6
-end
---[Children] {
-Instance.new("UIAspectRatioConstraint",temp4)
---}
---}
-
 
 --Settings tab
 local SavingThread:thread
@@ -4719,9 +4503,78 @@ local AutoSave_Con = Instance.new("ImageButton") do
 	AutoSave_Con.Size = CacheArray[5]
 end
 
-local Bold_Font:any = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal)
-local UDim2_new_1_i50_0_3_OR_AUTOSAVE = UDim2.new(1,-50,0,3)
-local UDim2_new_0_3_1_i63:any = UDim2.new(0,3,1,-63)
+local temp4:any
+local temp8:any
+local temp11:any
+local Bold_Font:any
+local UDim2_new_1_i50_0_3_OR_AUTOSAVE:any
+local UDim2_new_0_3_1_i63:any
+local SettingsSection:(string,number)->ScrollingFrame
+local SettingsLabel:(GuiObject,string,number,number)->()
+do
+	local pages={}::{ScrollingFrame}
+	local buttons={}::{TextButton}
+	local active=1
+	local function Show(index:number)
+		active=index
+		for i,button in buttons do
+			pages[i].Visible=i==index
+			button.BackgroundColor3=if i==index then SelectionColor else TabColor
+		end
+	end
+	SettingsSection=function(name:string,height:number):ScrollingFrame
+		local index=#pages+1
+		local frame=Instance.new("ScrollingFrame")
+		frame.BackgroundTransparency=1
+		frame.BorderSizePixel=0
+		frame.Position=UDim2.fromOffset(0,38)
+		frame.Size=UDim2.new(1,0,1,-38)
+		frame.CanvasSize=UDim2.fromOffset(0,height)
+		frame.ScrollBarThickness=6
+		frame.ScrollBarImageColor3=ScrollBarColor
+		frame.ScrollingDirection=Enum.ScrollingDirection.Y
+		frame.Visible=index==1
+		frame.Parent=Settings_Tab
+		local button=Instance.new("TextButton")
+		button.BorderSizePixel=0
+		button.BackgroundColor3=if index==1 then SelectionColor else TabColor
+		button.AutoButtonColor=false
+		button.FontFace=Font_
+		button.TextColor3=BrightText
+		button.TextSize=15
+		button.Text=name
+		button.Position=UDim2.new((index-1)/3,-18*(index-1),0,0)
+		button.Size=UDim2.new(1/3,-19,0,33)
+		button.Parent=Settings_Tab
+		table.insert(Array_BrightText,button)
+		pages[index]=frame
+		buttons[index]=button
+		Connect(button.MouseButton1Click,function():() Show(index) end)
+		Connect(GetPropertyChangedSignal(frame,"CanvasPosition"),ClearButtonHover)
+		return frame
+	end
+	Connect(StudioSettings.ThemeChanged,function():()
+		local shade=GetColor(StudioSettings.Theme,Enum.StudioStyleGuideColor.ScrollBar)
+		for _,page in pages do page.ScrollBarImageColor3=shade end
+		Show(active)
+	end)
+	SettingsLabel=function(parent:GuiObject,caption:string,y:number,reserve:number)
+		local label=Instance.new("TextLabel")
+		label.BackgroundColor3=TabColor
+		label.BorderSizePixel=0
+		label.TextColor3=BrightText
+		label.TextXAlignment=Enum.TextXAlignment.Left
+		label.TextSize=16
+		label.TextTruncate=Enum.TextTruncate.AtEnd
+		label.FontFace=Font_
+		label.Position=UDim2.fromOffset(5,y)
+		label.Size=UDim2.new(1,-reserve-14,0,36)
+		label.Text="  "..caption
+		label.Parent=parent
+		table.insert(Array_Tab,label)
+		table.insert(Array_BrightText,label)
+	end
+end
 
 
 
@@ -4732,156 +4585,53 @@ end
 
 
 temp4 = Instance.new("TextButton") do
-	temp4.AnchorPoint = Vector2.xAxis
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Position = UDim2.fromScale(1,0)--Single use, no need caching
-	temp4.Size = CacheArray[5]
-	temp4.Text = "➡"
-	temp4.TextColor3 = BrightText
+	temp4.AnchorPoint=Vector2.xAxis
+	temp4.BackgroundColor3=TabColor
+	temp4.BorderSizePixel=0
+	temp4.FontFace=Font_
+	temp4.Position=UDim2.fromScale(1,0)
+	temp4.Size=UDim2.fromOffset(54,33)
+	temp4.Text="Back"
+	temp4.TextColor3=BrightText
+	table.insert(Array_Tab,temp4)
 	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
+	temp4.TextSize=16
 	temp4.Parent = Settings_Tab
 end
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	Templates.Visible = true
-	LayoutEditor.Visible = true
-	ScaleSlider.Visible = true
+	Main.Visible = true
+	ResizeEditor()
 	Settings_Tab.Visible = false
 end)
 
 --[Children] {
-local temp_Folder = Instance.new("Frame") do
-	temp_Folder.BackgroundTransparency = 1
-	temp_Folder.Size = CacheArray[38]
-	temp_Folder.Parent = Settings_Tab
-end
---[Children] {
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Size = CacheArray[3]
-	temp4.Text = "Export"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[3]
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Position = CacheArray[28]
-	temp4.Size = CacheArray[3]
-	temp4.Text = "Import"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	temp4.BorderSizePixel = 0
-	table.insert(Array_ColorFrame,temp4)
-	temp4.Position = UDim2.new(0.5,0,0,12)
-	temp4.Size = UDim2.new(0,3,1,-12)
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[26]
-	temp4.Size = CacheArray[59]
-	temp4.Text = "Code"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = UDim2.new(0.167,28,0,50)
-	temp4.Size = CacheArray[60]
-	temp4.Text = "Binary Layout"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[61]
-	temp4.Size = CacheArray[62]
-	temp4.Text = "All"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp = UDim2.fromOffset(45,45)
-temp4 = Instance.new("ImageLabel") do
-	temp4.AnchorPoint = Vector2.one
-	temp4.BackgroundTransparency = 1
-	temp4.Image = "rbxassetid://88272104939493"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = CacheArray[63]
-	temp4.Size = temp
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("ImageLabel") do
-	temp4.AnchorPoint = Vector2.yAxis
-	temp4.BackgroundTransparency = 1
-	temp4.Image = "rbxassetid://121989097272758"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = CacheArray[63]
-	temp4.Size = temp
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[61]
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = UDim2.new(0.167,25,0,50)
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
+local temp_Folder:any=SettingsSection("Transfer",166)
+do
+	local function heading(title:string,x:number)
+		local label=Instance.new("TextLabel")
+		label.Text=title
+		label.TextSize=14
+		label.FontFace=Font_
+		label.TextColor3=BrightText
+		label.BackgroundTransparency=1
+		label.Position=UDim2.new(1,x,0,0)
+		label.Size=UDim2.fromOffset(39,26)
+		label.Parent=temp_Folder
+		table.insert(Array_BrightText,label)
+	end
+	heading("Export",-86)
+	heading("Import",-47)
+	SettingsLabel(temp_Folder,"Code",28,82)
+	SettingsLabel(temp_Folder,"Binary layouts",72,82)
+	SettingsLabel(temp_Folder,"All data",116,82)
 end
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://88272104939493"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = UDim2.new(0.083,25,1,-15)
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-51,0,31)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 --Code_Export_Button
@@ -4893,7 +4643,6 @@ local Export_Script:LuaSourceContainer?=nil
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
 
-	local Font_ = Font_
 	local IsBinaryFormat = true
 	local PromptSave = false
 	local CompressionLvl = 22
@@ -4906,9 +4655,9 @@ Connect(temp4.MouseButton1Click,function():()
 		Ok.FontFace = Font_
 		Ok.Position = Ok_Pos
 		Ok.Size = Ok_Size
-		Ok.Text = "Ok"
+		Ok.Text = "Export"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 		Ok.Parent = Window
 	end
@@ -4945,18 +4694,17 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.ZIndex = 9
 		temp.Parent = Ok
 	end
-	local UDim2_fromScale_0_19__0_344 = CacheArray[39]
 	--Save_Label
 	temp = Instance.new("TextLabel") do
 		temp.AnchorPoint = Vector2.one
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[65]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(1,-48,0.93,0)
+		temp.Size = UDim2.new(0.24,0,0,36)
 		temp.Text = "Save"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 40
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 16
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -4966,8 +4714,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Save_Button.AutoButtonColor = false
 		Save_Button.BackgroundTransparency = 1
 		Save_Button.Image = "rbxassetid://78966475852487"
-		Save_Button.Position = CacheArray[66]
-		Save_Button.Size = CacheArray[5]
+		Save_Button.Position = UDim2.new(1,-9,0.93,0)
+		Save_Button.Size = UDim2.fromOffset(34,34)
 		Save_Button.Parent = Window
 	end
 
@@ -4985,12 +4733,12 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.AnchorPoint = Vector2_Half_One
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[40]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(0.19,0,0.94,0)
+		temp.Size = UDim2.new(0.34,0,0,36)
 		temp.Text = "Compression"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 16
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 14
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -5000,11 +4748,11 @@ Connect(temp4.MouseButton1Click,function():()
 		Compression.BorderSizePixel = 0
 		Compression.ClearTextOnFocus = false
 		Compression.FontFace = Font_
-		Compression.Position = CacheArray[41]
-		Compression.Size = CacheArray[42]
+		Compression.Position = UDim2.new(0.445,0,0.94,0)
+		Compression.Size = UDim2.fromOffset(38,34)
 		Compression.Text = "22"
 		Compression.TextColor3 = Color3_Black
-		Compression.TextSize = 50
+		Compression.TextSize = 18
 		Compression.ZIndex = 10
 		Compression.Parent = Window
 	end
@@ -5057,8 +4805,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Binary.Size = Ok_Size
 		Binary.Text = "Binary"
 		Binary.TextColor3 = Color3_Black
-		Binary.TextSize = 50
-		Binary.TextTruncate = Enum.TextTruncate.SplitWord
+		Binary.TextSize = 18
+		Binary.TextTruncate = Enum.TextTruncate.AtEnd
 		Binary.ZIndex = 10
 		Binary.Parent = Window
 	end
@@ -5117,8 +4865,8 @@ Connect(temp4.MouseButton1Click,function():()
 		JSON.Size = Ok_Size
 		JSON.Text = "JSON"
 		JSON.TextColor3 = Color3_Black
-		JSON.TextSize = 50
-		JSON.TextTruncate = Enum.TextTruncate.SplitWord
+		JSON.TextSize = 18
+		JSON.TextTruncate = Enum.TextTruncate.AtEnd
 		JSON.ZIndex = 10
 		JSON.Parent = Window
 	end
@@ -5235,13 +4983,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://88272104939493"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = CacheArray[67]
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-51,0,75)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 --BinaryLayout_Export_Button
@@ -5249,7 +4995,6 @@ ExportImport_Button_Hover(temp4,"Export binary layouts")
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
 
-	local Font_ = Font_
 	local IsBinaryFormat = true
 	local PromptSave = false
 	local CompressionLvl = 22
@@ -5264,7 +5009,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Ok.Size = Ok_Size
 		Ok.Text = "Ok"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 		Ok.Parent = Window
 	end
@@ -5301,18 +5046,17 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.ZIndex = 9
 		temp.Parent = Ok
 	end
-	local UDim2_fromScale_0_19__0_344 = CacheArray[39]
 	--Save_Label
 	temp = Instance.new("TextLabel") do
 		temp.AnchorPoint = Vector2.one
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[65]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(1,-48,0.93,0)
+		temp.Size = UDim2.new(0.24,0,0,36)
 		temp.Text = "Save"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 40
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 16
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -5322,8 +5066,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Save_Button.AutoButtonColor = false
 		Save_Button.BackgroundTransparency = 1
 		Save_Button.Image = "rbxassetid://78966475852487"
-		Save_Button.Position = CacheArray[66]
-		Save_Button.Size = CacheArray[5]
+		Save_Button.Position = UDim2.new(1,-9,0.93,0)
+		Save_Button.Size = UDim2.fromOffset(34,34)
 		Save_Button.Parent = Window
 	end
 
@@ -5341,12 +5085,12 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.AnchorPoint = Vector2_Half_One
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[40]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(0.19,0,0.94,0)
+		temp.Size = UDim2.new(0.34,0,0,36)
 		temp.Text = "Compression"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 16
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 14
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -5356,11 +5100,11 @@ Connect(temp4.MouseButton1Click,function():()
 		Compression.BorderSizePixel = 0
 		Compression.ClearTextOnFocus = false
 		Compression.FontFace = Font_
-		Compression.Position = CacheArray[41]
-		Compression.Size = CacheArray[42]
+		Compression.Position = UDim2.new(0.445,0,0.94,0)
+		Compression.Size = UDim2.fromOffset(38,34)
 		Compression.Text = "22"
 		Compression.TextColor3 = Color3_Black
-		Compression.TextSize = 50
+		Compression.TextSize = 18
 		Compression.ZIndex = 10
 		Compression.Parent = Window
 	end
@@ -5413,8 +5157,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Binary.Size = Ok_Size
 		Binary.Text = "Binary"
 		Binary.TextColor3 = Color3_Black
-		Binary.TextSize = 50
-		Binary.TextTruncate = Enum.TextTruncate.SplitWord
+		Binary.TextSize = 18
+		Binary.TextTruncate = Enum.TextTruncate.AtEnd
 		Binary.ZIndex = 10
 		Binary.Parent = Window
 	end
@@ -5473,8 +5217,8 @@ Connect(temp4.MouseButton1Click,function():()
 		JSON.Size = Ok_Size
 		JSON.Text = "JSON"
 		JSON.TextColor3 = Color3_Black
-		JSON.TextSize = 50
-		JSON.TextTruncate = Enum.TextTruncate.SplitWord
+		JSON.TextSize = 18
+		JSON.TextTruncate = Enum.TextTruncate.AtEnd
 		JSON.ZIndex = 10
 		JSON.Parent = Window
 	end
@@ -5639,13 +5383,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://88272104939493"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = UDim2.new(0.417,13,1,-15)
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-51,0,119)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 
@@ -5654,7 +5396,6 @@ ExportImport_Button_Hover(temp4,"Export all plugin data")
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
 
-	local Font_ = Font_
 	local IsBinaryFormat = true
 	local PromptSave = false
 	local CompressionLvl = 22
@@ -5669,7 +5410,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Ok.Size = Ok_Size
 		Ok.Text = "Ok"
 		Ok.TextColor3 = Color3_Black
-		Ok.TextSize = 50
+		Ok.TextSize = 18
 		Ok.ZIndex = 10
 		Ok.Parent = Window
 	end
@@ -5706,18 +5447,17 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.ZIndex = 9
 		temp.Parent = Ok
 	end
-	local UDim2_fromScale_0_19__0_344 = CacheArray[39]
 	--Save_Label
 	temp = Instance.new("TextLabel") do
 		temp.AnchorPoint = Vector2.one
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[65]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(1,-48,0.93,0)
+		temp.Size = UDim2.new(0.24,0,0,36)
 		temp.Text = "Save"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 40
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 16
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -5727,8 +5467,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Save_Button.AutoButtonColor = false
 		Save_Button.BackgroundTransparency = 1
 		Save_Button.Image = "rbxassetid://78966475852487"
-		Save_Button.Position = CacheArray[66]
-		Save_Button.Size = CacheArray[5]
+		Save_Button.Position = UDim2.new(1,-9,0.93,0)
+		Save_Button.Size = UDim2.fromOffset(34,34)
 		Save_Button.Parent = Window
 	end
 
@@ -5747,12 +5487,12 @@ Connect(temp4.MouseButton1Click,function():()
 		temp.AnchorPoint = Vector2_Half_One
 		temp.BackgroundTransparency = 1
 		temp.FontFace = Font_
-		temp.Position = CacheArray[40]
-		temp.Size = UDim2_fromScale_0_19__0_344
+		temp.Position = UDim2.new(0.19,0,0.94,0)
+		temp.Size = UDim2.new(0.34,0,0,36)
 		temp.Text = "Compression"
 		temp.TextColor3 = Color3_Black
-		temp.TextSize = 16
-		temp.TextTruncate = Enum.TextTruncate.SplitWord
+		temp.TextSize = 14
+		temp.TextTruncate = Enum.TextTruncate.AtEnd
 		temp.ZIndex = 10
 		temp.Parent = Window
 	end
@@ -5762,11 +5502,11 @@ Connect(temp4.MouseButton1Click,function():()
 		Compression.BorderSizePixel = 0
 		Compression.ClearTextOnFocus = false
 		Compression.FontFace = Font_
-		Compression.Position = CacheArray[41]
-		Compression.Size = CacheArray[42]
+		Compression.Position = UDim2.new(0.445,0,0.94,0)
+		Compression.Size = UDim2.fromOffset(38,34)
 		Compression.Text = "22"
 		Compression.TextColor3 = Color3_Black
-		Compression.TextSize = 50
+		Compression.TextSize = 18
 		Compression.ZIndex = 10
 		Compression.Parent = Window
 	end
@@ -5819,8 +5559,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Binary.Size = Ok_Size
 		Binary.Text = "Binary"
 		Binary.TextColor3 = Color3_Black
-		Binary.TextSize = 50
-		Binary.TextTruncate = Enum.TextTruncate.SplitWord
+		Binary.TextSize = 18
+		Binary.TextTruncate = Enum.TextTruncate.AtEnd
 		Binary.ZIndex = 10
 		Binary.Parent = Window
 	end
@@ -5879,8 +5619,8 @@ Connect(temp4.MouseButton1Click,function():()
 		JSON.Size = Ok_Size
 		JSON.Text = "JSON"
 		JSON.TextColor3 = Color3_Black
-		JSON.TextSize = 50
-		JSON.TextTruncate = Enum.TextTruncate.SplitWord
+		JSON.TextSize = 18
+		JSON.TextTruncate = Enum.TextTruncate.AtEnd
 		JSON.ZIndex = 10
 		JSON.Parent = Window
 	end
@@ -6175,78 +5915,13 @@ Connect(temp4.MouseButton1Click,function():()
 end)
 --[Children] {
 Instance.new("UIAspectRatioConstraint",temp4)
---}
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[3]
-	temp4.Size = CacheArray[59]
-	temp4.Text = "Code"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = UDim2.new(0.667,0,0,50)
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[17]
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = UDim2.new(0.667,3,0,50)
-	temp4.Size = CacheArray[60]
-	temp4.Text = "Binary Layout"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[68]
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[68]
-	temp4.Size = CacheArray[62]
-	temp4.Text = "All"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
+
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://121989097272758"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = UDim2.new(0.583,0,1,-15)
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-12,0,31)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 
@@ -6254,7 +5929,6 @@ end
 ExportImport_Button_Hover(temp4,"Import code saves")
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	local Font_ = Font_
 	local SkipMerge_Conflict = false--If false then override existing matches
 	local Merge = false
 
@@ -6268,7 +5942,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Paste.Size = Ok_Size
 		Paste.Text = "Paste"
 		Paste.TextColor3 = Color3_Black
-		Paste.TextSize = 50
+		Paste.TextSize = 18
 		Paste.ZIndex = 10
 		Paste.Parent = Window
 	end
@@ -6315,7 +5989,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Browse.Size = Ok_Size
 		Browse.Text = "Browse"
 		Browse.TextColor3 = Color3_Black
-		Browse.TextSize = 50
+		Browse.TextSize = 18
 		Browse.ZIndex = 10
 		Browse.Parent = Window
 	end
@@ -6358,9 +6032,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Text_Label.FontFace = Font_
 		Text_Label.Position = AreYouSure_Pos
 		Text_Label.Size = AreYouSure_Size
-		Text_Label.Text = "Select or Paste Save"
+		Text_Label.Text = "Choose an import source"
+		Text_Label.TextWrapped = true
 		Text_Label.TextColor3 = Color3_Black
-		Text_Label.TextSize = 40
+		Text_Label.TextSize = 18
 		Text_Label.ZIndex = 10
 		Text_Label.Parent = Window
 	end
@@ -6380,10 +6055,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Merge_Overide.FontFace = Font_
 		Merge_Overide.Position = CacheArray[1]
 		Merge_Overide.Size = Ok_Size
-		Merge_Overide.Text = "Override"
+		Merge_Overide.Text = "Overwrite"
 		Merge_Overide.TextColor3 = Color3_Black
-		Merge_Overide.TextSize = 50
-		Merge_Overide.TextTruncate = Enum.TextTruncate.SplitWord
+		Merge_Overide.TextSize = 18
+		Merge_Overide.TextTruncate = Enum.TextTruncate.AtEnd
 		Merge_Overide.ZIndex = 10
 		Merge_Overide.Visible = false
 		Merge_Overide.Parent = Window
@@ -6443,8 +6118,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Mergle_Skip.Size = Ok_Size
 		Mergle_Skip.Text = "Skip"
 		Mergle_Skip.TextColor3 = Color3_Black
-		Mergle_Skip.TextSize = 50
-		Mergle_Skip.TextTruncate = Enum.TextTruncate.SplitWord
+		Mergle_Skip.TextSize = 18
+		Mergle_Skip.TextTruncate = Enum.TextTruncate.AtEnd
 		Mergle_Skip.ZIndex = 10
 		Mergle_Skip.Visible = false
 		Mergle_Skip.Parent = Window
@@ -6492,7 +6167,7 @@ Connect(temp4.MouseButton1Click,function():()
 		MergeOrReplace.BackgroundTransparency = 1
 		MergeOrReplace.Image = "rbxassetid://93215350369553"
 		MergeOrReplace.Position = Ok_Pos
-		MergeOrReplace.Size = CacheArray[5]
+		MergeOrReplace.Size = UDim2.fromOffset(36,36)
 		MergeOrReplace.Parent = Window
 	end
 	Connect(MergeOrReplace.MouseButton1Click,function():()
@@ -6513,14 +6188,13 @@ Connect(temp4.MouseButton1Click,function():()
 		Text_Label.Visible = true
 	end)
 	local ParseImport = function(str:string):()
-		local Destroy = Destroy
 		Selected_Color_Key = nil
 		local _Selected_Color_Window = Selected_Color_Window
 		Selected_Color_Window = nil
 		if _Selected_Color_Window then
 			_Selected_Color_Window.BackgroundColor3 = TabColor
 		end
-		Actions_SavedCode.Text = ""
+		Actions_SavedCode.Text = "No code selected"
 		if string.sub(str,1,4)=="KLUv" then
 			--valid ZSTD format
 			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
@@ -6567,7 +6241,7 @@ Connect(temp4.MouseButton1Click,function():()
 					Destroy(v)
 					CodeSave_ForSearch[i]=nil
 				end
-				Actions_SavedCode.Text = ""
+				Actions_SavedCode.Text = "No code selected"
 				while i < n do
 					i+=1
 					--repeat while not all slots loaded
@@ -6732,13 +6406,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://121989097272758"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = UDim2.new(0.75,0,1,-15)
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-12,0,75)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 
@@ -6746,7 +6418,6 @@ end
 ExportImport_Button_Hover(temp4,"Import binary layouts")
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	local Font_ = Font_
 	local SkipMerge_Conflict = false--If false then override existing matches
 	local Merge = false
 
@@ -6760,7 +6431,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Paste.Size = Ok_Size
 		Paste.Text = "Paste"
 		Paste.TextColor3 = Color3_Black
-		Paste.TextSize = 50
+		Paste.TextSize = 18
 		Paste.ZIndex = 10
 		Paste.Parent = Window
 	end
@@ -6807,7 +6478,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Browse.Size = Ok_Size
 		Browse.Text = "Browse"
 		Browse.TextColor3 = Color3_Black
-		Browse.TextSize = 50
+		Browse.TextSize = 18
 		Browse.ZIndex = 10
 		Browse.Parent = Window
 	end
@@ -6850,9 +6521,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Text_Label.FontFace = Font_
 		Text_Label.Position = AreYouSure_Pos
 		Text_Label.Size = AreYouSure_Size
-		Text_Label.Text = "Select or Paste Save"
+		Text_Label.Text = "Choose an import source"
+		Text_Label.TextWrapped = true
 		Text_Label.TextColor3 = Color3_Black
-		Text_Label.TextSize = 40
+		Text_Label.TextSize = 18
 		Text_Label.ZIndex = 10
 		Text_Label.Parent = Window
 	end
@@ -6872,10 +6544,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Merge_Overide.FontFace = Font_
 		Merge_Overide.Position = CacheArray[1]
 		Merge_Overide.Size = Ok_Size
-		Merge_Overide.Text = "Override"
+		Merge_Overide.Text = "Overwrite"
 		Merge_Overide.TextColor3 = Color3_Black
-		Merge_Overide.TextSize = 50
-		Merge_Overide.TextTruncate = Enum.TextTruncate.SplitWord
+		Merge_Overide.TextSize = 18
+		Merge_Overide.TextTruncate = Enum.TextTruncate.AtEnd
 		Merge_Overide.ZIndex = 10
 		Merge_Overide.Visible = false
 		Merge_Overide.Parent = Window
@@ -6935,8 +6607,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Mergle_Skip.Size = Ok_Size
 		Mergle_Skip.Text = "Skip"
 		Mergle_Skip.TextColor3 = Color3_Black
-		Mergle_Skip.TextSize = 50
-		Mergle_Skip.TextTruncate = Enum.TextTruncate.SplitWord
+		Mergle_Skip.TextSize = 18
+		Mergle_Skip.TextTruncate = Enum.TextTruncate.AtEnd
 		Mergle_Skip.ZIndex = 10
 		Mergle_Skip.Visible = false
 		Mergle_Skip.Parent = Window
@@ -6984,7 +6656,7 @@ Connect(temp4.MouseButton1Click,function():()
 		MergeOrReplace.BackgroundTransparency = 1
 		MergeOrReplace.Image = "rbxassetid://93215350369553"
 		MergeOrReplace.Position = Ok_Pos
-		MergeOrReplace.Size = CacheArray[5]
+		MergeOrReplace.Size = UDim2.fromOffset(36,36)
 		MergeOrReplace.Parent = Window
 	end
 	Connect(MergeOrReplace.MouseButton1Click,function():()
@@ -7005,7 +6677,6 @@ Connect(temp4.MouseButton1Click,function():()
 		Text_Label.Visible = true
 	end)
 	local ParseImport = function(str:string):()
-		local Destroy = Destroy
 		if string.sub(str,1,4)=="KLUv" then
 			--valid ZSTD format
 			local buff = Base64Decode(EncodingService,buffer.fromstring(str))
@@ -7044,17 +6715,17 @@ Connect(temp4.MouseButton1Click,function():()
 			local i = 0--slots completed
 
 			for i,v in LiveBinaryFields do
-				Destroy(v)
+				Destroy(v--[[Button]][2]::ImageButton)
 				LiveBinaryFields[i]=nil
 			end
-			KeyCount.Text = "0"
+			UpdateFieldTitle()
 			SelectedBinaryField_Index=nil
 			SelectedBinaryField_Window = nil
 
-			table.clear(IndexChangedSignal)
+
 			table.clear(ByteConsumptionFields)
 			Selected_Color_Key_BinaryLayout=nil
-			Actions_BanaryLayout.Text = ""
+			Actions_BanaryLayout.Text = "No layout selected"
 
 			if not Merge then
 				--clean up current ones
@@ -7205,16 +6876,16 @@ Connect(temp4.MouseButton1Click,function():()
 			end
 			PlaySound("rbxassetid://18256020821",2)
 			for i,v in LiveBinaryFields do
-				Destroy(v)
+				Destroy(v--[[Button]][2]::ImageButton)
 				LiveBinaryFields[i]=nil
 			end
-			KeyCount.Text = "0"
+			UpdateFieldTitle()
 			SelectedBinaryField_Index=nil
 			SelectedBinaryField_Window=nil
-			table.clear(IndexChangedSignal)
+
 			table.clear(ByteConsumptionFields)
 			Selected_Color_Key_BinaryLayout=nil
-			Actions_BanaryLayout.Text = ""
+			Actions_BanaryLayout.Text = "No layout selected"
 
 			if not Merge then
 				--clean up current ones
@@ -7377,13 +7048,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2_Half_One
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://121989097272758"
-	temp4.ImageColor3 = BrightText
-	table.insert(Array_Bright_Image,temp4)
-	temp4.Position = UDim2.new(0.917,-12,1,-15)
-	temp4.Size = CacheArray[64]
+	temp4.Position = UDim2.new(1,-12,0,119)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 
@@ -7391,7 +7060,6 @@ end
 ExportImport_Button_Hover(temp4,"Import all plugin data")
 Connect(temp4.MouseButton1Click,function():()
 	PlaySound("rbxassetid://103866342467024",2)
-	local Font_ = Font_
 	local SkipMerge_Conflict = false--If false then override existing matches
 	local Merge = false
 
@@ -7405,7 +7073,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Paste.Size = Ok_Size
 		Paste.Text = "Paste"
 		Paste.TextColor3 = Color3_Black
-		Paste.TextSize = 50
+		Paste.TextSize = 18
 		Paste.ZIndex = 10
 		Paste.Parent = Window
 	end
@@ -7452,7 +7120,7 @@ Connect(temp4.MouseButton1Click,function():()
 		Browse.Size = Ok_Size
 		Browse.Text = "Browse"
 		Browse.TextColor3 = Color3_Black
-		Browse.TextSize = 50
+		Browse.TextSize = 18
 		Browse.ZIndex = 10
 		Browse.Parent = Window
 	end
@@ -7495,9 +7163,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Text_Label.FontFace = Font_
 		Text_Label.Position = AreYouSure_Pos
 		Text_Label.Size = AreYouSure_Size
-		Text_Label.Text = "Select or Paste Save"
+		Text_Label.Text = "Choose an import source"
+		Text_Label.TextWrapped = true
 		Text_Label.TextColor3 = Color3_Black
-		Text_Label.TextSize = 40
+		Text_Label.TextSize = 18
 		Text_Label.ZIndex = 10
 		Text_Label.Parent = Window
 	end
@@ -7517,10 +7186,10 @@ Connect(temp4.MouseButton1Click,function():()
 		Merge_Overide.FontFace = Font_
 		Merge_Overide.Position = CacheArray[1]
 		Merge_Overide.Size = Ok_Size
-		Merge_Overide.Text = "Override"
+		Merge_Overide.Text = "Overwrite"
 		Merge_Overide.TextColor3 = Color3_Black
-		Merge_Overide.TextSize = 50
-		Merge_Overide.TextTruncate = Enum.TextTruncate.SplitWord
+		Merge_Overide.TextSize = 18
+		Merge_Overide.TextTruncate = Enum.TextTruncate.AtEnd
 		Merge_Overide.ZIndex = 10
 		Merge_Overide.Visible = false
 		Merge_Overide.Parent = Window
@@ -7580,8 +7249,8 @@ Connect(temp4.MouseButton1Click,function():()
 		Mergle_Skip.Size = Ok_Size
 		Mergle_Skip.Text = "Skip"
 		Mergle_Skip.TextColor3 = Color3_Black
-		Mergle_Skip.TextSize = 50
-		Mergle_Skip.TextTruncate = Enum.TextTruncate.SplitWord
+		Mergle_Skip.TextSize = 18
+		Mergle_Skip.TextTruncate = Enum.TextTruncate.AtEnd
 		Mergle_Skip.ZIndex = 10
 		Mergle_Skip.Visible = false
 		Mergle_Skip.Parent = Window
@@ -7629,7 +7298,7 @@ Connect(temp4.MouseButton1Click,function():()
 		MergeOrReplace.BackgroundTransparency = 1
 		MergeOrReplace.Image = "rbxassetid://93215350369553"
 		MergeOrReplace.Position = Ok_Pos
-		MergeOrReplace.Size = CacheArray[5]
+		MergeOrReplace.Size = UDim2.fromOffset(36,36)
 		MergeOrReplace.Parent = Window
 	end
 	Connect(MergeOrReplace.MouseButton1Click,function():()
@@ -7659,26 +7328,25 @@ Connect(temp4.MouseButton1Click,function():()
 		local ByteConsumption_LabelText = ByteConsumption_LabelText
 		local Datatypes_Func_List = Datatypes_Func_List
 		local Datatypes_Lower_All = Datatypes_Lower_All
-		local Destroy = Destroy
 		Selected_Color_Key = nil
 		local _Selected_Color_Window = Selected_Color_Window
 		Selected_Color_Window = nil
 		if _Selected_Color_Window then
 			_Selected_Color_Window.BackgroundColor3 = TabColor
 		end
-		Actions_SavedCode.Text = ""
+		Actions_SavedCode.Text = "No code selected"
 		for i,v in LiveBinaryFields do
-			Destroy(v)
+			Destroy(v--[[Button]][2]::ImageButton)
 			LiveBinaryFields[i]=nil
 		end
-		KeyCount.Text = "0"
+		UpdateFieldTitle()
 		SelectedBinaryField_Index=nil
 		SelectedBinaryField_Window = nil
 
-		table.clear(IndexChangedSignal)
+
 		table.clear(ByteConsumptionFields)
 		Selected_Color_Key_BinaryLayout=nil
-		Actions_BanaryLayout.Text = ""
+		Actions_BanaryLayout.Text = "No layout selected"
 
 		local Live_Assembler_Draft_Script = temp8::ModuleScript?
 		if Live_Assembler_Draft_Script then
@@ -8305,11 +7973,8 @@ Connect(temp4.MouseButton1Click,function():()
 				EntryPtr+=1
 				ScaleSlider_Procentage=_ScaleSlider_Procentage
 
-				ScaleSlider.Position = UDim2.fromScale(_ScaleSlider_Procentage,0.5)
-				Templates.Size = UDim2.new(_ScaleSlider_Procentage,-6,1,0)
-				LayoutEditor.Size = UDim2.new(1-_ScaleSlider_Procentage,-6,1,0)
-				LayoutEditor.Position = UDim2.new(_ScaleSlider_Procentage,6,0,0)
-				do local propertyTarget = temp3::TextBox; propertyTarget.Text = tostring(_ScaleSlider_Procentage) end
+				ResizeEditor()
+				ShowSplit(_ScaleSlider_Procentage)
 
 				local _AutoSaveTimeDelay = buffer.readu8(buff,EntryPtr)+1
 				EntryPtr+=1
@@ -8317,7 +7982,7 @@ Connect(temp4.MouseButton1Click,function():()
 				local Volume = buffer.readu8(buff,EntryPtr)/255
 				EntryPtr+=1
 				SoundVolumeMult=Volume
-				temp_Folder.Text = tostring(Volume)
+				ShowVolume(Volume)
 				local pack =  buffer.readu8(buff,EntryPtr)
 
 				local AutoSaveEnabled= bit32.btest(pack,0b100)
@@ -8397,11 +8062,8 @@ Connect(temp4.MouseButton1Click,function():()
 				EntryPtr+=1
 				ScaleSlider_Procentage=_ScaleSlider_Procentage
 
-				ScaleSlider.Position = UDim2.fromScale(_ScaleSlider_Procentage,0.5)
-				Templates.Size = UDim2.new(_ScaleSlider_Procentage,-6,1,0)
-				LayoutEditor.Size = UDim2.new(1-_ScaleSlider_Procentage,-6,1,0)
-				LayoutEditor.Position = UDim2.new(_ScaleSlider_Procentage,6,0,0)
-				do local propertyTarget = temp3::TextBox; propertyTarget.Text = tostring(_ScaleSlider_Procentage) end
+				ResizeEditor()
+				ShowSplit(_ScaleSlider_Procentage)
 
 				local _AutoSaveTimeDelay = math.clamp(ImportTable.AutoSaveDelay+1,1,256)//1
 				EntryPtr+=1
@@ -8409,7 +8071,7 @@ Connect(temp4.MouseButton1Click,function():()
 				local Volume = math.clamp(ImportTable.SoundVolume,0,1)
 				EntryPtr+=1
 				SoundVolumeMult=Volume
-				temp_Folder.Text = tostring(Volume)
+				ShowVolume(Volume)
 
 
 				local AutoSaveEnabled= ImportTable.AUTOSAVE
@@ -8749,123 +8411,17 @@ Instance.new("UIAspectRatioConstraint",temp4)
 --}
 --}
 --Callbacks
-temp_Folder = Instance.new("Frame") do
-	temp_Folder.BackgroundTransparency = 1
-	temp_Folder.Position = UDim2.fromScale(0,0.35)
-	temp_Folder.Size = CacheArray[38]
-	temp_Folder.Parent = Settings_Tab
-end
---[Children] {
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Size = CacheArray[69]
-	temp4.Text = "Callbacks"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[17]
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[3]
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[70]
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[3]
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half_Zero
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[71]
-	temp4.Size = UDim2_new_0_3_1_i63
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[26]
-	temp4.Size = CacheArray[72]
-	temp4.Text = "Data Types"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[70]
-	temp4.Size = CacheArray[73]
-	temp4.Text = "Assembler"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[3]
-	temp4.Size = CacheArray[73]
-	temp4.Text = "Emitters"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Bold_Font
-	temp4.Position = CacheArray[71]
-	temp4.Size = CacheArray[72]
-	temp4.Text = "Byte Consumption"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 25
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
+temp_Folder=SettingsSection("Callbacks",248)
+SettingsLabel(temp_Folder,"Data types",2,82)
+SettingsLabel(temp_Folder,"Assembler",44,82)
+SettingsLabel(temp_Folder,"Emitter",118,82)
+SettingsLabel(temp_Folder,"Byte consumption",192,82)
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.yAxis
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://114795859731835"
-	temp4.Position = UDim2.new(0,50,1,-15)
-	temp4.Size = CacheArray[74]
+	temp4.Position = UDim2.new(1,-12,0,5)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 
@@ -8952,11 +8508,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.one
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://133096250636992"
-	temp4.Position = UDim2.new(0.25,-25,1,-15)
-	temp4.Size = CacheArray[74]
+	temp4.Position = UDim2.new(1,-51,0,5)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Open datatype source")
@@ -8997,13 +8553,16 @@ Bold_Font = Instance.new("TextBox") do
 	Bold_Font.ClipsDescendants = true
 	Bold_Font.ClearTextOnFocus = false
 	Bold_Font.FontFace = Font_
-	Bold_Font.Position = UDim2.new(0.375,0,0,75)
-	Bold_Font.Size = CacheArray[75]
-	Bold_Font.Text = "Integrated"
+	Bold_Font.Position = UDim2.fromOffset(6,83)
+	Bold_Font.Size = UDim2.new(1,-18,0,28)
+	Bold_Font.Text = Current_Assembler_Key
 	Bold_Font.TextColor3 = BrightText
 	table.insert(Array_BrightText,Bold_Font)
-	Bold_Font.TextSize = 25
-	Bold_Font.TextTruncate = Enum.TextTruncate.SplitWord
+	Bold_Font.TextSize = 16
+	Bold_Font.TextTruncate = Enum.TextTruncate.AtEnd
+	Bold_Font.ClearTextOnFocus=false
+	Bold_Font.AnchorPoint=Vector2.zero
+	Bold_Font.TextTruncate=Enum.TextTruncate.AtEnd
 	Bold_Font.Parent = temp_Folder
 end
 local IsFocused = Bold_Font.IsFocused::(TextBox)->boolean
@@ -9011,7 +8570,6 @@ local IsFocused = Bold_Font.IsFocused::(TextBox)->boolean
 Connect(Bold_Font.Focused,function():()
 	local AssemblerField = Bold_Font
 	local ButtonColor = ButtonColor
-	local Font_ = Font_
 	local BrightText = BrightText
 
 	local AbsolutePos = AssemblerField.AbsolutePosition::Vector2
@@ -9040,7 +8598,7 @@ Connect(Bold_Font.Focused,function():()
 			Option.TextColor3 = BrightText
 			Option.Text = v
 			Option.ClipsDescendants = true
-			Option.TextSize = 20
+			Option.TextSize = 16
 		end
 		Once(Option.MouseButton1Click,function():()
 			local v = v
@@ -9077,11 +8635,11 @@ Connect(GetPropertyChangedSignal(Bold_Font,"Text"),function():()
 end)
 
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.one
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://133096250636992"
-	temp4.Position = UDim2.new(0.5,-25,1,-15)
-	temp4.Size = CacheArray[76]
+	temp4.Position = UDim2.new(1,-51,0,47)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Open assembler source")
@@ -9142,11 +8700,11 @@ temp8=nil
 
 
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.yAxis
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://114795859731835"
-	temp4.Position = CacheArray[67]
-	temp4.Size = CacheArray[76]
+	temp4.Position = UDim2.new(1,-12,0,47)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Save assembler changes")
@@ -9224,11 +8782,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.one
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://133096250636992"
-	temp4.Position = UDim2.new(0.75,-25,1,-15)
-	temp4.Size = CacheArray[76]
+	temp4.Position = UDim2.new(1,-51,0,121)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Open emitter source")
@@ -9258,11 +8816,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.yAxis
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://114795859731835"
-	temp4.Position = UDim2.new(0.5,25,1,-15)
-	temp4.Size = CacheArray[76]
+	temp4.Position = UDim2.new(1,-12,0,121)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Save emitter changes")
@@ -9380,19 +8938,21 @@ UDim2_new_0_3_1_i63 = Instance.new("TextBox") do
 	UDim2_new_0_3_1_i63.ClipsDescendants = true
 	UDim2_new_0_3_1_i63.ClearTextOnFocus = false
 	UDim2_new_0_3_1_i63.FontFace = Font_
-	UDim2_new_0_3_1_i63.Position = UDim2.new(0.625,0,0,75)
-	UDim2_new_0_3_1_i63.Size = CacheArray[75]
-	UDim2_new_0_3_1_i63.Text = "UTF-8"
+	UDim2_new_0_3_1_i63.Position = UDim2.fromOffset(6,157)
+	UDim2_new_0_3_1_i63.Size = UDim2.new(1,-18,0,28)
+	UDim2_new_0_3_1_i63.Text = Current_Emitter_Key
 	UDim2_new_0_3_1_i63.TextColor3 = BrightText
 	table.insert(Array_BrightText,UDim2_new_0_3_1_i63)
-	UDim2_new_0_3_1_i63.TextSize = 25
-	UDim2_new_0_3_1_i63.TextTruncate = Enum.TextTruncate.SplitWord
+	UDim2_new_0_3_1_i63.TextSize = 16
+	UDim2_new_0_3_1_i63.TextTruncate = Enum.TextTruncate.AtEnd
+	UDim2_new_0_3_1_i63.ClearTextOnFocus=false
+	UDim2_new_0_3_1_i63.AnchorPoint=Vector2.zero
+	UDim2_new_0_3_1_i63.TextTruncate=Enum.TextTruncate.AtEnd
 	UDim2_new_0_3_1_i63.Parent = temp_Folder
 end
 Connect(UDim2_new_0_3_1_i63.Focused,function():()
 	local EmittersField = UDim2_new_0_3_1_i63
 	local ButtonColor = ButtonColor
-	local Font_ = Font_
 	local BrightText = BrightText
 
 	local AbsolutePos = EmittersField.AbsolutePosition::Vector2
@@ -9459,11 +9019,11 @@ Connect(GetPropertyChangedSignal(UDim2_new_0_3_1_i63,"Text"),function():()
 	end
 end)
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.one
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://133096250636992"
-	temp4.Position = UDim2.new(1,-50,1,-15)
-	temp4.Size = CacheArray[74]
+	temp4.Position = UDim2.new(1,-51,0,195)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Open byte consumption source")
@@ -9494,11 +9054,11 @@ end)
 Instance.new("UIAspectRatioConstraint",temp4)
 --}
 temp4 = Instance.new("ImageButton") do
-	temp4.AnchorPoint = Vector2.yAxis
+	temp4.AnchorPoint = Vector2.xAxis
 	temp4.BackgroundTransparency = 1
 	temp4.Image = "rbxassetid://114795859731835"
-	temp4.Position = UDim2.new(0.75,25,1,-15)
-	temp4.Size = CacheArray[74]
+	temp4.Position = UDim2.new(1,-12,0,195)
+	temp4.Size = UDim2.fromOffset(30,30)
 	temp4.Parent = temp_Folder
 end
 ImageButton_Hover(temp4,"Save byte consumption changes")
@@ -9585,103 +9145,27 @@ Destroy(temp11)
 
 temp9=nil
 temp11 = nil::ModuleScript?--Live_Emitter_Draft_Script
-temp_Folder = Instance.new("Frame") do
-	temp_Folder.BackgroundTransparency = 1
-	temp_Folder.Position = UDim2.fromScale(0,0.7)
-	temp_Folder.Size = UDim2.fromScale(1,0.3)
-	temp_Folder.Parent = Settings_Tab
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = CacheArray[3]
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
---[Children] {
-temp4 = Instance.new("TextLabel") do
-	temp4.BackgroundTransparency = 1
-	temp4.FontFace = Font_
-	temp4.Size = CacheArray[69]
-	temp4.Text = "Configurations"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.Parent = temp_Folder
-end
-temp4 = Instance.new("Frame") do
-	temp4.AnchorPoint = Vector2_Half
-	temp4.BackgroundColor3 = BrightText
-	table.insert(Array_ColorFrame,temp4)
-	temp4.BorderSizePixel = 0
-	temp4.Position = UDim2.new(0.5,0,1,-3)
-	temp4.Size = UDim2_new_1_i50_0_3_OR_AUTOSAVE
-	temp4.Parent = temp_Folder
-end
-
-
-temp2 = Vector2.new(0,0.5) --Vector2_Zero_Half
-temp4 = Instance.new("TextLabel") do
-	temp4.AnchorPoint = temp2
-	temp4.BackgroundTransparency = 1
-	temp4.ClipsDescendants = true
-	temp4.FontFace = Font_
-	temp4.Position = UDim2.new(0,25,0.5,25)
-	temp4.Size = UDim2.new(0.25,-85,0,50)
-	temp4.Text = "Icons"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.TextXAlignment = Enum.TextXAlignment.Left
-	temp4.Parent = temp_Folder
-end
-
-Icon_Button_Con.Parent = temp_Folder
-temp4 = Instance.new("TextLabel") do
-	temp4.AnchorPoint = temp2
-	temp4.BackgroundTransparency = 1
-	temp4.ClipsDescendants = true
-	temp4.FontFace = Font_
-	temp4.Position = UDim2.new(0.25,0,0.5,25)
-	temp4.Size = UDim2.new(0.25,-60,0,50)
-	temp4.Text = "Slider"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.TextXAlignment = Enum.TextXAlignment.Left
-	temp4.Parent = temp_Folder
-end
-temp3.Parent = temp_Folder--Slider
-
---}
-temp4 = Instance.new("TextLabel") do
-	temp4.AnchorPoint = temp2
-	temp4.BackgroundTransparency = 1
-	temp4.ClipsDescendants = true
-	temp4.FontFace = Font_
-	temp4.Position = UDim2.new(0.75,0,0.5,25)
-	temp4.Size = UDim2.new(0.25,-135,0,50)
-	temp4.Text = "Save"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.TextXAlignment = Enum.TextXAlignment.Left
-	temp4.Parent = temp_Folder
-end
-
-Mute_Con.Parent = temp_Folder
---AutoSave_Con
-AutoSave_Con.Parent = temp_Folder
-
---AutoSave_Input
-
-AutoSave_Input.Parent = temp_Folder
+temp_Folder=SettingsSection("Options",218)
+SettingsLabel(temp_Folder,"Button icons",2,118)
+SettingsLabel(temp_Folder,"Auto-save (min)",46,118)
+SettingsLabel(temp_Folder,"Library split (%)",90,118)
+SettingsLabel(temp_Folder,"Volume (%)",154,118)
+Icon_Button_Con.Position=UDim2.new(1,-10,0,20)
+Icon_Button_Con.Size=UDim2.fromOffset(28,28)
+Icon_Button_Con.Parent=temp_Folder
+AutoSave_Con.Position=UDim2.new(1,-10,0,64)
+AutoSave_Con.Size=UDim2.fromOffset(28,28)
+AutoSave_Con.Parent=temp_Folder
+AutoSave_Input.Position=UDim2.new(1,-46,0,64)
+AutoSave_Input.Size=UDim2.fromOffset(74,28)
+AutoSave_Input.TextSize=16
+AutoSave_Input.Parent=temp_Folder
+Mute_Con.Position=UDim2.new(1,-10,0,172)
+Mute_Con.Size=UDim2.fromOffset(28,28)
+Mute_Con.Parent=temp_Folder
+ImageButton_Hover(Icon_Button_Con,"Show or hide the Settings and Compile icons")
+ImageButton_Hover(AutoSave_Con,"Automatically save the library at the interval shown in minutes")
+ImageButton_Hover(Mute_Con,"Turn plugin sounds on or off without changing the volume")
 
 Connect(AutoSave_Input.FocusLost,function():()
 	local num = math.clamp((tonumber(AutoSave_Input.Text::string) or 1)//1,1,256)
@@ -9691,48 +9175,113 @@ Connect(AutoSave_Input.FocusLost,function():()
 	task.cancel(SavingThread)
 	SavingThread = task.delay(num*60,AutoSaveData)
 end)
-temp4 = Instance.new("TextLabel") do
-	temp4.AnchorPoint = temp2
-	temp4.BackgroundTransparency = 1
-	temp4.ClipsDescendants = true
-	temp4.FontFace = Font_
-	temp4.Position = UDim2.new(0.5,0,0.5,25)
-	temp4.Size = UDim2.new(0.25,-120,0,50)
-	temp4.Text = "Volume"
-	temp4.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp4)
-	temp4.TextSize = 50
-	temp4.TextTruncate = Enum.TextTruncate.SplitWord
-	temp4.TextXAlignment = Enum.TextXAlignment.Left
-	temp4.Parent = temp_Folder
-end
+
 
 SoundVolumeMult = buffer.readu8(PluginData,EntryPtr)/255
 EntryPtr+=1
 
---Volume_Input
-temp_Folder = Instance.new("TextBox",temp_Folder) do
-	temp_Folder.AnchorPoint = CacheArray[4]
-	temp_Folder.BackgroundColor3 = InputFieldBackground
-	temp_Folder.BorderColor3 = InputFieldBorder
-	table.insert(Array_FieldBorder,temp_Folder)
-	table.insert(Array_InputField,temp_Folder)
-	temp_Folder.ClearTextOnFocus = false
-	temp_Folder.ClipsDescendants = true
-	temp_Folder.Position = UDim2.new(0.75,-70,0.5,25)
-	temp_Folder.Size = CacheArray[5]
-	temp_Folder.Text = tostring(SoundVolumeMult)
-	temp_Folder.TextColor3 = BrightText
-	table.insert(Array_BrightText,temp_Folder)
-	temp_Folder.TextSize = 20
+--Percentages are a view of the stored fractions. Loading and resizing never
+--write rounded values back to the settings.
+do
+	local function Percentage(y:number,value:number,commit:(number)->()):(number)->()
+		local input=Instance.new("TextBox")
+		input.AnchorPoint=CacheArray[4]
+		input.BackgroundColor3=InputFieldBackground
+		input.BorderColor3=InputFieldBorder
+		input.ClearTextOnFocus=false
+		input.FontFace=Font_
+		input.TextSize=16
+		input.TextColor3=BrightText
+		input.Size=UDim2.fromOffset(74,28)
+		input.Position=UDim2.new(1,-46,0,y)
+		input.Parent=temp_Folder
+		table.insert(Array_FieldBorder,input)
+		table.insert(Array_InputField,input)
+		table.insert(Array_BrightText,input)
+
+		local track=Instance.new("ImageButton")
+		track.AutoButtonColor=false
+		track.BackgroundTransparency=1
+		track.ImageTransparency=1
+		track.Position=UDim2.fromOffset(12,y+16)
+		track.Size=UDim2.new(1,-32,0,26)
+		track.Parent=temp_Folder
+		local rail=Instance.new("Frame")
+		rail.BackgroundColor3=ScrollBarColor
+		rail.Position=UDim2.fromOffset(6,11)
+		rail.Size=UDim2.new(1,-12,0,4)
+		rail.Parent=track
+		rail.BorderSizePixel=0
+		Connect(StudioSettings.ThemeChanged,function():() rail.BackgroundColor3=GetColor(StudioSettings.Theme,Enum.StudioStyleGuideColor.ScrollBar) end)
+		local fill=Instance.new("Frame")
+		fill.BackgroundColor3=Color3_Blue
+		fill.BorderSizePixel=0
+		fill.Parent=rail
+		local thumb=Instance.new("Frame")
+		thumb.AnchorPoint=Vector2_Half
+		thumb.Size=UDim2.fromOffset(12,18)
+		thumb.BackgroundColor3=BrightText
+		thumb.BorderSizePixel=0
+		thumb.Parent=rail
+		table.insert(Array_ColorFrame,thumb)
+
+		local displayed=0
+		local function Show(fraction:number)
+			displayed=if fraction==0 then 0 else math.clamp(math.round(fraction*100),1,100)
+			input.Text=tostring(displayed)
+			fill.Size=UDim2.fromScale(fraction,1)
+			thumb.Position=UDim2.fromScale(fraction,0.5)
+		end
+		local function Apply(n:number)
+			local step=math.clamp(math.round(n),1,100)
+			if n==0 then step=0 end
+			if step==displayed then
+				input.Text=tostring(step)
+				return
+			end
+			local fraction=((step/100*255)//1)/255
+			Show(fraction)
+			commit(fraction)
+		end
+		Show(value)
+		Connect(input.FocusLost,function():()
+			Apply(tonumber(input.Text) or displayed)
+		end)
+
+		local drag:RBXScriptConnection?
+		local release:RBXScriptConnection?
+		local function Stop()
+			if drag then Disconnect(drag);drag=nil end
+			if release then Disconnect(release);release=nil end
+		end
+		local function Move()
+			local x=Widget:GetRelativeMousePosition().X+Widget.AbsolutePosition.X-rail.AbsolutePosition.X
+			local step=math.clamp(math.round(100*x/math.max(1,rail.AbsoluteSize.X)),1,100)
+			if step~=displayed then Apply(step) end
+		end
+		Connect(track.InputBegan,function(event:InputObject)
+			if event.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+			Stop()
+			Move()
+			release=Connect(GetPropertyChangedSignal(event,"UserInputState"),function():()
+				if event.UserInputState==Enum.UserInputState.End or event.UserInputState==Enum.UserInputState.Cancel then Stop() end
+			end)
+			drag=Connect(PreRender,Move)
+		end)
+		Connect(Widget.WindowFocusReleased,Stop)
+		Connect(GetPropertyChangedSignal(Settings_Tab,"Visible"),Stop)
+		Connect(GetPropertyChangedSignal(temp_Folder,"Visible"),Stop)
+		Once(track.Destroying,Stop)
+		return Show
+	end
+	ShowSplit=Percentage(108,ScaleSlider_Procentage,function(value:number)
+		ScaleSlider_Procentage=value
+		ResizeEditor()
+	end)
+	ShowVolume=Percentage(172,SoundVolumeMult,function(value:number)
+		SoundVolumeMult=value
+	end)
 end
-Connect(temp_Folder.FocusLost,function():()
-	local x = tonumber(temp_Folder.Text) or 1
-	local Procentage = ((math.clamp(x,0,1)*255)//1)/255
-	SoundVolumeMult=Procentage
-	temp_Folder.Text = tostring(Procentage)
-end)
---}
 
 temp4 = CacheArray[11]
 if coroutine.status(temp4)=="suspended" then
@@ -9818,21 +9367,8 @@ end)
 
 
 
-Main.Parent = ContentViewport
-do
-	local function ResizeEditor():()
-		local visible = ContentViewport.AbsoluteWindowSize
-		local width,height = math.max(700,visible.X),math.max(500,visible.Y)
-		Main.Size = UDim2.fromOffset(width,height)
-		ContentViewport.CanvasSize = Main.Size
-		ContentViewport.CanvasPosition = Vector2.new(
-			math.clamp(ContentViewport.CanvasPosition.X,0,math.max(0,width-visible.X)),
-			math.clamp(ContentViewport.CanvasPosition.Y,0,math.max(0,height-visible.Y)))
-	end
-	Connect(ContentViewport:GetPropertyChangedSignal("AbsoluteWindowSize"),ResizeEditor)
-	ResizeEditor()
-end
-
+Main.Parent = Widget
+ResizeEditor()
 
 local DeletedDeclarations:{[string]:{[string]:boolean}}=if SavedPrePackAPI then SavedPrePackAPI.Deleted else plugin:GetSetting("YS_PrePack_Deleted") or {DataTypes={},Assemblers={},Emitters={}}
 local SavePluginData = function():()
@@ -10228,23 +9764,31 @@ do
 			local key:string?=keyOf(Registered_CodeSaves,name);if not key then return false end
 			Registered_CodeSaves[key]=nil;CodeSave_compiled[key]=nil
 			local lower:string=string.lower(key);local button=CodeSave_ForSearch[lower]
+			local prior:string?,option:ImageButton?
+			if button then prior,option=PreviousEntry(CodeSave_ForSearch,Registered_CodeSaves,button) end
 			if button then Destroy(button) end
 			CodeSave_ForSearch[lower]=nil;Stack_CodeSave-=1;List.CanvasSize=UDim2.fromOffset(0,Stack_CodeSave*30)
 			if CodeSave_liveEdits[key] then Destroy(CodeSave_liveEdits[key]);CodeSave_liveEdits[key]=nil end
-			if Selected_Color_Key==key then Selected_Color_Key=nil;Selected_Color_Window=nil;Actions_SavedCode.Text="" end
+			if Selected_Color_Key==key then
+				Selected_Color_Key=nil;Selected_Color_Window=nil;Actions_SavedCode.Text=""
+				if prior and option then SelectCodeEntry(prior,option) end
+			end
 			return true
 		end
 		local deleteLayout=function(name:string):boolean
 			local key:string?=keyOf(Registered_BinaryLayout,name);if not key then return false end
 			Registered_BinaryLayout[key]=nil
 			local lower:string=string.lower(key);local button=BinaryLayout_ForSearch[lower]
+			local prior:string?,option:ImageButton?
+			if button then prior,option=PreviousEntry(BinaryLayout_ForSearch,Registered_BinaryLayout,button) end
 			if button then Destroy(button) end
 			BinaryLayout_ForSearch[lower]=nil;Stack_BinaryLayout-=1;List_1.CanvasSize=UDim2.fromOffset(0,Stack_BinaryLayout*30)
 			if Selected_Color_Key_BinaryLayout==key then
 				Selected_Color_Key_BinaryLayout=nil;Selected_Color_Window_BinaryLayout=nil;Actions_BanaryLayout.Text=""
-				for _,field in LiveBinaryFields do Destroy(field) end
-				table.clear(LiveBinaryFields);table.clear(IndexChangedSignal);table.clear(ByteConsumptionFields)
-				SelectedBinaryField_Index=nil;SelectedBinaryField_Window=nil;Stack_LayoutFields=0;KeyCount.Text="0";List_2.CanvasSize=CacheArray[6]
+				for _,field in LiveBinaryFields do Destroy(field--[[Button]][2]::ImageButton) end
+				table.clear(LiveBinaryFields);table.clear(ByteConsumptionFields)
+				SelectedBinaryField_Index=nil;SelectedBinaryField_Window=nil;Stack_LayoutFields=0;UpdateFieldTitle();List_2.CanvasSize=CacheArray[6]
+				if prior and option then SelectLayoutEntry(prior,option,Registered_BinaryLayout[prior]) end
 			end
 			return true
 		end
